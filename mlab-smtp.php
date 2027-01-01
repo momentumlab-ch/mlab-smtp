@@ -27,7 +27,7 @@ define( 'MLAB_SMTP_TIMEOUT', 10 );
 // Screen id of the plugin page (own top-level menu).
 define( 'MLAB_SMTP_SCREEN', 'toplevel_page_mlab-smtp' );
 
-foreach ( array( 'providers', 'options', 'draft', 'crypto', 'security', 'http', 'm365', 'google', 'resend', 'state', 'route-health', 'db', 'store', 'log', 'log-migrate', 'webhooks', 'privacy', 'sender', 'domain-check', 'licensing', 'mailer', 'engine', 'engine-send', 'engine-worker', 'notify', 'health', 'detect', 'check', 'readiness', 'staging', 'alerts', 'pro-monitor', 'pro-report', 'support-report', 'admin/page', 'updater' ) as $mlab_smtp_module ) {
+foreach ( array( 'providers', 'options', 'draft', 'crypto', 'security', 'http', 'm365', 'google', 'resend', 'state', 'route-health', 'db', 'store', 'log', 'log-migrate', 'webhooks', 'privacy', 'sender', 'domain-check', 'licensing', 'mailer', 'engine', 'engine-send', 'engine-worker', 'notify', 'health', 'detect', 'check', 'readiness', 'staging', 'alerts', 'pro-monitor', 'pro-report', 'volume', 'support-report', 'admin/page', 'updater' ) as $mlab_smtp_module ) {
 	require_once MLAB_SMTP_DIR . 'inc/' . $mlab_smtp_module . '.php';
 }
 unset( $mlab_smtp_module );
