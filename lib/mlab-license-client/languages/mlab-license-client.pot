@@ -48,7 +48,7 @@ msgid "The license key has been removed."
 msgstr ""
 
 #: src/class-admin.php:90
-msgid "The license key is saved and active."
+msgid "The license key has been saved and checked."
 msgstr ""
 
 #: src/class-admin.php:101

@@ -148,6 +148,19 @@ update_option( 'mlab_license_state', $state );
 mlab_license_reload();
 assert_true( ! mlab_smtp_has_pro(), 'but for seven days at most' );
 
+// 1.6.2: Blockiert eine Firewall vor dem Lizenzserver die Abfrage, bleibt Pro an. Eine echte Absage gilt sofort.
+t_license_reset();
+t_license_server( true );
+mlab_license()->save_key( T_KEY );
+mlab_http_reset();
+mlab_http_mock( '#mlab-ls/v1/catalog#', 403, '<html><h1>403 Forbidden</h1></html>' );
+mlab_license()->refresh( true );
+assert_same( array( 1, true, 'pro' ), array( count( mlab_http_requests() ), mlab_smtp_has_pro(), mlab_smtp_license_status() ), 'firewall page keeps Pro' );
+mlab_http_reset();
+t_license_server( false, 401 );
+mlab_license()->refresh( true );
+assert_same( 'refused', mlab_smtp_license_status(), 'refusal of the license server ends Pro at once' );
+
 // Ohne Schlüssel sendet ein einzeln installiertes SMTP nichts an den Lizenzserver, auch nicht im Hintergrund.
 $refresh = array( mlab_license(), 'refresh' );
 t_license_reset();

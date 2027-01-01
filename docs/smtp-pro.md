@@ -29,7 +29,8 @@ grants. `mlab_smtp_has_pro()` reads the stored answer and never makes a request.
 
 The client asks when a key is saved, on «Check again», twice a day and when the
 license server reports a change. During an outage the last good answer counts for
-seven days. No license calls occur during email delivery.
+seven days. A 401 or 403 without an error code of the license server (`mlab_ls_…`),
+for example from a firewall, counts as an outage too. No license calls occur during email delivery.
 
 The former own key (up to 1.6.0) is taken over once on the first admin page view,
 unless the website already has a shared key. Values that are not a MomentumLab key,

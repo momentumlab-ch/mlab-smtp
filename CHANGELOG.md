@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.2
+
+- Fixed: A firewall, security plugin or password protection that blocks the license check no longer switches SMTP Pro off. Pro stays active for up to seven days, as during a server outage. A refusal by the license server itself still takes effect at once.
+- Changed: After saving a key, the message says that it has been saved and checked. Whether Pro is active is shown by the status.
+
 ## 1.6.1
 
 - Fixed: SMTP Pro uses the shared license key of the website. A key entered in MomentumLab Core or another MomentumLab plugin unlocks Pro without typing it again.

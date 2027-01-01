@@ -44,8 +44,8 @@ msgid "The license key has been removed."
 msgstr "La chiave di licenza è stata rimossa."
 
 #: src/class-admin.php:90
-msgid "The license key is saved and active."
-msgstr "La chiave di licenza è salvata e attiva."
+msgid "The license key has been saved and checked."
+msgstr "La chiave di licenza è stata salvata e verificata."
 
 #: src/class-admin.php:101
 msgid "No license key yet. Free features work without one."
