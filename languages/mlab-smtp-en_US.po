@@ -7,8 +7,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2027-01-01T15:50:47+00:00\n"
-"PO-Revision-Date: 2027-01-01T15:50:47+00:00\n"
+"POT-Creation-Date: 2027-01-01T16:52:17+00:00\n"
+"PO-Revision-Date: 2027-01-01T16:52:17+00:00\n"
 "Language: en_US\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: mlab-smtp\n"
@@ -173,7 +173,6 @@ msgid "Der letzte Versuch hat nicht geklappt. Das Plugin versucht es automatisch
 msgstr "The last attempt failed. The plugin will try again automatically."
 
 #: inc/admin/components.php:232
-#: inc/admin/overview.php:317
 #: inc/admin/queue-view.php:53
 msgid "Endgültig fehlgeschlagen"
 msgstr "Permanently failed"
@@ -183,7 +182,7 @@ msgid "Die Mail wurde nicht gesendet und wird nicht mehr automatisch versucht."
 msgstr "The email was not sent and will no longer be retried automatically."
 
 #: inc/admin/components.php:233
-#: inc/health.php:339
+#: inc/health.php:358
 msgid "Versandstatus unklar"
 msgstr "Sending status unclear"
 
@@ -230,13 +229,13 @@ msgid "Status unbekannt"
 msgstr "Status unknown"
 
 #: inc/admin/components.php:290
-#: inc/admin/fallback-flow.php:89
+#: inc/admin/fallback-flow.php:113
 #: inc/admin/log-view.php:238
-#: inc/admin/overview.php:270
+#: inc/admin/overview.php:267
 #: inc/admin/queue-view.php:225
-#: inc/admin/settings-view.php:20
-#: inc/admin/settings-view.php:83
-#: inc/health.php:252
+#: inc/admin/settings-view.php:21
+#: inc/admin/settings-view.php:148
+#: inc/health.php:271
 msgid "Ersatzweg"
 msgstr "Backup route"
 
@@ -253,10 +252,7 @@ msgid "Seiten"
 msgstr "Pages"
 
 #: inc/admin/components.php:334
-#: inc/admin/fallback-flow.php:141
-#: inc/admin/fallback-flow.php:207
-#: inc/admin/fallback-flow.php:218
-#: inc/admin/fallback-flow.php:318
+#: inc/admin/fallback-flow.php:284
 #: inc/admin/wizard.php:113
 msgid "Zurück"
 msgstr "Previous"
@@ -268,23 +264,19 @@ msgid "Seite %d"
 msgstr "Page %d"
 
 #: inc/admin/components.php:339
-#: inc/admin/fallback-flow.php:143
-#: inc/admin/fallback-flow.php:163
-#: inc/admin/fallback-flow.php:207
-#: inc/admin/fallback-flow.php:218
 #: inc/admin/wizard.php:137
 #: inc/admin/wizard.php:175
-#: inc/admin/wizard.php:389
+#: inc/admin/wizard.php:390
 msgid "Weiter"
 msgstr "Next"
 
 #: inc/admin/components.php:370
-#: inc/admin/page.php:166
+#: inc/admin/page.php:183
 msgid "Technische Meldung"
 msgstr "Technical message"
 
 #: inc/admin/components.php:386
-#: inc/admin/page.php:165
+#: inc/admin/page.php:182
 msgid "Kopieren"
 msgstr "Copy"
 
@@ -301,7 +293,6 @@ msgid "Nicht empfohlen: keine Verschlüsselung"
 msgstr "Not recommended: no encryption"
 
 #: inc/admin/domain-view.php:16
-#: inc/admin/fallback-flow.php:215
 msgid "Absender des Ersatzwegs"
 msgstr "Sender of the backup route"
 
@@ -326,8 +317,8 @@ msgid "Optional: Antworten an Ihr M365-Postfach leiten. Ein eigener Wert ersetzt
 msgstr "Optional: direct replies to your M365 mailbox. An explicit value also replaces a contact form reply address. Leave empty to preserve the form reply address."
 
 #: inc/admin/domain-view.php:34
-#: inc/admin/settings-view.php:251
-#: inc/admin/wizard.php:387
+#: inc/admin/settings-view.php:253
+#: inc/admin/wizard.php:388
 msgid "DKIM-Selektor (optional)"
 msgstr "DKIM selector (optional)"
 
@@ -339,71 +330,84 @@ msgstr "Your email provider supplies the selector. Without it, DKIM cannot be as
 msgid "Aktuell wirksamer Absender"
 msgstr "Current effective sender"
 
-#: inc/admin/domain-view.php:47
+#: inc/admin/domain-view.php:60
 msgid "Ersatzversand: DNS-Prüfung"
 msgstr "Backup sending: DNS check"
 
-#: inc/admin/domain-view.php:47
+#: inc/admin/domain-view.php:60
 msgid "Hauptversand: DNS-Prüfung"
 msgstr "Primary sending: DNS check"
 
-#: inc/admin/domain-view.php:48
+#: inc/admin/domain-view.php:62
 msgid "Nur Hinweise: Diese Prüfung hält den Abschluss nicht auf. Ein Mailanbieter kann unbestätigte Absender trotzdem ablehnen. Nach DNS-Änderungen nochmals prüfen und eine Testmail senden."
 msgstr "Advisory only: this check does not block completion. An email provider may still reject unverified senders. After DNS changes, check again and send a test email."
 
-#: inc/admin/domain-view.php:50
-msgid "Eintrag gefunden"
-msgstr "Record found"
+#: inc/admin/domain-view.php:66
+msgid "Noch nicht geprüft."
+msgstr "Not checked yet."
 
-#: inc/admin/domain-view.php:51
-msgid "Vom Anbieter bestätigt"
-msgstr "Confirmed by provider"
-
-#: inc/admin/domain-view.php:52
-msgid "Nicht beurteilbar"
-msgstr "Cannot be assessed"
-
-#: inc/admin/domain-view.php:53
-msgid "Eintrag fehlt"
-msgstr "Record missing"
-
-#: inc/admin/domain-view.php:54
-msgid "Bitte prüfen"
-msgstr "Please check"
-
-#: inc/admin/domain-view.php:59
-msgid "Was muss ich beim DNS-Anbieter eintragen?"
-msgstr "What should I enter at my DNS provider?"
-
-#: inc/admin/domain-view.php:59
-msgid "SPF erlaubt dem Mailanbieter den Versand. Pro Domain darf es nur einen SPF-Eintrag geben; vorhandene Angaben zusammenführen. Ein gefundener Eintrag bestätigt noch nicht die Berechtigung Ihres konkreten Servers."
-msgstr "SPF authorizes the email provider to send. Each domain must have only one SPF record; combine existing settings. Finding a record does not yet confirm authorization for your particular server."
-
-#: inc/admin/domain-view.php:59
-msgid "DKIM: TXT- oder CNAME-Eintrag mit dem Selektor und Wert Ihres Hosters übernehmen. DMARC: Richtlinie unter _dmarc veröffentlichen; bei Subdomains kann die Richtlinie der Organisationsdomain gelten. p=none überwacht nur. MX für das M365-Postfach nicht ändern."
-msgstr "DKIM: copy the TXT or CNAME record with the selector and value supplied by your host. DMARC: publish a policy at _dmarc; subdomains may inherit the organizational domain policy. p=none only monitors. Do not change the MX records for the M365 mailbox."
-
-#: inc/admin/domain-view.php:59
-msgid "Bei Resend gelten die im Resend-Backend angezeigten DNS-Namen und Werte. Ein Sending-only-Key kann den Domain-Status nicht lesen; das ist kein Nachweis für fehlende DNS-Einträge."
-msgstr "For Resend, use the DNS names and values shown in its dashboard. A sending-only key cannot read domain status; this does not prove that DNS records are missing."
-
-#: inc/admin/domain-view.php:61
-msgid "Pro: Technische DNS-Einträge"
-msgstr "Pro: technical DNS records"
-
-#: inc/admin/domain-view.php:71
-#: inc/admin/fallback-flow.php:229
-#: inc/admin/fallback-flow.php:258
+#: inc/admin/domain-view.php:69
 #: inc/admin/resend-view.php:62
 msgid "Nochmals prüfen"
 msgstr "Check again"
 
+#: inc/admin/domain-view.php:69
+#: inc/admin/overview.php:467
+msgid "Jetzt prüfen"
+msgstr "Check now"
+
+#: inc/admin/domain-view.php:81
+msgid "Eintrag gefunden"
+msgstr "Record found"
+
+#: inc/admin/domain-view.php:82
+msgid "Vom Anbieter bestätigt"
+msgstr "Confirmed by provider"
+
+#: inc/admin/domain-view.php:83
+msgid "Nicht beurteilbar"
+msgstr "Cannot be assessed"
+
+#: inc/admin/domain-view.php:84
+msgid "Eintrag fehlt"
+msgstr "Record missing"
+
 #: inc/admin/domain-view.php:85
-#: inc/admin/fallback-flow.php:442
+msgid "Bitte prüfen"
+msgstr "Please check"
+
+#. translators: %s: time of the last check
+#: inc/admin/domain-view.php:91
+#, php-format
+msgid "Zuletzt geprüft: %s"
+msgstr "Last checked: %s"
+
+#: inc/admin/domain-view.php:92
+msgid "Was muss ich beim DNS-Anbieter eintragen?"
+msgstr "What should I enter at my DNS provider?"
+
+#: inc/admin/domain-view.php:92
+msgid "SPF erlaubt dem Mailanbieter den Versand. Pro Domain darf es nur einen SPF-Eintrag geben; vorhandene Angaben zusammenführen. Ein gefundener Eintrag bestätigt noch nicht die Berechtigung Ihres konkreten Servers."
+msgstr "SPF authorizes the email provider to send. Each domain must have only one SPF record; combine existing settings. Finding a record does not yet confirm authorization for your particular server."
+
+#: inc/admin/domain-view.php:92
+msgid "DKIM: TXT- oder CNAME-Eintrag mit dem Selektor und Wert Ihres Hosters übernehmen. DMARC: Richtlinie unter _dmarc veröffentlichen; bei Subdomains kann die Richtlinie der Organisationsdomain gelten. p=none überwacht nur. MX für das M365-Postfach nicht ändern."
+msgstr "DKIM: copy the TXT or CNAME record with the selector and value supplied by your host. DMARC: publish a policy at _dmarc; subdomains may inherit the organizational domain policy. p=none only monitors. Do not change the MX records for the M365 mailbox."
+
+#: inc/admin/domain-view.php:92
+msgid "Bei Resend gelten die im Resend-Backend angezeigten DNS-Namen und Werte. Ein Sending-only-Key kann den Domain-Status nicht lesen; das ist kein Nachweis für fehlende DNS-Einträge."
+msgstr "For Resend, use the DNS names and values shown in its dashboard. A sending-only key cannot read domain status; this does not prove that DNS records are missing."
+
+#: inc/admin/domain-view.php:94
+msgid "Pro: Technische DNS-Einträge"
+msgstr "Pro: technical DNS records"
+
+#: inc/admin/domain-view.php:105
 msgid "DNS-Prüfung aktualisiert. DNS-Änderungen können verzögert sichtbar werden."
 msgstr "DNS check updated. DNS changes may take time to become visible."
 
 #: inc/admin/fallback-actions.php:24
+#: inc/admin/fallback-flow.php:480
 msgid "Der Ersatzweg ist in wp-config.php festgelegt. Ändern Sie zuerst die entsprechenden Konstanten."
 msgstr "The backup route is defined in wp-config.php. Change the corresponding constants first."
 
@@ -419,286 +423,296 @@ msgstr "The backup route was removed. Primary sending and logs are retained."
 msgid "Der Ersatzweg ist deaktiviert. Seine Konfiguration bleibt gespeichert."
 msgstr "The backup route is disabled. Its configuration remains saved."
 
-#: inc/admin/fallback-actions.php:101
+#: inc/admin/fallback-actions.php:95
 msgid "Ersatzweg deaktivieren"
 msgstr "Disable backup route"
 
-#: inc/admin/fallback-actions.php:106
+#: inc/admin/fallback-actions.php:100
 msgid "Ersatzweg entfernen"
 msgstr "Remove backup route"
 
-#: inc/admin/fallback-actions.php:106
+#: inc/admin/fallback-actions.php:100
 msgid "Entfernt Server, Zugangsdaten und Prüfstatus des Ersatzwegs. Hauptversand und Protokolle bleiben erhalten."
 msgstr "Removes the backup server, credentials and verification status. Primary sending and logs are retained."
 
-#: inc/admin/fallback-actions.php:107
+#: inc/admin/fallback-actions.php:101
 msgid "Ersatzweg endgültig entfernen"
 msgstr "Permanently remove backup route"
 
 #: inc/admin/fallback-flow.php:24
-#: inc/admin/wizard.php:77
-msgid "Anbieter"
-msgstr "Provider"
-
-#: inc/admin/fallback-flow.php:25
-msgid "Voraussetzungen"
-msgstr "Requirements"
-
-#: inc/admin/fallback-flow.php:26
 msgid "Zugangsdaten"
 msgstr "Credentials"
 
-#: inc/admin/fallback-flow.php:27
-#: inc/admin/overview.php:365
-#: inc/admin/wizard.php:77
-msgid "Absender"
-msgstr "Sender"
-
-#: inc/admin/fallback-flow.php:28
-msgid "Domain"
-msgstr "Domain"
-
-#: inc/admin/fallback-flow.php:29
-#: inc/admin/overview.php:366
+#: inc/admin/fallback-flow.php:25
+#: inc/admin/overview.php:356
 #: inc/admin/wizard.php:77
 msgid "Testmail"
 msgstr "Test email"
 
-#: inc/admin/fallback-flow.php:30
-#: inc/admin/fallback-flow.php:309
-msgid "Zusammenfassung"
-msgstr "Summary"
+#: inc/admin/fallback-flow.php:26
+msgid "Fertig"
+msgstr "Done"
 
-#: inc/admin/fallback-flow.php:71
-msgid "Der Key darf nur Mails senden («Sending access»). Das ist die sicherste Einstellung. Weil er die Domain-Liste nicht lesen darf, kann das Plugin den Domain-Status nicht anzeigen. Ob die Domain verifiziert ist, zeigt die Testmail."
-msgstr "The key may only send emails (‘Sending access’). This is the safest setting. Because it cannot read the domain list, the plugin cannot show the domain status. Whether the domain is verified is shown by the test email."
-
-#: inc/admin/fallback-flow.php:90
-msgid "Schliessen"
-msgstr "Close"
-
-#: inc/admin/fallback-flow.php:91
-#: inc/admin/overview.php:218
-#: inc/admin/overview.php:276
-#: inc/admin/settings-view.php:112
+#: inc/admin/fallback-flow.php:61
+#: inc/admin/fallback-flow.php:115
+#: inc/admin/overview.php:273
 msgid "Ersatzweg einrichten"
 msgstr "Set up backup route"
 
-#: inc/admin/fallback-flow.php:95
+#: inc/admin/fallback-flow.php:62
+msgid "Ersatzweg testen"
+msgstr "Test backup route"
+
+#: inc/admin/fallback-flow.php:63
+#: inc/admin/fallback-flow.php:323
+msgid "Ersatzweg einschalten"
+msgstr "Enable backup route"
+
+#: inc/admin/fallback-flow.php:99
+msgid "Der Key darf nur Mails senden («Sending access»). Das ist die sicherste Einstellung. Weil er die Domain-Liste nicht lesen darf, kann das Plugin den Domain-Status nicht anzeigen. Ob die Domain verifiziert ist, zeigt die Testmail."
+msgstr "The key may only send emails (‘Sending access’). This is the safest setting. Because it cannot read the domain list, the plugin cannot show the domain status. Whether the domain is verified is shown by the test email."
+
+#: inc/admin/fallback-flow.php:114
+msgid "Schliessen"
+msgstr "Close"
+
+#: inc/admin/fallback-flow.php:119
 msgid "Zuerst die Zugangsdaten eintragen"
 msgstr "Enter the credentials first"
 
-#: inc/admin/fallback-flow.php:95
-msgid "Der Ersatzweg ist noch nicht eingetragen. Bitte zuerst Schritt 3 abschliessen."
-msgstr "The backup route is not set up yet. Please complete step 3 first."
+#: inc/admin/fallback-flow.php:119
+msgid "Der Ersatzweg ist noch nicht eingetragen. Bitte zuerst Schritt 1 abschliessen."
+msgstr "The backup route has not been entered yet. Please complete step 1 first."
 
-#: inc/admin/fallback-flow.php:96
-msgid "Zu Schritt 3"
-msgstr "Go to step 3"
+#: inc/admin/fallback-flow.php:120
+msgid "Zu Schritt 1"
+msgstr "Go to step 1"
 
-#. translators: 1: current step, 2: number of steps
-#: inc/admin/fallback-flow.php:112
+#. translators: 1: current step, 2: number of steps, 3: name of the step
+#: inc/admin/fallback-flow.php:139
 #, php-format
 msgid "Schritt %1$d von %2$d: %3$s"
 msgstr "Step %1$d of %2$d: %3$s"
 
-#: inc/admin/fallback-flow.php:153
+#: inc/admin/fallback-flow.php:163
 msgid "Worüber soll der Ersatzweg senden?"
 msgstr "Which provider should the backup route send through?"
 
-#: inc/admin/fallback-flow.php:153
+#: inc/admin/fallback-flow.php:163
 msgid "Der Ersatzweg springt ein, wenn der Hauptweg ausfällt oder eine Mail ablehnt. Er sollte darum unabhängig vom Hauptweg sein."
 msgstr "The backup route takes over if the main route fails or rejects an email. It should therefore be independent of the main route."
 
-#: inc/admin/fallback-flow.php:155
+#: inc/admin/fallback-flow.php:165
 msgid "Anbieter des Ersatzwegs"
 msgstr "Provider of the backup route"
 
-#: inc/admin/fallback-flow.php:161
+#: inc/admin/fallback-flow.php:172
 msgid "Resend ist bereits Ihr Hauptweg und steht darum hier nicht zur Wahl."
 msgstr "Resend is already your main route, so it is not available to choose here."
 
-#: inc/admin/fallback-flow.php:163
+#: inc/admin/fallback-flow.php:181
 #: inc/admin/log-view.php:343
-#: inc/admin/overview.php:352
+#: inc/admin/overview.php:340
 #: inc/admin/queue-view.php:328
 #: inc/admin/wizard.php:43
 msgid "Abbrechen"
 msgstr "Cancel"
 
-#: inc/admin/fallback-flow.php:171
-msgid "Das brauchen Sie vorab"
-msgstr "What you need beforehand"
+#: inc/admin/fallback-flow.php:181
+msgid "Prüfen und weiter"
+msgstr "Check and continue"
 
-#: inc/admin/fallback-flow.php:173
-msgid "Für Resend brauchen Sie ein Konto, eine bestätigte Domain und einen eigenen API-Key für den Ersatzweg. Verwenden Sie nicht den Key des Hauptwegs: Fällt der Hauptweg aus, soll der Ersatzweg unabhängig davon funktionieren."
-msgstr "For Resend you need an account, a verified domain and a separate API key for the backup route. Do not use the key of the main route: if the main route fails, the backup route should work independently of it."
+#: inc/admin/fallback-flow.php:204
+msgid "Diese Angaben stehen im Kundencenter Ihres Hosters, meist unter «E-Mail-Programm einrichten». Am besten ist ein Postfach bei einem anderen Anbieter als der Hauptweg."
+msgstr "You will find these details in your host’s customer area, usually under “Set up email program”. A mailbox with a different provider than the main route works best."
 
-#: inc/admin/fallback-flow.php:175
-msgid "So gehen Sie bei Resend vor"
-msgstr "How to proceed with Resend"
+#: inc/admin/fallback-flow.php:207
+#: inc/admin/wizard.php:323
+msgid "Server"
+msgstr "Server"
 
-#: inc/admin/fallback-flow.php:177
+#: inc/admin/fallback-flow.php:210
+#: inc/admin/wizard.php:326
+msgid "Hier gehört der SMTP-Server Ihres Mailanbieters hinein, nicht automatisch Ihre Absender- oder Versanddomain."
+msgstr "Enter your mail provider’s SMTP server here, which is not necessarily your sender or sending domain."
+
+#: inc/admin/fallback-flow.php:215
+#: inc/admin/wizard.php:333
+msgid "Port"
+msgstr "Port"
+
+#: inc/admin/fallback-flow.php:224
+#: inc/admin/settings-security.php:266
+#: inc/admin/settings-view.php:39
+msgid "Verschlüsselung"
+msgstr "Encryption"
+
+#: inc/admin/fallback-flow.php:227
+#: inc/admin/wizard.php:343
+msgid "Der Server verlangt Benutzername und Passwort"
+msgstr "The server requires a user name and password"
+
+#: inc/admin/fallback-flow.php:228
+#: inc/admin/wizard.php:344
+msgid "Benutzername"
+msgstr "User name"
+
+#: inc/admin/fallback-flow.php:229
+#: inc/admin/wizard.php:345
+msgid "Passwort"
+msgstr "Password"
+
+#: inc/admin/fallback-flow.php:237
+msgid "So erhalten Sie den API-Key"
+msgstr "How to get the API key"
+
+#: inc/admin/fallback-flow.php:239
 msgid "Domain bestätigen"
 msgstr "Verify domain"
 
-#: inc/admin/fallback-flow.php:177
+#: inc/admin/fallback-flow.php:239
 msgid "Öffnen Sie bei Resend «Domains», legen Sie die Domain Ihrer Absender-Adresse an und tragen Sie die DNS-Einträge bei Ihrem Domain-Anbieter ein."
 msgstr "In Resend, open ‘Domains’, add the domain of your sender address and enter the DNS records with your domain provider."
 
-#: inc/admin/fallback-flow.php:177
-#: inc/admin/fallback-flow.php:258
+#: inc/admin/fallback-flow.php:239
 #: inc/admin/resend-view.php:62
 msgid "Domains bei Resend öffnen"
 msgstr "Open domains in Resend"
 
-#: inc/admin/fallback-flow.php:178
+#: inc/admin/fallback-flow.php:240
 #: inc/admin/resend-view.php:21
 msgid "API-Key erstellen"
 msgstr "Create API key"
 
-#: inc/admin/fallback-flow.php:178
+#: inc/admin/fallback-flow.php:240
 msgid "Öffnen Sie «API Keys» und erstellen Sie einen neuen Key nur für den Ersatzweg. Mit der Berechtigung «Sending access» genügt er zum Senden und ist am sichersten. «Full access» zeigt zusätzlich den Domain-Status an."
 msgstr "Open ‘API Keys’ and create a new key only for the backup route. With the permission ‘Sending access’ it is enough for sending and is the safest option. ‘Full access’ also shows the domain status."
 
-#: inc/admin/fallback-flow.php:178
+#: inc/admin/fallback-flow.php:240
 msgid "API-Keys bei Resend öffnen"
 msgstr "Open API keys in Resend"
 
-#: inc/admin/fallback-flow.php:184
-msgid "Für den eigenen Mailserver brauchen Sie die Mail-Zugangsdaten Ihres Hosters: Server, Port, Benutzername und Passwort. Sie stehen im Kundencenter Ihres Hosters, meist unter «E-Mail-Programm einrichten». Am besten ist ein Postfach bei einem anderen Anbieter als der Hauptweg."
-msgstr "For your own mail server you need the email credentials from your host: server, port, user name and password. They are in your host's customer center, usually under ‘Set up email client’. Ideally, use a mailbox with a different provider than the main route."
+#: inc/admin/fallback-flow.php:248
+msgid "API-Key von Resend"
+msgstr "Resend API key"
 
-#: inc/admin/fallback-flow.php:194
-msgid "Zugangsdaten eintragen und prüfen"
-msgstr "Enter and check credentials"
+#: inc/admin/fallback-flow.php:252
+msgid "Beginnt mit «re_». Die Domain Ihrer Absender-Adresse muss bei Resend verifiziert sein, und der Ersatzweg sendet immer mit dieser Adresse."
+msgstr "Starts with ‘re_’. The domain of your sender address must be verified with Resend, and the backup route always sends with this address."
 
-#: inc/admin/fallback-flow.php:199
-msgid "Eigener Key für den Ersatzweg"
-msgstr "Separate key for the backup route"
+#: inc/admin/fallback-flow.php:262
+msgid "Anderer Absender für den Ersatzweg (optional)"
+msgstr "Different sender for the backup route (optional)"
 
-#: inc/admin/fallback-flow.php:199
-msgid "Tragen Sie hier einen eigenen Key ein, nicht den des Hauptwegs. «Sending access» wird unterstützt."
-msgstr "Enter a separate key here, not the key of the main route. ‘Sending access’ is supported."
-
-#: inc/admin/fallback-flow.php:206
-msgid "Speichern und Verbindung prüfen"
-msgstr "Save and check connection"
-
-#: inc/admin/fallback-flow.php:207
-#: inc/admin/wizard.php:175
-msgid "Zuerst die Verbindung prüfen"
-msgstr "Check the connection first"
-
-#: inc/admin/fallback-flow.php:226
-msgid "Status der Domain"
-msgstr "Domain status"
-
-#: inc/admin/fallback-flow.php:246
-msgid "Es gibt keinen Domain-Status. Prüfen Sie die Absender-Adresse."
-msgstr "There is no domain status. Check the sender address."
-
-#: inc/admin/fallback-flow.php:268
+#: inc/admin/fallback-flow.php:272
 msgid "Testmail über den Ersatzweg"
 msgstr "Test email via the backup route"
 
-#: inc/admin/fallback-flow.php:268
+#: inc/admin/fallback-flow.php:272
 msgid "Diese Testmail geht ausschliesslich über den Ersatzweg. Der Hauptweg wird dabei nicht verwendet. Kommt sie an, ist der Ersatzweg getestet."
 msgstr "This test email is sent exclusively via the backup route. The main route is not used. If it arrives, the backup route has been tested."
 
-#: inc/admin/fallback-flow.php:270
-#: inc/admin/settings-view.php:222
-#: inc/admin/wizard.php:458
+#: inc/admin/fallback-flow.php:275
+#: inc/admin/settings-view.php:205
+#: inc/admin/wizard.php:459
 msgid "An"
 msgstr "To"
 
-#: inc/admin/fallback-flow.php:271
-#: inc/admin/fallback-flow.php:324
-msgid "Testmail über den Ersatzweg senden"
-msgstr "Send test email via the backup route"
+#: inc/admin/fallback-flow.php:277
+msgid "Ersatzweg nach erfolgreicher Testmail einschalten"
+msgstr "Enable the backup route after a successful test email"
 
 #. translators: 1: time, 2: masked recipient
-#: inc/admin/fallback-flow.php:275
+#: inc/admin/fallback-flow.php:282
 #, php-format
 msgid "Letzte erfolgreiche Testmail: %1$s an %2$s."
 msgstr "Last successful test email: %1$s to %2$s."
 
-#: inc/admin/fallback-flow.php:287
-msgid "Eingetragen"
-msgstr "Entered"
+#: inc/admin/fallback-flow.php:284
+#: inc/admin/overview.php:61
+#: inc/admin/overview.php:92
+#: inc/admin/overview.php:145
+#: inc/admin/overview.php:336
+#: inc/admin/wizard.php:458
+#: inc/admin/wizard.php:460
+msgid "Testmail senden"
+msgstr "Send test email"
 
-#: inc/admin/fallback-flow.php:288
-msgid "Verbindung geprüft"
-msgstr "Connection checked"
+#: inc/admin/fallback-flow.php:286
+msgid "Mail kommt nicht an oder landet im Spam? Absender-Domain prüfen"
+msgstr "Email does not arrive or ends up in spam? Check the sender domain"
 
-#: inc/admin/fallback-flow.php:289
-msgid "Testmail erfolgreich"
-msgstr "Test email successful"
+#: inc/admin/fallback-flow.php:297
+#: inc/admin/wizard.php:77
+msgid "Anbieter"
+msgstr "Provider"
 
-#. translators: %s: Der Ersatzweg or Der Hauptweg
-#: inc/admin/fallback-flow.php:290
-#: inc/readiness.php:200
-msgid "Erneute Prüfung nötig"
-msgstr "Re-check required"
+#: inc/admin/fallback-flow.php:298
+#: inc/admin/overview.php:355
+#: inc/admin/settings-view.php:20
+#: inc/admin/settings-view.php:232
+#: inc/admin/wizard.php:77
+msgid "Absender"
+msgstr "Sender"
 
-#: inc/admin/fallback-flow.php:296
-msgid "Ja"
-msgstr "Yes"
+#: inc/admin/fallback-flow.php:309
+msgid "Der Ersatzweg ist eingeschaltet"
+msgstr "The backup route is enabled"
 
-#: inc/admin/fallback-flow.php:296
-msgid "Nein"
-msgstr "No"
+#: inc/admin/fallback-flow.php:309
+msgid "Fällt der Hauptweg aus, stellt er die Mails zu. Sie müssen nichts weiter tun."
+msgstr "If the main route fails, it delivers the emails. There is nothing else you need to do."
 
-#: inc/admin/fallback-flow.php:312
-msgid "Der Ersatzweg ist eingeschaltet."
-msgstr "The backup route is on."
+#: inc/admin/fallback-flow.php:311
+msgid "Der Ersatzweg ist getestet, aber noch ausgeschaltet"
+msgstr "The backup route has been tested but is still disabled"
 
-#: inc/admin/fallback-flow.php:312
-msgid "Der Ersatzweg ist noch ausgeschaltet."
-msgstr "The backup route is still off."
+#: inc/admin/fallback-flow.php:311
+msgid "Schalten Sie ihn ein, damit er bei einem Ausfall einspringt."
+msgstr "Enable it so that it takes over during an outage."
 
-#: inc/admin/fallback-flow.php:316
+#: inc/admin/fallback-flow.php:313
+msgid "Der Ersatzweg ist eingeschaltet, aber nicht getestet"
+msgstr "The backup route is enabled but not tested"
+
+#: inc/admin/fallback-flow.php:313
 msgid "Zuerst eine Testmail über den Ersatzweg senden"
 msgstr "First send a test email via the backup route"
 
-#: inc/admin/fallback-flow.php:318
+#: inc/admin/fallback-flow.php:317
 msgid "Zu den Einstellungen"
 msgstr "Go to settings"
 
-#: inc/admin/fallback-flow.php:320
-msgid "Fertig"
-msgstr "Done"
+#: inc/admin/fallback-flow.php:319
+msgid "Zur Testmail"
+msgstr "Go to the test email"
 
-#: inc/admin/fallback-flow.php:322
-msgid "Ersatzweg aktivieren"
-msgstr "Activate backup route"
+#: inc/admin/fallback-flow.php:321
+msgid "Zur Übersicht"
+msgstr "Go to overview"
 
-#: inc/admin/fallback-flow.php:372
+#: inc/admin/fallback-flow.php:376
 msgid "Dieser Anbieter ist als Ersatzweg nicht möglich. Bitte wählen Sie einen eigenen Mailserver oder Resend."
 msgstr "This provider is not possible as a backup route. Please choose your own mail server or Resend."
 
-#: inc/admin/fallback-flow.php:413
-msgid "Bitte prüfen Sie zuerst die Verbindung des Ersatzwegs."
-msgstr "Please check the connection of the backup route first."
+#: inc/admin/fallback-flow.php:426
+msgid "Der bisherige Ersatzweg bleibt unverändert in Betrieb."
+msgstr "The current backup route stays in use unchanged."
 
 #: inc/admin/fallback-flow.php:455
-#: inc/admin/rest.php:202
+#: inc/admin/rest.php:218
 msgid "Bitte geben Sie eine gültige E-Mail-Adresse ein."
 msgstr "Please enter a valid email address."
 
 #. translators: %s: recipient address
-#: inc/admin/fallback-flow.php:461
+#: inc/admin/fallback-flow.php:469
 #, php-format
 msgid "Testmail an %s über den Ersatzweg versendet. Bitte prüfen Sie den Posteingang, auch den Spam-Ordner."
 msgstr "Test email sent to %s via the backup route. Please check your inbox, including the spam folder."
 
-#: inc/admin/fallback-flow.php:476
+#: inc/admin/fallback-flow.php:483
 msgid "Der Ersatzweg lässt sich erst einschalten, wenn eine aktuelle Testmail vom Ersatzweg angenommen wurde."
 msgstr "The backup route can only be switched on once a current test email has been accepted via the backup route."
-
-#: inc/admin/fallback-flow.php:480
-msgid "Der Ersatzweg ist eingeschaltet. Fällt der Hauptweg aus, stellt er die Mails zu."
-msgstr "The backup route is on. If the main route fails, it will deliver the emails."
 
 #: inc/admin/foreign-notices.php:95
 msgid "Mitteilungen anderer Plugins"
@@ -712,104 +726,105 @@ msgid_plural "%d Fehler"
 msgstr[0] "%d error"
 msgstr[1] "%d errors"
 
-#: inc/admin/handlers.php:52
+#: inc/admin/handlers.php:51
 msgid "Unbekannte Eingabe."
 msgstr "Unknown input."
 
-#: inc/admin/handlers.php:167
+#: inc/admin/handlers.php:166
 msgid "Die Änderungen wurden verworfen. Die Website versendet weiter wie bisher."
 msgstr "The changes were discarded. The website keeps sending as before."
 
-#: inc/admin/handlers.php:202
+#: inc/admin/handlers.php:201
 msgid "Bitte prüfen Sie zuerst die Verbindung."
 msgstr "Please check the connection first."
 
-#: inc/admin/handlers.php:248
+#: inc/admin/handlers.php:247
 msgid "Bitte senden Sie zuerst eine erfolgreiche Testmail."
 msgstr "Please send a successful test email first."
 
-#: inc/admin/handlers.php:252
+#: inc/admin/handlers.php:251
 msgid "Einrichtung abgeschlossen. Mails werden jetzt über den neuen Versandweg gesendet."
 msgstr "Setup complete. Emails are now sent via the new sending route."
 
-#: inc/admin/handlers.php:279
+#: inc/admin/handlers.php:278
 msgid "Die Einstellungen wurden gespeichert."
 msgstr "The settings have been saved."
 
-#: inc/admin/handlers.php:300
+#: inc/admin/handlers.php:299
 msgid "Das Protokoll wurde geleert."
 msgstr "The log has been cleared."
 
-#: inc/admin/handlers.php:302
+#: inc/admin/handlers.php:301
 msgid "Das Protokoll konnte nicht vollständig geleert werden. Bitte versuchen Sie es noch einmal."
 msgstr "The log could not be cleared completely. Please try again."
 
-#: inc/admin/handlers.php:329
+#: inc/admin/handlers.php:328
 msgid "Diese Aktion ist nicht gültig."
 msgstr "This action is not valid."
 
-#: inc/admin/handlers.php:336
+#: inc/admin/handlers.php:335
 #: inc/admin/queue-view.php:381
 msgid "Die Aktion wurde ausgeführt."
 msgstr "The action has been carried out."
 
 #. translators: 1: re-encrypted count, 2: unreadable count
-#: inc/admin/handlers.php:349
+#: inc/admin/handlers.php:348
 #, php-format
 msgid "%1$d Zugangsdaten neu verschlüsselt. %2$d sind nicht lesbar und blieben unverändert. Bitte geben Sie diese neu ein."
 msgstr "%1$d credentials re-encrypted. %2$d cannot be read and were left unchanged. Please enter them again."
 
 #. translators: %d: count
-#: inc/admin/handlers.php:352
+#: inc/admin/handlers.php:351
 #, php-format
 msgid "%d Zugangsdaten mit dem aktuellen Schlüssel neu verschlüsselt."
 msgstr "%d credentials re-encrypted with the current key."
 
-#: inc/admin/license-view.php:21
+#: inc/admin/license-view.php:16
 msgid "Pro ergänzt die DNS-Diagnose um technische Einträge. Absender, Ersatzversand und grundlegende DNS-Warnungen bleiben ohne Lizenz nutzbar."
 msgstr "Pro adds technical records to DNS diagnostics. Sender identities, backup sending and basic DNS warnings remain available without a license."
 
-#: inc/admin/license-view.php:22
+#: inc/admin/license-view.php:17
+#: inc/admin/settings-view.php:79
 msgid "Pro freigeschaltet"
 msgstr "Pro unlocked"
 
-#: inc/admin/license-view.php:22
+#: inc/admin/license-view.php:17
 msgid "Keine aktuelle Pro-Freischaltung"
 msgstr "No current Pro entitlement"
 
-#: inc/admin/license-view.php:22
+#: inc/admin/license-view.php:17
 msgid "Produkt im Lizenzserver: mlab-smtp-pro. Bei Serverausfall gilt die letzte Bestätigung höchstens sieben Tage. Mailversand und Ersatzweg sind davon unabhängig."
 msgstr "Product on the license server: mlab-smtp-pro. If the server is unavailable, the last confirmation remains valid for up to seven days. Email delivery and the backup route are independent of it."
 
-#: inc/admin/license-view.php:24
+#: inc/admin/license-view.php:19
 msgid "Mit «Lizenz prüfen» werden Lizenzschlüssel und Website-Adresse an Ihren angegebenen Lizenzserver übertragen. Tragen Sie die HTTPS-Basisadresse der WordPress-Installation ein, ohne /wp-json."
 msgstr "By selecting “Check license”, you send the license key and website address to your specified license server. Enter the HTTPS base address of its WordPress installation, without /wp-json."
 
-#: inc/admin/license-view.php:25
+#: inc/admin/license-view.php:20
 msgid "Lizenzserver-Adresse"
 msgstr "License server address"
 
-#: inc/admin/license-view.php:26
+#: inc/admin/license-view.php:21
 msgid "Lizenzschlüssel"
 msgstr "License key"
 
-#: inc/admin/license-view.php:27
+#: inc/admin/license-view.php:22
 msgid "Lizenz prüfen"
 msgstr "Check license"
 
-#: inc/admin/license-view.php:27
+#: inc/admin/license-view.php:22
 msgid "Lizenzverbindung entfernen"
 msgstr "Remove license connection"
 
-#: inc/admin/license-view.php:40
+#: inc/admin/license-view.php:35
 msgid "Die Lizenzverbindung ist in wp-config.php festgelegt."
 msgstr "The license connection is defined in wp-config.php."
 
-#: inc/admin/license-view.php:54
+#: inc/admin/license-view.php:49
 msgid "Bitte eine öffentliche HTTPS-Basisadresse ohne Zugangsdaten, Query oder Fragment verwenden."
 msgstr "Please use a public HTTPS base address without credentials, query or fragment."
 
-#: inc/admin/license-view.php:60
+#: inc/admin/license-view.php:55
 msgid "Lizenzprüfung abgeschlossen."
 msgstr "License check completed."
 
@@ -819,19 +834,17 @@ msgid "Alle"
 msgstr "All"
 
 #: inc/admin/log-view.php:20
-#: inc/admin/overview.php:313
+#: inc/admin/overview.php:303
 #: inc/admin/queue-view.php:50
 msgid "Wartend"
 msgstr "Waiting"
 
 #: inc/admin/log-view.php:21
-#: inc/admin/overview.php:316
 #: inc/admin/queue-view.php:52
 msgid "Unklar"
 msgstr "Unclear"
 
 #: inc/admin/log-view.php:22
-#: inc/admin/overview.php:439
 msgid "Fehlgeschlagen"
 msgstr "Failed"
 
@@ -902,7 +915,7 @@ msgid "Es wurde noch kein Versuch aufgezeichnet."
 msgstr "No attempt has been recorded yet."
 
 #: inc/admin/log-view.php:238
-#: inc/admin/overview.php:270
+#: inc/admin/overview.php:267
 #: inc/admin/queue-view.php:225
 msgid "Hauptweg"
 msgstr "Main route"
@@ -956,10 +969,9 @@ msgid "Der Ersatzweg hat die Mail angenommen."
 msgstr "The backup route has accepted the email."
 
 #: inc/admin/log-view.php:325
-#: inc/admin/overview.php:133
 #: inc/admin/overview.php:136
-#: inc/admin/overview.php:177
-#: inc/admin/overview.php:527
+#: inc/admin/overview.php:139
+#: inc/admin/overview.php:561
 msgid "Fehler beheben"
 msgstr "Fix error"
 
@@ -981,126 +993,112 @@ msgstr "Yes, delete"
 msgid "Protokoll leeren"
 msgstr "Clear log"
 
-#: inc/admin/overview.php:44
+#: inc/admin/overview.php:47
 msgid "Keine Zahlen verfügbar"
 msgstr "No figures available"
 
-#: inc/admin/overview.php:44
+#: inc/admin/overview.php:47
 msgid "Solange Protokoll und Warteschlange nicht verfügbar sind, kann die Übersicht keine Mails zählen."
 msgstr "As long as the log and queue are unavailable, the overview cannot count any emails."
 
-#: inc/admin/overview.php:58
-#: inc/admin/overview.php:89
-#: inc/admin/overview.php:142
-#: inc/admin/overview.php:348
-#: inc/admin/wizard.php:457
-#: inc/admin/wizard.php:459
-msgid "Testmail senden"
-msgstr "Send test email"
-
-#: inc/admin/overview.php:84
-#: inc/admin/overview.php:276
-#: inc/admin/settings-view.php:69
+#: inc/admin/overview.php:87
+#: inc/admin/overview.php:273
+#: inc/admin/settings-view.php:132
 msgid "Einrichtung starten"
 msgstr "Start setup"
 
-#: inc/admin/overview.php:86
+#: inc/admin/overview.php:89
 msgid "Mailanbieter wählen"
 msgstr "Choose mail provider"
 
-#: inc/admin/overview.php:86
+#: inc/admin/overview.php:89
 msgid "Wir schlagen den passenden anhand Ihrer Domain vor."
 msgstr "We suggest the matching one based on your domain."
 
-#: inc/admin/overview.php:87
+#: inc/admin/overview.php:90
 msgid "Verbinden"
 msgstr "Connect"
 
-#: inc/admin/overview.php:87
+#: inc/admin/overview.php:90
 msgid "Zugangsdaten eingeben oder mit dem Konto anmelden. Wir prüfen die Verbindung sofort."
 msgstr "Enter the credentials or sign in with your account. We check the connection immediately."
 
-#: inc/admin/overview.php:88
+#: inc/admin/overview.php:91
 msgid "Absender festlegen"
 msgstr "Set sender"
 
-#: inc/admin/overview.php:88
+#: inc/admin/overview.php:91
 msgid "Ist bereits ausgefüllt."
 msgstr "Already filled in."
 
-#: inc/admin/overview.php:89
+#: inc/admin/overview.php:92
 msgid "Erst danach ist die Einrichtung abgeschlossen."
 msgstr "Setup is only complete after this."
 
-#: inc/admin/overview.php:91
+#: inc/admin/overview.php:94
 msgid "So geht es weiter"
 msgstr "Next steps"
 
-#: inc/admin/overview.php:91
+#: inc/admin/overview.php:94
 msgid "Dauert etwa 3 Minuten. Sie brauchen den Zugang zum Mailkonto Ihrer Firma."
 msgstr "Takes about 3 minutes. You need access to your company's mailbox account."
 
-#: inc/admin/overview.php:130
+#: inc/admin/overview.php:133
 msgid "Nein, der Versand ist blockiert"
 msgstr "No, sending is blocked"
 
-#: inc/admin/overview.php:130
-#: inc/health.php:83
+#: inc/admin/overview.php:133
+#: inc/health.php:97
 #: inc/staging.php:499
 msgid "Einstellungen öffnen"
 msgstr "Open settings"
 
-#: inc/admin/overview.php:133
+#: inc/admin/overview.php:136
 msgid "Nein, Mails werden nicht gesendet"
 msgstr "No, emails are not being sent"
 
-#: inc/admin/overview.php:136
+#: inc/admin/overview.php:139
 msgid "Eingeschränkt: Der Ersatzweg übernimmt"
 msgstr "Limited: the backup route takes over"
 
-#: inc/admin/overview.php:139
+#: inc/admin/overview.php:142
 msgid "Ja, aber einige Mails brauchen Ihre Aufmerksamkeit"
 msgstr "Yes, but some emails need your attention"
 
-#: inc/admin/overview.php:139
+#: inc/admin/overview.php:142
 msgid "Der Versand läuft, doch es gibt Mails, die warten, fehlgeschlagen oder unklar sind."
 msgstr "Sending is running, but some emails are waiting, have failed or are unclear."
 
-#: inc/admin/overview.php:139
+#: inc/admin/overview.php:142
 #: inc/admin/overview.php:188
 msgid "Wartende E-Mails ansehen"
 msgstr "View waiting emails"
 
-#: inc/admin/overview.php:142
+#: inc/admin/overview.php:145
 msgid "Noch nicht erprobt"
 msgstr "Not yet tested"
 
-#: inc/admin/overview.php:144
+#: inc/admin/overview.php:147
 msgid "Ja, der Anbieter nimmt Ihre Mails an"
 msgstr "Yes, the provider accepts your emails"
 
-#: inc/admin/overview.php:144
+#: inc/admin/overview.php:147
 msgid "Angenommen heisst: Der Anbieter hat die Mail übernommen. Zugestellt ist sie erst mit einem Zustellbeleg."
 msgstr "Accepted means the provider has taken over the email. It is only delivered once there is a delivery receipt."
 
-#: inc/admin/overview.php:144
-#: inc/admin/overview.php:208
+#: inc/admin/overview.php:147
+#: inc/admin/overview.php:204
 #: inc/admin/resend-view.php:37
-#: inc/admin/settings-view.php:98
-#: inc/admin/wizard.php:271
-#: inc/admin/wizard.php:310
-#: inc/admin/wizard.php:346
-#: inc/health.php:72
+#: inc/admin/wizard.php:272
+#: inc/admin/wizard.php:311
+#: inc/admin/wizard.php:347
+#: inc/health.php:86
 msgid "Verbindung prüfen"
 msgstr "Check connection"
 
-#: inc/admin/overview.php:155
+#: inc/admin/overview.php:158
 msgid "Funktioniert der Versand?"
 msgstr "Is sending working?"
-
-#: inc/admin/overview.php:177
-msgid "Der Hauptweg hat ein Problem"
-msgstr "The main route has a problem"
 
 #. translators: %d: number of messages
 #: inc/admin/overview.php:181
@@ -1142,111 +1140,99 @@ msgstr "View unclear emails"
 msgid "Wartende E-Mails werden nicht abgearbeitet"
 msgstr "Waiting emails are not being processed"
 
-#: inc/admin/overview.php:206
+#: inc/admin/overview.php:204
 msgid "Der Hauptweg ist noch nicht getestet"
 msgstr "The main route has not been tested yet"
 
-#: inc/admin/overview.php:216
-msgid "Der Ersatzweg ist nicht getestet"
-msgstr "The backup route has not been tested"
-
-#: inc/admin/overview.php:216
+#: inc/admin/overview.php:220
 msgid "Es gibt noch keinen Ersatzweg"
 msgstr "There is no backup route yet"
 
-#: inc/admin/overview.php:218
-#: inc/admin/overview.php:295
-msgid "Ersatzweg testen"
-msgstr "Test backup route"
+#: inc/admin/overview.php:221
+msgid "Der Ersatzweg ist nicht getestet"
+msgstr "The backup route has not been tested"
 
-#: inc/admin/overview.php:236
+#: inc/admin/overview.php:222
+msgid "Der Ersatzweg ist noch nicht eingeschaltet"
+msgstr "The backup route is not enabled yet"
+
+#: inc/admin/overview.php:237
 msgid "Was muss ich tun?"
 msgstr "What do I need to do?"
 
-#: inc/admin/overview.php:238
-msgid "Nichts. Alles ist in Ordnung."
-msgstr "Nothing. Everything is in order."
-
-#: inc/admin/overview.php:273
+#: inc/admin/overview.php:270
 msgid "Nicht eingerichtet"
 msgstr "Not set up"
 
-#: inc/admin/overview.php:274
+#: inc/admin/overview.php:271
+#: inc/admin/settings-view.php:159
 msgid "Ohne Ersatzweg gehen Mails verloren, wenn der Hauptweg ausfällt."
 msgstr "Without a backup route, emails are lost if the main route fails."
 
-#: inc/admin/overview.php:286
-msgid "Ja."
-msgstr "Yes."
-
-#: inc/admin/overview.php:286
-msgid "Nein."
-msgstr "No."
-
-#: inc/admin/overview.php:295
+#: inc/admin/overview.php:284
 msgid "Verwalten"
 msgstr "Manage"
 
-#: inc/admin/overview.php:305
-#: inc/admin/page.php:225
+#: inc/admin/overview.php:295
+#: inc/admin/page.php:242
 msgid "Warteschlange"
 msgstr "Queue"
 
-#: inc/admin/overview.php:307
+#: inc/admin/overview.php:297
 msgid "Nicht verfügbar"
 msgstr "Not available"
 
-#: inc/admin/overview.php:308
+#: inc/admin/overview.php:298
 msgid "Die Datenbanktabellen fehlen, deshalb gibt es keine Warteschlange."
 msgstr "The database tables are missing, so there is no queue."
 
-#: inc/admin/overview.php:314
+#: inc/admin/overview.php:304
 msgid "In Bearbeitung"
 msgstr "In progress"
 
-#: inc/admin/overview.php:315
+#: inc/admin/overview.php:305
 msgid "Wiederholung geplant"
 msgstr "Retry scheduled"
 
 #. translators: %s: duration, e.g. 5 Minuten
-#: inc/admin/overview.php:327
+#: inc/admin/overview.php:315
 #, php-format
 msgid "Älteste fällige Mail wartet seit %s."
 msgstr "The oldest due email has been waiting for %s."
 
-#: inc/admin/overview.php:329
+#: inc/admin/overview.php:317
 msgid "Keine fällige Mail wartet."
 msgstr "No due email is waiting."
 
-#: inc/admin/overview.php:332
-#: inc/admin/overview.php:524
+#: inc/admin/overview.php:320
+#: inc/admin/overview.php:558
 msgid "Warteschlange öffnen"
 msgstr "Open queue"
 
 #. translators: 1: provider name, 2: sender address
-#: inc/admin/overview.php:341
+#: inc/admin/overview.php:329
 #, php-format
 msgid "Über %1$s als %2$s"
 msgstr "Via %1$s as %2$s"
 
-#: inc/admin/overview.php:350
+#: inc/admin/overview.php:338
 msgid "Testmail an"
 msgstr "Test email to"
 
-#: inc/admin/overview.php:353
+#: inc/admin/overview.php:341
 msgid "Senden"
 msgstr "Send"
 
-#: inc/admin/overview.php:364
+#: inc/admin/overview.php:354
 #: inc/admin/settings-view.php:19
-#: inc/admin/settings-view.php:66
+#: inc/admin/settings-view.php:129
 #: inc/admin/wizard.php:77
-#: inc/admin/wizard.php:328
-#: inc/health.php:72
+#: inc/admin/wizard.php:329
+#: inc/health.php:86
 msgid "Verbindung"
 msgstr "Connection"
 
-#: inc/admin/overview.php:368
+#: inc/admin/overview.php:366
 #: inc/admin/wizard.php:42
 msgid "Einrichtung"
 msgstr "Setup"
@@ -1260,8 +1246,12 @@ msgid "Vom Anbieter angenommen, 7 Tage"
 msgstr "Accepted by provider, 7 days"
 
 #: inc/admin/overview.php:438
-msgid "Annahmequote"
-msgstr "Acceptance rate"
+msgid "Annahmequote, 7 Tage"
+msgstr "Acceptance rate, 7 days"
+
+#: inc/admin/overview.php:439
+msgid "Mit Problem, 7 Tage"
+msgstr "With a problem, 7 days"
 
 #. translators: %d: number of days
 #: inc/admin/overview.php:450
@@ -1269,27 +1259,35 @@ msgstr "Acceptance rate"
 msgid "Mails pro Tag, letzte %d Tage"
 msgstr "Emails per day, last %d days"
 
-#: inc/admin/overview.php:462
-msgid "Gesundheit"
-msgstr "Health"
+#: inc/admin/overview.php:463
+msgid "Einrichtung prüfen"
+msgstr "Setup check"
 
-#: inc/admin/overview.php:462
-msgid "Wird täglich automatisch geprüft."
-msgstr "Checked automatically every day."
+#: inc/admin/overview.php:463
+msgid "Zugangsdaten, Absender-Domain und Benachrichtigung."
+msgstr "Credentials, sender domain and notification."
 
-#: inc/admin/overview.php:477
+#. translators: %d: number of passed checks
+#: inc/admin/overview.php:481
+#, php-format
+msgid "%d Prüfung in Ordnung"
+msgid_plural "%d Prüfungen in Ordnung"
+msgstr[0] "%d check OK"
+msgstr[1] "%d checks OK"
+
+#: inc/admin/overview.php:511
 msgid "Letzte Mails"
 msgstr "Recent emails"
 
-#: inc/admin/overview.php:477
+#: inc/admin/overview.php:511
 msgid "Ganzes Protokoll"
 msgstr "Full log"
 
-#: inc/admin/overview.php:486
+#: inc/admin/overview.php:520
 msgid "Noch keine Nachrichten."
 msgstr "No messages yet."
 
-#: inc/admin/page.php:36
+#: inc/admin/page.php:53
 #: inc/alerts.php:401
 #: inc/google.php:144
 #: inc/staging.php:529
@@ -1297,57 +1295,57 @@ msgstr "No messages yet."
 msgid "Dafür fehlt die Berechtigung."
 msgstr "The required permission is missing."
 
-#: inc/admin/page.php:86
-#: inc/admin/page.php:87
-#: inc/admin/page.php:259
+#: inc/admin/page.php:103
+#: inc/admin/page.php:104
+#: inc/admin/page.php:276
 #: inc/privacy.php:81
 msgid "E-Mail-Versand"
 msgstr "Email sending"
 
-#: inc/admin/page.php:119
-#: inc/admin/page.php:227
+#: inc/admin/page.php:136
+#: inc/admin/page.php:244
 msgid "Einstellungen"
 msgstr "Settings"
 
-#: inc/admin/page.php:160
+#: inc/admin/page.php:177
 msgid "Wird gespeichert …"
 msgstr "Saving …"
 
-#: inc/admin/page.php:161
+#: inc/admin/page.php:178
 msgid "Wird geprüft …"
 msgstr "Checking …"
 
-#: inc/admin/page.php:162
+#: inc/admin/page.php:179
 msgid "Wird gesendet …"
 msgstr "Sending …"
 
-#: inc/admin/page.php:163
+#: inc/admin/page.php:180
 msgid "Der Server hat nicht geantwortet. Bitte versuchen Sie es erneut."
 msgstr "The server did not respond. Please try again."
 
-#: inc/admin/page.php:164
+#: inc/admin/page.php:181
 msgid "Kopiert."
 msgstr "Copied."
 
-#: inc/admin/page.php:224
+#: inc/admin/page.php:241
 msgid "Übersicht"
 msgstr "Overview"
 
-#: inc/admin/page.php:226
-#: inc/admin/settings-view.php:27
-#: inc/admin/settings-view.php:279
+#: inc/admin/page.php:243
+#: inc/admin/settings-view.php:23
+#: inc/admin/settings-view.php:262
 msgid "Protokoll"
 msgstr "Log"
 
-#: inc/admin/page.php:259
+#: inc/admin/page.php:276
 msgid "Sorgt dafür, dass Mails dieser Website zuverlässig ankommen und nicht im Spam landen."
 msgstr "Ensures that emails from this website arrive reliably and do not end up in spam."
 
-#: inc/admin/page.php:267
+#: inc/admin/page.php:284
 msgid "Bereiche"
 msgstr "Sections"
 
-#: inc/admin/page.php:276
+#: inc/admin/page.php:293
 #: inc/admin/settings-security.php:102
 msgid "Hinweis"
 msgid_plural "Hinweise"
@@ -1574,12 +1572,12 @@ msgstr "Value"
 msgid "(Priorität %s)"
 msgstr "(priority %s)"
 
-#: inc/admin/rest.php:213
+#: inc/admin/rest.php:229
 msgid "Die Testmail wurde nur vom Ersatzweg angenommen. Der Hauptweg funktioniert nicht. Bitte beheben Sie zuerst den Fehler und senden Sie die Testmail erneut."
 msgstr "The test email was only accepted by the backup route. The main route is not working. Please fix the error first and then send the test email again."
 
 #. translators: %s: recipient address
-#: inc/admin/rest.php:223
+#: inc/admin/rest.php:239
 #, php-format
 msgid "Testmail an %s versendet. Bitte prüfen Sie den Posteingang. Nicht da? Schauen Sie auch im Spam-Ordner."
 msgstr "Test email sent to %s. Please check your inbox. Not there? Also check the spam folder."
@@ -1728,7 +1726,7 @@ msgid "Zuerst speichern, dann testen. Das Ergebnis erscheint oben auf der Seite.
 msgstr "Save first, then test. The result appears at the top of the page."
 
 #: inc/admin/settings-security.php:222
-#: inc/admin/settings-view.php:28
+#: inc/admin/settings-view.php:38
 msgid "Support und Datenschutz"
 msgstr "Support and privacy"
 
@@ -1785,460 +1783,420 @@ msgstr "Erase personal data"
 msgid "Textvorschlag für die Datenschutzerklärung"
 msgstr "Suggested text for the privacy policy"
 
-#: inc/admin/settings-security.php:256
-#: inc/admin/settings-view.php:29
-#: inc/admin/settings-view.php:158
-msgid "Verschlüsselung"
-msgstr "Encryption"
-
-#: inc/admin/settings-security.php:256
+#: inc/admin/settings-security.php:266
 msgid "Passwörter und Schlüssel sind in der Datenbank verschlüsselt gespeichert."
 msgstr "Passwords and keys are stored encrypted in the database."
 
-#: inc/admin/settings-security.php:258
+#: inc/admin/settings-security.php:268
 msgid "Verschlüsselung verfügbar: ja"
 msgstr "Encryption available: yes"
 
-#: inc/admin/settings-security.php:258
+#: inc/admin/settings-security.php:268
 msgid "Verschlüsselung verfügbar: nein. Auf diesem Server fehlt libsodium, Zugangsdaten lassen sich nicht speichern."
 msgstr "Encryption available: no. libsodium is missing on this server, so credentials cannot be stored."
 
-#: inc/admin/settings-security.php:260
+#: inc/admin/settings-security.php:270
 msgid "Konstante MLAB_SMTP_KEY aus der wp-config.php"
 msgstr "Constant MLAB_SMTP_KEY from wp-config.php"
 
-#: inc/admin/settings-security.php:260
+#: inc/admin/settings-security.php:270
 msgid "Sicherheitsschlüssel (Salts) der Website"
 msgstr "Security keys (salts) of the website"
 
 #. translators: 1: key source, 2: short key id
-#: inc/admin/settings-security.php:262
+#: inc/admin/settings-security.php:272
 #, php-format
 msgid "Schlüsselquelle: %1$s (Kennung %2$s)"
 msgstr "Key source: %1$s (ID %2$s)"
 
 #. translators: 1: readable count, 2: unreadable count
-#: inc/admin/settings-security.php:265
+#: inc/admin/settings-security.php:275
 #, php-format
 msgid "Gespeicherte Zugangsdaten: %1$d lesbar, %2$d nicht lesbar"
 msgstr "Saved credentials: %1$d readable, %2$d unreadable"
 
-#: inc/admin/settings-security.php:268
+#: inc/admin/settings-security.php:278
 msgid "Zugangsdaten mit aktuellem Schlüssel neu verschlüsseln"
 msgstr "Re-encrypt credentials with the current key"
 
-#: inc/admin/settings-security.php:269
+#: inc/admin/settings-security.php:279
 msgid "Lesbare Zugangsdaten werden mit dem aktuellen Schlüssel neu gespeichert. Nicht lesbare bleiben unverändert."
 msgstr "Readable credentials are saved again with the current key. Unreadable ones are left unchanged."
 
-#: inc/admin/settings-security.php:269
+#: inc/admin/settings-security.php:279
 msgid "Alle lesbaren Zugangsdaten sind schon mit dem aktuellen Schlüssel verschlüsselt."
 msgstr "All readable credentials are already encrypted with the current key."
 
-#: inc/admin/settings-security.php:270
+#: inc/admin/settings-security.php:280
 msgid "Hilfe zu MLAB_SMTP_KEY: Mit dieser Konstante in der wp-config.php wählen Sie einen eigenen Schlüssel, unabhängig von den WordPress-Salts. Ändern Sie sie oder die Salts, ohne den alten Wert aufzubewahren, werden die gespeicherten Zugangsdaten unlesbar und müssen neu eingegeben werden. Das Plugin erzeugt nie von sich aus einen neuen Schlüssel. Die Schritte zur Wiederherstellung stehen in der Datei docs/upgrade-and-recovery.md des Plugins."
 msgstr "Help for MLAB_SMTP_KEY: with this constant in wp-config.php you choose your own key, independent of the WordPress salts. If you change it, or the salts, without keeping the old value, the stored credentials become unreadable and must be entered again. The plugin never creates a new key on its own. The recovery steps are in the file docs/upgrade-and-recovery.md of the plugin."
 
-#: inc/admin/settings-security.php:284
+#: inc/admin/settings-security.php:294
 msgid "Der Schlüssel hat sich geändert."
 msgstr "The key has changed."
 
-#: inc/admin/settings-security.php:285
+#: inc/admin/settings-security.php:295
 msgid "Die gespeicherten Daten sind beschädigt."
 msgstr "The stored data is damaged."
 
-#: inc/admin/settings-security.php:286
+#: inc/admin/settings-security.php:296
 msgid "Die Verschlüsselung ist auf diesem Server nicht verfügbar."
 msgstr "Encryption is not available on this server."
 
-#: inc/admin/settings-security.php:290
+#: inc/admin/settings-security.php:300
 msgid "Bitte neu eingeben."
 msgstr "Please enter again."
 
-#: inc/admin/settings-security.php:290
+#: inc/admin/settings-security.php:300
 msgid "Zur Eingabe"
 msgstr "Go to input"
 
-#: inc/admin/settings-security.php:302
+#: inc/admin/settings-security.php:312
 msgid "Microsoft 365: Client-Secret"
 msgstr "Microsoft 365: client secret"
 
-#: inc/admin/settings-security.php:303
+#: inc/admin/settings-security.php:313
 msgid "Google: Client-Secret"
 msgstr "Google: client secret"
 
-#: inc/admin/settings-security.php:304
+#: inc/admin/settings-security.php:314
 msgid "Google: Anmeldung"
 msgstr "Google: sign-in"
 
-#: inc/admin/settings-security.php:305
+#: inc/admin/settings-security.php:315
 msgid "Resend: API-Key"
 msgstr "Resend: API key"
 
-#: inc/admin/settings-security.php:306
+#: inc/admin/settings-security.php:316
 msgid "Resend: Signing Secret (Hauptkonto)"
 msgstr "Resend: signing secret (main account)"
 
-#: inc/admin/settings-security.php:307
+#: inc/admin/settings-security.php:317
 msgid "Ersatzweg Resend: API-Key"
 msgstr "Backup route Resend: API key"
 
-#: inc/admin/settings-security.php:308
+#: inc/admin/settings-security.php:318
 msgid "Ersatzweg Resend: Signing Secret"
 msgstr "Backup route Resend: signing secret"
 
-#: inc/admin/settings-security.php:309
+#: inc/admin/settings-security.php:319
 msgid "SMTP: Passwort"
 msgstr "SMTP: password"
 
-#: inc/admin/settings-security.php:310
+#: inc/admin/settings-security.php:320
 msgid "Ersatzweg SMTP: Passwort"
 msgstr "Backup route SMTP: password"
 
-#: inc/admin/settings-security.php:311
+#: inc/admin/settings-security.php:321
 msgid "Alarmierung: Signatur-Secret"
 msgstr "Alerting: signing secret"
 
-#: inc/admin/settings-view.php:21
-#: inc/admin/settings-view.php:367
-msgid "Zustellung"
-msgstr "Delivery"
-
 #: inc/admin/settings-view.php:22
-msgid "Zustellbestätigung"
-msgstr "Delivery receipt"
-
-#: inc/admin/settings-view.php:23
-#: inc/admin/settings-view.php:249
-msgid "Hauptversand: Absender"
-msgstr "Primary sending: sender"
-
-#: inc/admin/settings-view.php:24
-msgid "Staging"
-msgstr "Staging"
-
-#: inc/admin/settings-view.php:25
-msgid "Alarmierung"
-msgstr "Alerting"
-
-#: inc/admin/settings-view.php:26
-#: inc/admin/settings-view.php:217
-#: inc/health.php:238
+#: inc/admin/settings-view.php:200
+#: inc/health.php:257
 msgid "Benachrichtigung"
 msgstr "Notification"
 
-#: inc/admin/settings-view.php:30
-#: inc/admin/settings-view.php:305
+#: inc/admin/settings-view.php:34
+#: inc/admin/settings-view.php:355
+msgid "Zustellung"
+msgstr "Delivery"
+
+#: inc/admin/settings-view.php:35
+msgid "Zustellbestätigung"
+msgstr "Delivery receipt"
+
+#: inc/admin/settings-view.php:36
+msgid "Staging"
+msgstr "Staging"
+
+#: inc/admin/settings-view.php:37
+msgid "Alarmierung"
+msgstr "Alerting"
+
+#: inc/admin/settings-view.php:42
+#: inc/admin/settings-view.php:293
 msgid "Aus wp-config.php"
 msgstr "From wp-config.php"
 
-#: inc/admin/settings-view.php:38
-msgid "Hier stellen Sie ein, wie Mails versendet, geschützt und überwacht werden. Alles auf dieser Seite wird mit «Änderungen speichern» unten gespeichert. Die einzelnen Knöpfe (testen, bestätigen, herunterladen, neu verschlüsseln) wirken sofort."
-msgstr "Here you set how emails are sent, protected and monitored. Everything on this page is saved with ‘Save changes’ at the bottom. The individual buttons (test, confirm, download, re-encrypt) take effect immediately."
-
-#: inc/admin/settings-view.php:39
+#: inc/admin/settings-view.php:65
 msgid "Inhalt dieser Seite"
 msgstr "Contents of this page"
 
-#: inc/admin/settings-view.php:50
+#: inc/admin/settings-view.php:68
+msgid "Erweitert"
+msgstr "Advanced"
+
+#: inc/admin/settings-view.php:69
+msgid "Inhalt von «Erweitert»"
+msgstr "Contents of “Advanced”"
+
+#: inc/admin/settings-view.php:73
 msgid "Änderungen speichern"
 msgstr "Save changes"
 
-#: inc/admin/settings-view.php:66
+#: inc/admin/settings-view.php:76
+msgid "Absender-Domain prüfen"
+msgstr "Check sender domain"
+
+#: inc/admin/settings-view.php:76
+msgid "Hilft, wenn Mails im Spam landen"
+msgstr "Helps when emails end up in spam"
+
+#: inc/admin/settings-view.php:79
+msgid "Lizenz eintragen"
+msgstr "Enter licence"
+
+#: inc/admin/settings-view.php:129
 msgid "Über welchen Dienst die Website Mails versendet."
 msgstr "Which service the website uses to send emails."
 
-#: inc/admin/settings-view.php:68
+#: inc/admin/settings-view.php:131
 msgid "Noch nicht eingerichtet."
 msgstr "Not set up yet."
 
-#: inc/admin/settings-view.php:74
+#: inc/admin/settings-view.php:137
+#: inc/admin/settings-view.php:156
 msgid "Ändern"
 msgstr "Change"
 
-#: inc/admin/settings-view.php:83
+#: inc/admin/settings-view.php:148
 msgid "Springt ein, wenn die Hauptverbindung ausfällt oder eine Mail ablehnt."
 msgstr "Takes over if the main route fails or rejects an email."
 
-#: inc/admin/settings-view.php:90
-msgid "Ersatzweg verwenden"
-msgstr "Use backup route"
-
-#: inc/admin/settings-view.php:92
-msgid "Ersatzweg über"
-msgstr "Backup route via"
-
-#: inc/admin/settings-view.php:112
-msgid "Ersatzweg prüfen und testen"
-msgstr "Check and test backup route"
-
-#: inc/admin/settings-view.php:139
-#: inc/admin/wizard.php:322
-msgid "Server"
-msgstr "Server"
-
-#: inc/admin/settings-view.php:142
-#: inc/admin/wizard.php:325
-msgid "Hier gehört der SMTP-Server Ihres Mailanbieters hinein, nicht automatisch Ihre Absender- oder Versanddomain."
-msgstr "Enter your mail provider’s SMTP server here, which is not necessarily your sender or sending domain."
-
-#: inc/admin/settings-view.php:147
-#: inc/admin/wizard.php:332
-msgid "Port"
-msgstr "Port"
-
-#: inc/admin/settings-view.php:163
-#: inc/admin/wizard.php:342
-msgid "Der Server verlangt Benutzername und Passwort"
-msgstr "The server requires a user name and password"
-
-#: inc/admin/settings-view.php:164
-#: inc/admin/wizard.php:343
-msgid "Benutzername"
-msgstr "User name"
-
-#: inc/admin/settings-view.php:165
-#: inc/admin/wizard.php:344
-msgid "Passwort"
-msgstr "Password"
-
-#: inc/admin/settings-view.php:174
-msgid "API-Key von Resend"
-msgstr "Resend API key"
-
-#: inc/admin/settings-view.php:178
-msgid "Beginnt mit «re_». Die Domain Ihrer Absender-Adresse muss bei Resend verifiziert sein, und der Ersatzweg sendet immer mit dieser Adresse."
-msgstr "Starts with ‘re_’. The domain of your sender address must be verified with Resend, and the backup route always sends with this address."
-
 #. translators: %s: usual SMTP port
-#: inc/admin/settings-view.php:195
+#: inc/admin/settings-view.php:178
 #, php-format
 msgid "Üblicher Port: %s. Individuell vorgegebene Ports bleiben beim Wechsel erhalten."
 msgstr "Usual port: %s. Custom ports are preserved when switching."
 
-#: inc/admin/settings-view.php:207
+#: inc/admin/settings-view.php:190
 msgid "STARTTLS (Port 587, empfohlen)"
 msgstr "STARTTLS (port 587, recommended)"
 
-#: inc/admin/settings-view.php:208
+#: inc/admin/settings-view.php:191
 msgid "SSL/TLS (Port 465)"
 msgstr "SSL/TLS (port 465)"
 
-#: inc/admin/settings-view.php:209
+#: inc/admin/settings-view.php:192
 msgid "Keine (nicht empfohlen)"
 msgstr "None (not recommended)"
 
-#: inc/admin/settings-view.php:217
+#: inc/admin/settings-view.php:200
 msgid "Damit Sie erfahren, wenn Mails nicht ankommen."
 msgstr "So that you find out when emails do not arrive."
 
-#: inc/admin/settings-view.php:218
+#: inc/admin/settings-view.php:201
 msgid "Bei Fehlern benachrichtigen"
 msgstr "Notify on errors"
 
-#: inc/admin/settings-view.php:226
+#: inc/admin/settings-view.php:209
 msgid "Leer lassen für die Administrator-Adresse der Website. Die Nachricht geht über den Ersatzweg, falls die Hauptverbindung ausfällt."
 msgstr "Leave empty for the website's administrator address. The message goes via the backup route if the main route fails."
 
-#: inc/admin/settings-view.php:231
+#: inc/admin/settings-view.php:214
 msgid "Wann"
 msgstr "When"
 
-#: inc/admin/settings-view.php:234
+#: inc/admin/settings-view.php:217
 msgid "Sofort beim ersten Fehler, danach höchstens 1× pro Stunde"
 msgstr "Immediately on the first error, then at most once per hour"
 
-#: inc/admin/settings-view.php:235
+#: inc/admin/settings-view.php:218
 msgid "Tägliche Zusammenfassung"
 msgstr "Daily summary"
 
-#: inc/admin/settings-view.php:249
+#: inc/admin/settings-view.php:232
 msgid "Name und Adresse, die Empfänger sehen."
 msgstr "Name and address that recipients see."
 
-#: inc/admin/settings-view.php:252
-#: inc/admin/wizard.php:423
+#: inc/admin/settings-view.php:234
+#: inc/admin/wizard.php:424
 msgid "Absender-Name"
 msgstr "Sender name"
 
-#: inc/admin/settings-view.php:255
-#: inc/admin/wizard.php:431
+#: inc/admin/settings-view.php:237
+#: inc/admin/wizard.php:432
 #: inc/options.php:467
 #: inc/options.php:469
 msgid "Absender-Adresse"
 msgstr "Sender address"
 
-#: inc/admin/settings-view.php:264
-#: inc/admin/wizard.php:441
+#: inc/admin/settings-view.php:246
+#: inc/admin/wizard.php:442
 msgid "Antworten gehen an (optional)"
 msgstr "Replies go to (optional)"
 
-#: inc/admin/settings-view.php:267
-#: inc/admin/wizard.php:444
+#: inc/admin/settings-view.php:249
+#: inc/admin/wizard.php:445
 msgid "z. B. info@ihre-domain.ch"
 msgstr "e.g. info@your-domain.ch"
 
-#: inc/admin/settings-view.php:270
+#: inc/admin/settings-view.php:252
 msgid "Absender auch verwenden, wenn ein anderes Plugin einen eigenen setzt"
 msgstr "Also use this sender when another plugin sets its own"
 
-#: inc/admin/settings-view.php:279
+#: inc/admin/settings-view.php:253
+msgid "Nur für «Absender-Domain prüfen». Den Selektor erhalten Sie vom Mailanbieter."
+msgstr "Only for “Check sender domain”. Your mail provider gives you the selector."
+
+#: inc/admin/settings-view.php:262
 msgid "Empfänger, Betreff und Ergebnis, nie der Inhalt."
 msgstr "Recipient, subject and result, never the content."
 
-#: inc/admin/settings-view.php:280
+#: inc/admin/settings-view.php:263
 msgid "Versand protokollieren"
 msgstr "Log sending"
 
-#: inc/admin/settings-view.php:284
+#: inc/admin/settings-view.php:267
 msgid "Aufbewahren"
 msgstr "Keep for"
 
-#: inc/admin/settings-view.php:287
-#: inc/admin/settings-view.php:400
+#: inc/admin/settings-view.php:270
+#: inc/admin/settings-view.php:388
 msgid "7 Tage"
 msgstr "7 days"
 
-#: inc/admin/settings-view.php:288
+#: inc/admin/settings-view.php:271
 msgid "30 Tage"
 msgstr "30 days"
 
-#: inc/admin/settings-view.php:289
+#: inc/admin/settings-view.php:272
 msgid "90 Tage"
 msgstr "90 days"
 
-#: inc/admin/settings-view.php:305
+#: inc/admin/settings-view.php:293
 msgid "Diese Werte sind in der Datei gesetzt und lassen sich hier nicht ändern."
 msgstr "These values are set in the file and cannot be changed here."
 
-#: inc/admin/settings-view.php:308
+#: inc/admin/settings-view.php:296
 msgid "gesetzt"
 msgstr "set"
 
-#: inc/admin/settings-view.php:318
+#: inc/admin/settings-view.php:306
 msgid "Zustellbestätigung (Resend)"
 msgstr "Delivery receipt (Resend)"
 
-#: inc/admin/settings-view.php:318
+#: inc/admin/settings-view.php:306
 msgid "Resend meldet zurück, ob eine Mail beim Empfänger angekommen ist. Ohne diese Meldung gilt eine Mail nur als «angenommen»."
 msgstr "Resend reports back whether an email has arrived at the recipient. Without this report, an email only counts as ‘accepted’."
 
-#: inc/admin/settings-view.php:324
+#: inc/admin/settings-view.php:312
 msgid "Hauptkonto und Ersatzkonto brauchen je einen eigenen Webhook mit eigener Adresse und eigenem Signing Secret."
 msgstr "The main account and the backup account each need their own webhook with its own address and signing secret."
 
-#: inc/admin/settings-view.php:326
+#: inc/admin/settings-view.php:314
 msgid "Hauptkonto"
 msgstr "Main account"
 
-#: inc/admin/settings-view.php:327
+#: inc/admin/settings-view.php:315
 msgid "Ersatzkonto"
 msgstr "Backup account"
 
-#: inc/admin/settings-view.php:334
+#: inc/admin/settings-view.php:322
 msgid "Signing Secret"
 msgstr "Signing secret"
 
 #. translators: %s: time span like "5 Minuten"
-#: inc/admin/settings-view.php:342
+#: inc/admin/settings-view.php:330
 #, php-format
 msgid "Letztes Ereignis vor %s."
 msgstr "Last event received %s ago."
 
 #. translators: %s: time span like "5 Minuten"
-#: inc/admin/settings-view.php:342
+#: inc/admin/settings-view.php:330
 msgid "Noch kein Ereignis empfangen."
 msgstr "No event received yet."
 
-#: inc/admin/settings-view.php:355
+#: inc/admin/settings-view.php:343
 msgid "Bei Resend im Menü «Webhooks» öffnen und «Add Webhook» wählen."
 msgstr "In Resend, open ‘Webhooks’ in the menu and select ‘Add Webhook’."
 
-#: inc/admin/settings-view.php:356
+#: inc/admin/settings-view.php:344
 msgid "Die Adresse des Kontos unten als «Endpoint URL» einfügen (Haupt- und Ersatzkonto je mit ihrer eigenen Adresse)."
 msgstr "Paste the address of the account below as ‘Endpoint URL’ (main and backup account each with their own address)."
 
-#: inc/admin/settings-view.php:357
+#: inc/admin/settings-view.php:345
 msgid "Diese sechs Ereignisse ankreuzen: email.sent, email.delivered, email.delivery_delayed, email.bounced, email.complained, email.failed. Öffnen und Klicks werden nicht gebraucht."
 msgstr "Tick these six events: email.sent, email.delivered, email.delivery_delayed, email.bounced, email.complained, email.failed. Opened and clicked events are not needed."
 
-#: inc/admin/settings-view.php:358
+#: inc/admin/settings-view.php:346
 msgid "Webhook speichern, dann auf der Seite des Webhooks das «Signing Secret» (beginnt mit «whsec_») kopieren und hier einfügen."
 msgstr "Save the webhook, then copy the ‘Signing Secret’ (starts with ‘whsec_’) on the webhook page and paste it here."
 
-#: inc/admin/settings-view.php:359
+#: inc/admin/settings-view.php:347
 msgid "Änderungen speichern. Beim nächsten Versand erscheint hier das letzte empfangene Ereignis."
 msgstr "Save changes. The last event received will appear here after the next send."
 
-#: inc/admin/settings-view.php:367
+#: inc/admin/settings-view.php:355
 msgid "Wann eine Mail als versendet gilt und was bei Störungen passiert."
 msgstr "When an email counts as sent and what happens in case of faults."
 
-#: inc/admin/settings-view.php:371
+#: inc/admin/settings-view.php:359
 msgid "Versandart"
 msgstr "Sending mode"
 
-#: inc/admin/settings-view.php:374
+#: inc/admin/settings-view.php:362
 msgid "Sofort senden (Standard)"
 msgstr "Send immediately (default)"
 
-#: inc/admin/settings-view.php:375
+#: inc/admin/settings-view.php:363
 msgid "Über die Warteschlange senden"
 msgstr "Send via the queue"
 
-#: inc/admin/settings-view.php:377
+#: inc/admin/settings-view.php:365
 msgid "Sofort: wp_mail() meldet «gesendet» nur, wenn der Anbieter die Mail angenommen hat. Warteschlange: wp_mail() meldet «gesendet», sobald die Mail sicher gespeichert ist. Das heisst nur «zum Versand angenommen», nicht «versendet»: Der Versand folgt im Hintergrund, Fehler zeigt erst das Protokoll. Mails mit sehr grossen Anhängen (über 10 MB) werden immer sofort gesendet."
 msgstr "Immediately: wp_mail() reports ‘sent’ only once the provider has accepted the email. Queue: wp_mail() reports ‘sent’ as soon as the email is safely stored. This only means ‘accepted for sending’, not ‘sent’: sending follows in the background, and errors only appear in the log. Emails with very large attachments (over 10 MB) are always sent immediately."
 
-#: inc/admin/settings-view.php:380
+#: inc/admin/settings-view.php:368
 msgid "Im Hintergrund wiederholen (nur bei «Sofort senden»)"
 msgstr "Retry in the background (only for ‘Send immediately’)"
 
-#: inc/admin/settings-view.php:381
+#: inc/admin/settings-view.php:369
 msgid "Schlägt der Versand vorübergehend fehl (Hauptweg und Ersatzweg), legt das Plugin die Mail in die Warteschlange, und wp_mail() meldet «angenommen» statt eines Fehlers. Aus (Standard): wp_mail() meldet den Fehler sofort."
 msgstr "If sending temporarily fails (main route and backup route), the plugin puts the email in the queue, and wp_mail() reports ‘accepted’ instead of an error. Off (default): wp_mail() reports the error immediately."
 
-#: inc/admin/settings-view.php:382
+#: inc/admin/settings-view.php:370
 msgid "Bei unklarem Ergebnis auf den Ersatzweg wechseln (Sofort senden)"
 msgstr "On unclear result, switch to the backup route (send immediately)"
 
-#: inc/admin/settings-view.php:383
+#: inc/admin/settings-view.php:371
 msgid "Bei unklarem Ergebnis auch für Mails aus der Warteschlange auf den Ersatzweg wechseln"
 msgstr "On unclear result, also switch to the backup route for emails from the queue"
 
-#: inc/admin/settings-view.php:384
+#: inc/admin/settings-view.php:372
 msgid "Unklar heisst: Die Anfrage ging raus, die Antwort fehlt. Der Anbieter kann die Mail trotzdem angenommen haben, ein Wechsel kann dann ein Duplikat erzeugen. Unklare Mails werden nie automatisch erneut gesendet, ausser über Resend mit demselben Idempotenz-Schlüssel innerhalb von 23 Stunden."
 msgstr "Unclear means: the request was sent, but the response is missing. The provider may still have accepted the email, and a switch can then create a duplicate. Unclear emails are never sent again automatically, except via Resend with the same idempotency key within 23 hours."
 
-#: inc/admin/settings-view.php:387
+#: inc/admin/settings-view.php:375
 msgid "Höchstzahl der Versuche"
 msgstr "Maximum number of attempts"
 
-#: inc/admin/settings-view.php:390
+#: inc/admin/settings-view.php:378
 msgid "Abstand zwischen den Versuchen: 1 Minute, dann jeweils verdoppelt, höchstens 6 Stunden. Eine Retry-After-Angabe des Anbieters hat Vorrang."
 msgstr "Interval between attempts: 1 minute, then doubled each time, at most 6 hours. A Retry-After value from the provider takes precedence."
 
-#: inc/admin/settings-view.php:395
+#: inc/admin/settings-view.php:383
 msgid "Inhalt endgültig fehlgeschlagener Mails aufbewahren"
 msgstr "Keep content of permanently failed emails"
 
-#: inc/admin/settings-view.php:398
+#: inc/admin/settings-view.php:386
 msgid "1 Tag"
 msgstr "1 day"
 
-#: inc/admin/settings-view.php:399
+#: inc/admin/settings-view.php:387
 msgid "3 Tage"
 msgstr "3 days"
 
-#: inc/admin/settings-view.php:401
+#: inc/admin/settings-view.php:389
 msgid "14 Tage (Höchstwert)"
 msgstr "14 days (maximum)"
 
-#: inc/admin/settings-view.php:403
+#: inc/admin/settings-view.php:391
 msgid "Verschlüsselt gespeichert, nur damit sich die Mail manuell wiederholen lässt. Nach der Annahme durch den Anbieter wird der Inhalt sofort gelöscht."
 msgstr "Stored encrypted, only so that the email can be retried manually. Once the provider has accepted it, the content is deleted immediately."
 
-#: inc/admin/settings-view.php:407
+#: inc/admin/settings-view.php:395
 msgid "Grenze: Einstellungen, die ein anderes Plugin nur am Mailer-Objekt setzt (zum Beispiel ein DKIM-Schlüssel), gelten nicht für Mails aus der Warteschlange. Die Warteschlange läuft über WP-Cron; ein System-Cron ist zuverlässiger."
 msgstr "Limitation: settings that another plugin only sets on the mailer object (for example a DKIM key) do not apply to emails from the queue. The queue runs via WP-Cron; a system cron job is more reliable."
 
@@ -2292,214 +2250,218 @@ msgstr "Mail provider"
 msgid "Erkannt"
 msgstr "Detected"
 
+#: inc/admin/wizard.php:175
+msgid "Zuerst die Verbindung prüfen"
+msgstr "Check the connection first"
+
 #: inc/admin/wizard.php:187
 msgid "Prüfen Sie zuerst die Verbindung. Erst danach können Sie weiter."
 msgstr "Check the connection first. Only then can you continue."
 
-#: inc/admin/wizard.php:240
+#: inc/admin/wizard.php:241
 msgid "Mit Microsoft 365 verbinden"
 msgstr "Connect with Microsoft 365"
 
-#: inc/admin/wizard.php:240
+#: inc/admin/wizard.php:241
 msgid "Legen Sie einmalig in Microsoft Entra eine App an und tragen Sie unten ihre Angaben ein. Die Website meldet sich damit an, ohne Passwort eines Mitarbeiters."
 msgstr "One-time: create an app in Microsoft Entra and enter its details below. The website signs in with it, without any employee's password."
 
-#: inc/admin/wizard.php:242
+#: inc/admin/wizard.php:243
 msgid "Vorbereitung in Microsoft Entra"
 msgstr "Preparation in Microsoft Entra"
 
-#: inc/admin/wizard.php:244
+#: inc/admin/wizard.php:245
 msgid "App registrieren"
 msgstr "Register app"
 
-#: inc/admin/wizard.php:244
+#: inc/admin/wizard.php:245
 msgid "Entra › App-Registrierungen › Neue Registrierung. Name:"
 msgstr "Entra › App registrations › New registration. Name:"
 
-#: inc/admin/wizard.php:245
+#: inc/admin/wizard.php:246
 msgid "Berechtigung hinzufügen"
 msgstr "Add permission"
 
-#: inc/admin/wizard.php:245
+#: inc/admin/wizard.php:246
 msgid "API-Berechtigungen › Microsoft Graph › Anwendungsberechtigungen › Mail.Send, dann «Administratorzustimmung erteilen»."
 msgstr "API permissions › Microsoft Graph › Application permissions › Mail.Send, then ‘Grant admin consent’."
 
-#: inc/admin/wizard.php:246
+#: inc/admin/wizard.php:247
 msgid "Geheimen Schlüssel erstellen"
 msgstr "Create client secret"
 
-#: inc/admin/wizard.php:246
+#: inc/admin/wizard.php:247
 msgid "Zertifikate & Geheimnisse › Neuer geheimer Clientschlüssel. Kopieren Sie den Wert, nicht die ID. Wählen Sie eine Laufzeit von 24 Monaten und tragen Sie das Ablaufdatum unten ein."
 msgstr "Certificates & secrets › New client secret. Copy the value, not the ID. Choose a validity of 24 months and enter the expiry date below."
 
-#: inc/admin/wizard.php:248
+#: inc/admin/wizard.php:249
 msgid "Auf ein Postfach beschränken (empfohlen)"
 msgstr "Restrict to one mailbox (recommended)"
 
-#: inc/admin/wizard.php:249
+#: inc/admin/wizard.php:250
 msgid "Sonst darf die App aus jedem Postfach der Firma senden. Befehl für Exchange Online PowerShell:"
 msgstr "Otherwise the app may send from any mailbox in the company. Command for Exchange Online PowerShell:"
 
-#: inc/admin/wizard.php:251
+#: inc/admin/wizard.php:252
 msgid "Ersetzen Sie die beiden Platzhalter durch die Anwendungs-ID und das Absender-Postfach."
 msgstr "Replace the two placeholders with the application ID and the sender mailbox."
 
-#: inc/admin/wizard.php:255
+#: inc/admin/wizard.php:256
 msgid "Microsoft Entra öffnen"
 msgstr "Open Microsoft Entra"
 
-#: inc/admin/wizard.php:258
+#: inc/admin/wizard.php:259
 msgid "Verzeichnis-ID (Mandant)"
 msgstr "Directory (tenant) ID"
 
-#: inc/admin/wizard.php:258
+#: inc/admin/wizard.php:259
 msgid "Steht auf der Übersichtsseite der App."
 msgstr "Shown on the app's overview page."
 
-#: inc/admin/wizard.php:259
+#: inc/admin/wizard.php:260
 msgid "Anwendungs-ID"
 msgstr "Application ID"
 
-#: inc/admin/wizard.php:260
+#: inc/admin/wizard.php:261
 msgid "Geheimer Schlüssel (Wert)"
 msgstr "Client secret (value)"
 
-#: inc/admin/wizard.php:263
+#: inc/admin/wizard.php:264
 msgid "Schlüssel gültig bis"
 msgstr "Key valid until"
 
-#: inc/admin/wizard.php:266
+#: inc/admin/wizard.php:267
 msgid "Wir erinnern Sie 30 Tage vorher."
 msgstr "We will remind you 30 days before."
 
-#: inc/admin/wizard.php:269
+#: inc/admin/wizard.php:270
 msgid "Postfach, aus dem gesendet wird"
 msgstr "Mailbox to send from"
 
-#: inc/admin/wizard.php:278
+#: inc/admin/wizard.php:279
 msgid "Mit Google verbinden"
 msgstr "Connect with Google"
 
-#: inc/admin/wizard.php:278
+#: inc/admin/wizard.php:279
 msgid "Legen Sie einmalig in der Google Cloud Console einen Zugang an, tragen Sie unten Client-ID und Secret ein und melden Sie sich danach mit Ihrem Google-Konto an."
 msgstr "One-time: create access in the Google Cloud Console, enter the client ID and secret below, then sign in with your Google account."
 
-#: inc/admin/wizard.php:280
+#: inc/admin/wizard.php:281
 msgid "Vorbereitung in Google Cloud"
 msgstr "Preparation in Google Cloud"
 
-#: inc/admin/wizard.php:282
+#: inc/admin/wizard.php:283
 msgid "Gmail API aktivieren"
 msgstr "Enable Gmail API"
 
-#: inc/admin/wizard.php:282
+#: inc/admin/wizard.php:283
 msgid "APIs & Dienste › Bibliothek › Gmail API › Aktivieren."
 msgstr "APIs & Services › Library › Gmail API › Enable."
 
-#: inc/admin/wizard.php:283
+#: inc/admin/wizard.php:284
 msgid "OAuth-Client anlegen"
 msgstr "Create OAuth client"
 
-#: inc/admin/wizard.php:283
+#: inc/admin/wizard.php:284
 msgid "Anmeldedaten › OAuth-Client-ID › Typ «Webanwendung». Als Weiterleitungs-URI eintragen:"
 msgstr "Credentials › OAuth client ID › type ‘Web application’. Enter as redirect URI:"
 
-#: inc/admin/wizard.php:284
+#: inc/admin/wizard.php:285
 msgid "App veröffentlichen"
 msgstr "Publish app"
 
-#: inc/admin/wizard.php:284
+#: inc/admin/wizard.php:285
 msgid "OAuth-Zustimmungsbildschirm › «In Produktion». Wichtig: Im Testmodus läuft der Zugriff nach 7 Tagen ab."
 msgstr "OAuth consent screen › ‘In production’. Important: in test mode, access expires after 7 days."
 
-#: inc/admin/wizard.php:287
+#: inc/admin/wizard.php:288
 msgid "Google Cloud öffnen"
 msgstr "Open Google Cloud"
 
-#: inc/admin/wizard.php:290
+#: inc/admin/wizard.php:291
 msgid "Client-ID"
 msgstr "Client ID"
 
-#: inc/admin/wizard.php:291
+#: inc/admin/wizard.php:292
 msgid "Client-Secret"
 msgstr "Client secret"
 
-#: inc/admin/wizard.php:302
+#: inc/admin/wizard.php:303
 msgid "Mit Google anmelden"
 msgstr "Sign in with Google"
 
 #. translators: %s: Google account
-#: inc/admin/wizard.php:308
+#: inc/admin/wizard.php:309
 #, php-format
 msgid "Verbunden als %s"
 msgstr "Connected as %s"
 
 #. translators: %s: Google account
-#: inc/admin/wizard.php:308
+#: inc/admin/wizard.php:309
 msgid "Verbunden"
 msgstr "Connected"
 
-#: inc/admin/wizard.php:309
+#: inc/admin/wizard.php:310
 msgid "Anderes Konto"
 msgstr "Other account"
 
-#: inc/admin/wizard.php:317
+#: inc/admin/wizard.php:318
 msgid "Mit Ihrem Mailserver verbinden"
 msgstr "Connect to your mail server"
 
-#: inc/admin/wizard.php:317
+#: inc/admin/wizard.php:318
 msgid "Wählen Sie unten Ihren Hoster, dann tragen wir Server und Port ein. Benutzername und Passwort finden Sie im Kundencenter Ihres Hosters, meist unter «E-Mail-Programm einrichten»."
 msgstr "Select your host below and we will fill in the server and port. You will find the user name and password in your host's customer center, usually under ‘Set up email client’."
 
-#: inc/admin/wizard.php:343
+#: inc/admin/wizard.php:344
 msgid "Meist die vollständige Mailadresse."
 msgstr "Usually the full email address."
 
-#: inc/admin/wizard.php:354
+#: inc/admin/wizard.php:355
 msgid "Hoster"
 msgstr "Host"
 
-#: inc/admin/wizard.php:355
+#: inc/admin/wizard.php:356
 msgid "Bitte wählen"
 msgstr "Please select"
 
-#: inc/admin/wizard.php:367
+#: inc/admin/wizard.php:368
 msgid "Füllt Server und Verbindung automatisch aus."
 msgstr "Fills in server and connection automatically."
 
-#: inc/admin/wizard.php:381
+#: inc/admin/wizard.php:382
 msgid "Von wem kommen die Mails?"
 msgstr "Who do the emails come from?"
 
-#: inc/admin/wizard.php:381
+#: inc/admin/wizard.php:382
 msgid "Name und Adresse sehen Empfänger im Posteingang. Die Vorschau unten zeigt, wie es aussieht."
 msgstr "Recipients see the name and address in their inbox. The preview below shows how it looks."
 
-#: inc/admin/wizard.php:388
+#: inc/admin/wizard.php:389
 msgid "Vorschau"
 msgstr "Preview"
 
-#: inc/admin/wizard.php:426
+#: inc/admin/wizard.php:427
 msgid "Übernommen aus dem Namen der Website."
 msgstr "Taken from the website name."
 
-#: inc/admin/wizard.php:436
+#: inc/admin/wizard.php:437
 msgid "Muss ein vorhandenes Postfach sein und sollte zur Domain passen, sonst landen Mails im Spam."
 msgstr "Must be an existing mailbox and should match the domain, otherwise emails may end up in spam."
 
-#: inc/admin/wizard.php:445
+#: inc/admin/wizard.php:446
 msgid "Nützlich, wenn das Absender-Postfach niemand liest."
 msgstr "Useful if nobody reads the sender mailbox."
 
-#: inc/admin/wizard.php:457
+#: inc/admin/wizard.php:458
 msgid "Wir senden eine Testmail an die Adresse unten. Kommt sie an, schliessen Sie die Einrichtung ab. Kommt sie nicht an, sagt Ihnen die Meldung, was zu tun ist."
 msgstr "We send a test email to the address below. If it arrives, complete the setup. If it does not arrive, the message tells you what to do."
 
-#: inc/admin/wizard.php:461
+#: inc/admin/wizard.php:462
 msgid "Einrichtung abschliessen"
 msgstr "Complete setup"
 
-#: inc/admin/wizard.php:461
+#: inc/admin/wizard.php:462
 msgid "Zuerst eine Testmail senden"
 msgstr "Send a test email first"
 
@@ -2512,12 +2474,12 @@ msgid "Ersatzweg aktiv"
 msgstr "Backup route active"
 
 #: inc/alerts.php:38
-#: inc/health.php:324
+#: inc/health.php:343
 msgid "Warteschlange staut sich"
 msgstr "Queue is backing up"
 
 #: inc/alerts.php:39
-#: inc/health.php:354
+#: inc/health.php:373
 msgid "Endgültige Fehler"
 msgstr "Permanent errors"
 
@@ -2839,7 +2801,7 @@ msgid "Der Anhang «%s» konnte nicht gelesen werden."
 msgstr "The attachment ‘%s’ could not be read."
 
 #: inc/engine.php:301
-#: inc/store.php:1321
+#: inc/store.php:1347
 msgid "Die Nachricht ist für die Warteschlange zu gross."
 msgstr "The message is too large for the queue."
 
@@ -2871,50 +2833,50 @@ msgstr "The connection to Google has been disconnected."
 msgid "Google ist noch nicht verbunden. Bitte unter «Einstellungen» die Verbindung mit Google herstellen."
 msgstr "Google is not connected yet. Please connect Google under ‘Settings’."
 
-#: inc/health.php:71
+#: inc/health.php:85
 msgid "Der letzte Versand war erfolgreich."
 msgstr "The last send was successful."
 
-#: inc/health.php:83
+#: inc/health.php:97
 msgid "Zugangsdaten nicht lesbar"
 msgstr "Credentials not readable"
 
-#: inc/health.php:83
+#: inc/health.php:97
 msgid "Gespeicherte Passwörter oder Schlüssel können nicht mehr entschlüsselt werden, zum Beispiel nach einem Wechsel der WordPress-Schlüssel. Bitte geben Sie sie in den Einstellungen neu ein."
 msgstr "Stored passwords or keys can no longer be decrypted, for example after the WordPress keys were changed. Please enter them again in the settings."
 
-#: inc/health.php:87
+#: inc/health.php:101
 msgid "Zugangsdaten fehlen"
 msgstr "Credentials missing"
 
-#: inc/health.php:87
+#: inc/health.php:101
 msgid "Assistent öffnen"
 msgstr "Open wizard"
 
-#: inc/health.php:98
+#: inc/health.php:112
 msgid "Ablauf des Client-Secrets"
 msgstr "Client secret expiry"
 
-#: inc/health.php:99
+#: inc/health.php:113
 msgid "Datum eintragen"
 msgstr "Enter date"
 
-#: inc/health.php:102
+#: inc/health.php:116
 msgid "Das Ablaufdatum ist nicht erfasst. Tragen Sie es ein, damit Sie 30 Tage vorher erinnert werden. Sie finden es in Microsoft Entra unter «Zertifikate & Geheimnisse»."
 msgstr "The expiry date is not recorded. Enter it so that you are reminded 30 days in advance. You will find it in Microsoft Entra under ‘Certificates & secrets’."
 
-#: inc/health.php:105
+#: inc/health.php:119
 msgid "Das Secret ist abgelaufen. Erstellen Sie in Microsoft Entra ein neues und tragen Sie es ein."
 msgstr "The secret has expired. Create a new one in Microsoft Entra and enter it."
 
 #. translators: %d: number of days
-#: inc/health.php:105
-#: inc/health.php:109
+#: inc/health.php:119
+#: inc/health.php:123
 msgid "Secret erneuern"
 msgstr "Renew secret"
 
 #. translators: %d: number of days
-#: inc/health.php:109
+#: inc/health.php:123
 #, php-format
 msgid "Das Secret läuft in %d Tag ab. Erstellen Sie rechtzeitig ein neues."
 msgid_plural "Das Secret läuft in %d Tagen ab. Erstellen Sie rechtzeitig ein neues."
@@ -2922,135 +2884,127 @@ msgstr[0] "The secret expires in %d day. Create a new one in good time."
 msgstr[1] "The secret expires in %d days. Create a new one in good time."
 
 #. translators: %d: number of days
-#: inc/health.php:112
+#: inc/health.php:126
 #, php-format
 msgid "Das Secret ist noch %d Tage gültig."
 msgstr "The secret is still valid for %d days."
 
-#: inc/health.php:121
+#: inc/health.php:135
 msgid "Google-Zugriff"
 msgstr "Google access"
 
-#: inc/health.php:127
+#: inc/health.php:141
 msgid "Neu verbinden"
 msgstr "Reconnect"
 
-#: inc/health.php:137
+#: inc/health.php:151
 msgid "Verbunden. Die Google-App muss in der Google Cloud Console auf «In Produktion» stehen, sonst läuft der Zugriff nach 7 Tagen ab."
 msgstr "Connected. The Google app must be set to ‘In production’ in the Google Cloud Console, otherwise access expires after 7 days."
 
-#: inc/health.php:174
+#: inc/health.php:188
 msgid "Resend-Domain"
 msgstr "Resend domain"
 
-#: inc/health.php:185
+#: inc/health.php:199
 msgid "Domain prüfen"
 msgstr "Check domain"
 
-#: inc/health.php:194
+#: inc/health.php:208
 msgid "SPF-Eintrag"
 msgstr "SPF record"
 
-#: inc/health.php:198
+#: inc/health.php:212
 msgid "Der SPF-Eintrag konnte nicht geprüft werden, weil die DNS-Abfrage auf diesem Server nicht möglich ist. Prüfen Sie ihn bei Ihrem Domain-Anbieter."
 msgstr "The SPF record could not be checked because DNS lookups are not possible on this server. Check it with your domain provider."
 
 #. translators: %s: domain
-#: inc/health.php:203
+#: inc/health.php:217
 #, php-format
 msgid "Für %s gibt es keinen SPF-Eintrag. Ohne ihn landen Mails eher im Spam. Ergänzen Sie ihn bei Ihrem Domain-Anbieter als TXT-Eintrag."
 msgstr "There is no SPF record for %s. Without one, emails are more likely to end up in spam. Add it as a TXT record with your domain provider."
 
 #. translators: %s: SPF include to add
-#: inc/health.php:208
+#: inc/health.php:222
 #, php-format
 msgid "Der SPF-Eintrag erlaubt Ihren Anbieter noch nicht. Ergänzen Sie «%s» im bestehenden Eintrag."
 msgstr "The SPF record does not yet allow your provider. Add ‘%s’ to the existing record."
 
-#: inc/health.php:210
+#: inc/health.php:224
 msgid "Der SPF-Eintrag ist vorhanden."
 msgstr "The SPF record is present."
 
-#: inc/health.php:219
+#: inc/health.php:233
 msgid "DMARC-Eintrag"
 msgstr "DMARC record"
 
-#: inc/health.php:222
+#: inc/health.php:241
 msgid "Der DMARC-Eintrag konnte nicht geprüft werden, weil die DNS-Abfrage auf diesem Server nicht möglich ist. Prüfen Sie ihn bei Ihrem Domain-Anbieter."
 msgstr "The DMARC record could not be checked because DNS lookups are not possible on this server. Check it with your domain provider."
 
-#: inc/health.php:226
+#: inc/health.php:245
 msgid "Der DMARC-Eintrag ist vorhanden."
 msgstr "The DMARC record is present."
 
-#: inc/health.php:229
+#: inc/health.php:248
 msgid "Es gibt keinen DMARC-Eintrag. Er schützt Ihre Domain vor Missbrauch und verbessert die Zustellung. Ergänzen Sie bei Ihrem Domain-Anbieter einen TXT-Eintrag für _dmarc."
 msgstr "There is no DMARC record. It protects your domain against misuse and improves delivery. Add a TXT record for _dmarc with your domain provider."
 
 #. translators: %s: e-mail address
-#: inc/health.php:241
+#: inc/health.php:260
 #, php-format
 msgid "Bei Störungen wird %s benachrichtigt."
 msgstr "In case of faults, %s will be notified."
 
-#: inc/health.php:243
+#: inc/health.php:262
 msgid "Die Benachrichtigung ist ausgeschaltet. Sie erfahren dann nicht, wenn Mails nicht mehr ankommen."
 msgstr "Notifications are turned off. You will then not find out when emails stop arriving."
 
-#: inc/health.php:243
+#: inc/health.php:262
 msgid "Einschalten"
 msgstr "Turn on"
 
-#: inc/health.php:256
+#: inc/health.php:275
 msgid "Es ist kein Ersatzweg eingerichtet. Fällt der Hauptweg aus, gehen Mails verloren. Empfohlen: ein zweiter Mailserver."
 msgstr "No backup route is set up. If the main route fails, emails will be lost. Recommended: a second mail server."
 
-#: inc/health.php:256
-msgid "Einrichten"
-msgstr "Set up"
-
-#: inc/health.php:259
+#: inc/health.php:278
 msgid "Getestet: Fällt der Hauptweg aus, stellt der Ersatzweg die Mails zu."
 msgstr "Tested: if the main route fails, the backup route delivers the emails."
 
-#: inc/health.php:261
-msgid "Prüfen und testen"
-msgstr "Check and test"
-
-#: inc/health.php:268
+#: inc/health.php:287
 msgid "Ohne Verschlüsselung gehen Passwort und Mailinhalt im Klartext über das Netz und können mitgelesen werden. Wählen Sie «STARTTLS» (Port 587) oder «SSL/TLS» (Port 465). Das Zertifikat des Servers wird dabei immer geprüft."
 msgstr "Without encryption, the password and email content are sent in plain text over the network and can be read. Choose ‘STARTTLS’ (port 587) or ‘SSL/TLS’ (port 465). The server's certificate is always checked in this case."
 
-#: inc/health.php:280
+#: inc/health.php:299
 msgid "Unverschlüsselte Verbindung"
 msgstr "Unencrypted connection"
 
-#: inc/health.php:280
+#: inc/health.php:299
 msgid "Verbindung ändern"
 msgstr "Change connection"
 
-#: inc/health.php:292
+#: inc/health.php:311
 msgid "Ersatzweg ohne Verschlüsselung"
 msgstr "Backup route without encryption"
 
-#: inc/health.php:292
+#: inc/health.php:311
 msgid "Ersatzweg ändern"
 msgstr "Change backup route"
 
 #. translators: 1: minutes, 2: cron explanation
-#: inc/health.php:320
+#: inc/health.php:339
 #, php-format
 msgid "Die älteste fällige Nachricht wartet seit %1$d Minuten. %2$s"
 msgstr "The oldest due message has been waiting for %1$d minutes. %2$s"
 
-#: inc/health.php:324
-#: inc/health.php:339
-#: inc/health.php:354
+#: inc/health.php:343
+#: inc/health.php:358
+#: inc/health.php:373
 msgid "Protokoll öffnen"
 msgstr "Open log"
 
 #. translators: %d: number of messages
-#: inc/health.php:338
+#: inc/health.php:357
 #, php-format
 msgid "%d Nachricht hat einen unklaren Versandstatus: Der Anbieter hat möglicherweise angenommen. Sie wird nicht automatisch erneut gesendet."
 msgid_plural "%d Nachrichten haben einen unklaren Versandstatus: Der Anbieter hat möglicherweise angenommen. Sie werden nicht automatisch erneut gesendet."
@@ -3058,7 +3012,7 @@ msgstr[0] "%d message has an unclear sending status: the provider may have accep
 msgstr[1] "%d messages have an unclear sending status: the provider may have accepted them. They will not be sent again automatically."
 
 #. translators: %d: number of messages
-#: inc/health.php:353
+#: inc/health.php:372
 #, php-format
 msgid "%d Nachricht konnte endgültig nicht zugestellt werden."
 msgid_plural "%d Nachrichten konnten endgültig nicht zugestellt werden."
@@ -3081,19 +3035,19 @@ msgstr "The provider's response contains no access token."
 msgid "Die Nachricht ist zu gross für den Anbieter (Grenze: %s MB). Bitte Anhänge verkleinern oder den Ersatzweg aktivieren."
 msgstr "The message is too large for the provider (limit: %s MB). Please reduce the attachments or enable the backup route."
 
-#: inc/licensing.php:21
+#: inc/licensing.php:33
 msgid "Bitte HTTPS-Adresse des Lizenzservers und Lizenzschlüssel eintragen."
 msgstr "Please enter the license server HTTPS address and license key."
 
-#: inc/licensing.php:36
+#: inc/licensing.php:48
 msgid "Lizenzserver derzeit nicht erreichbar. Der Mailversand läuft unverändert weiter."
 msgstr "The license server is currently unavailable. Email delivery continues unchanged."
 
-#: inc/licensing.php:41
+#: inc/licensing.php:53
 msgid "Lizenz oder Website nicht freigeschaltet. Bitte im Lizenzserver prüfen."
 msgstr "License or website not authorized. Please check the license server."
 
-#: inc/licensing.php:45
+#: inc/licensing.php:57
 msgid "Lizenzprüfung momentan nicht möglich. Bitte später erneut prüfen."
 msgstr "License checking is currently unavailable. Please try again later."
 
@@ -3163,19 +3117,19 @@ msgstr[1] "The client secret for Microsoft 365 expires in %d days."
 msgid "Erstellen Sie in Microsoft Entra ein neues Secret und tragen Sie es samt Ablaufdatum hier ein:"
 msgstr "Create a new secret in Microsoft Entra and enter it here, together with its expiry date:"
 
-#: inc/notify.php:270
+#: inc/notify.php:276
 msgid "Details ansehen"
 msgstr "View details"
 
-#: inc/notify.php:286
+#: inc/notify.php:292
 msgid "E-Mail-Versand: MomentumLab SMTP ist noch nicht eingerichtet. Bis dahin versendet WordPress Mails über den Webserver, und viele landen im Spam."
 msgstr "Email sending: MomentumLab SMTP is not set up yet. Until then, WordPress sends emails via the web server, and many of them end up in spam."
 
-#: inc/notify.php:288
+#: inc/notify.php:294
 msgid "Jetzt einrichten"
 msgstr "Set up now"
 
-#: inc/notify.php:290
+#: inc/notify.php:296
 msgid "Hinweis ausblenden"
 msgstr "Hide notice"
 
@@ -3261,67 +3215,68 @@ msgstr "In the sending log, we store for each message the recipient address, the
 msgid "Nur wenn Nachrichten im Hintergrund versendet oder wiederholt werden, liegt die fertige Nachricht samt Anhängen bis zur Annahme durch den Dienst verschlüsselt in der Datenbank und wird danach gelöscht. Auskunft und Löschung erfolgen über die Werkzeuge von WordPress für den Export und das Löschen personenbezogener Daten."
 msgstr "Only when messages are sent or retried in the background does the finished message, including attachments, remain encrypted in the database until the service accepts it; it is deleted afterwards. Information and erasure are handled with WordPress's tools for exporting and erasing personal data."
 
-#: inc/readiness.php:193
+#: inc/readiness.php:194
 msgid "Der Ersatzweg"
 msgstr "The backup route"
 
-#: inc/readiness.php:193
+#: inc/readiness.php:194
 msgid "Der Hauptweg"
 msgstr "The main route"
 
 #. translators: %s: Der Ersatzweg or Der Hauptweg
-#: inc/readiness.php:196
+#: inc/readiness.php:197
 msgid "Nicht eingetragen"
 msgstr "Not entered"
 
 #. translators: %s: Der Ersatzweg or Der Hauptweg
-#: inc/readiness.php:196
+#: inc/readiness.php:197
 #, php-format
 msgid "%s ist noch nicht vollständig eingetragen."
 msgstr "%s is not fully set up yet."
 
 #. translators: %s: Der Ersatzweg or Der Hauptweg
-#: inc/readiness.php:200
+#: inc/readiness.php:201
+msgid "Erneute Prüfung nötig"
+msgstr "Re-check required"
+
+#. translators: %s: Der Ersatzweg or Der Hauptweg
+#: inc/readiness.php:201
 #, php-format
 msgid "Seit der letzten Prüfung hat sich etwas geändert (Zugangsdaten, Absender oder Domain). %s muss erneut geprüft und getestet werden."
 msgstr "Something has changed since the last check (credentials, sender or domain). %s must be checked and tested again."
 
 #. translators: %s: Der Ersatzweg or Der Hauptweg
-#: inc/readiness.php:204
+#: inc/readiness.php:205
 msgid "Getestet"
 msgstr "Tested"
 
 #. translators: %s: Der Ersatzweg or Der Hauptweg
-#: inc/readiness.php:204
+#: inc/readiness.php:205
 #, php-format
 msgid "%s hat eine Testmail erfolgreich angenommen."
 msgstr "%s has successfully accepted a test email."
 
 #. translators: %s: Der Ersatzweg or Der Hauptweg
-#: inc/readiness.php:208
+#: inc/readiness.php:209
 msgid "Geprüft, nicht getestet"
 msgstr "Checked, not tested"
 
 #. translators: %s: Der Ersatzweg or Der Hauptweg
-#: inc/readiness.php:208
+#: inc/readiness.php:209
 #, php-format
 msgid "%s ist erreichbar, aber es wurde noch keine Testmail erfolgreich angenommen."
 msgstr "%s is reachable, but no test email has been successfully accepted yet."
 
 #. translators: %s: Der Ersatzweg or Der Hauptweg
-#: inc/readiness.php:211
+#: inc/readiness.php:212
 msgid "Eingetragen, nicht geprüft"
 msgstr "Entered, not checked"
 
 #. translators: %s: Der Ersatzweg or Der Hauptweg
-#: inc/readiness.php:211
+#: inc/readiness.php:212
 #, php-format
 msgid "%s ist eingetragen, aber noch nicht geprüft. Eingetragen heisst nicht, dass er funktioniert."
 msgstr "%s is entered but not yet checked. Entered does not mean that it works."
-
-#: inc/readiness.php:243
-msgid "Ist der Ersatzweg tatsächlich getestet?"
-msgstr "Is the backup route really tested?"
 
 #: inc/readiness.php:249
 msgid "Der Ersatzweg ist getestet, aber noch nicht eingeschaltet. Fällt der Hauptweg aus, springt er nicht ein."
@@ -3539,11 +3494,11 @@ msgstr "The worker was repeatedly interrupted before sending; the message will n
 msgid "Der Versand wurde unterbrochen, ob der Anbieter die Nachricht angenommen hat, ist unklar."
 msgstr "Sending was interrupted; it is unclear whether the provider accepted the message."
 
-#: inc/store.php:1314
+#: inc/store.php:1340
 msgid "Die Nachricht konnte nicht gespeichert werden."
 msgstr "The message could not be saved."
 
-#: inc/store.php:1375
+#: inc/store.php:1401
 msgid "Die gespeicherte Nachricht ist nicht mehr lesbar (Schlüssel geändert)."
 msgstr "The stored message can no longer be read (key changed)."
 

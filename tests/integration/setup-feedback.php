@@ -4,7 +4,7 @@ require dirname( __DIR__ ) . '/bootstrap-wp.php';
 require dirname( __DIR__ ) . '/lib/ui-helpers.php';
 ui_admin();
 ui_reset( array( 'provider' => 'smtp', 'smtp_host' => 'main.example.test', 'fb_smtp_secure' => 'ssl', 'fb_smtp_port' => 587 ) );
-foreach ( array( 'fallback' => 3, 'wizard' => 2 ) as $view => $step ) {
+foreach ( array( 'fallback' => 1, 'wizard' => 2 ) as $view => $step ) {
 	$_GET = array( 'step' => (string) $step, 'provider' => 'smtp' );
 	mlab_smtp_flash( 'error', 'Connection <script>bad</script>', 'Technical <script>detail</script>' );
 	ob_start();

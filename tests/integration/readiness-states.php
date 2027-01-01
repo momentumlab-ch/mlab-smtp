@@ -125,7 +125,6 @@ mlab_smtp_readiness_record( 'fallback', 'check', true );
 mlab_smtp_readiness_record( 'fallback', 'test', true, 'a@example.com' );
 $answer = mlab_smtp_fallback_tested_answer();
 assert_true( $answer['tested'] && ! $answer['enabled'] && 'warn' === $answer['level'], 'tested but switched off is a warning for the overview' );
-assert_same( 'Ist der Ersatzweg tatsächlich getestet?', $answer['question'], 'overview question text' );
 
 // 9. Hauptweg: eigene Zustände, getrennt vom Ersatzweg.
 rs_reset();

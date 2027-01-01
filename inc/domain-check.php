@@ -120,13 +120,16 @@ function mlab_smtp_domain_report( string $route, bool $fresh = false ): array {
 		'DMARC'        => 'unknown',
 		'dmarc_domain' => $domain,
 		'checked_at'   => time(),
+		'records'      => array(),
 	);
 	if ( ! is_email( $sender['email'] ) || ! preg_match( '/^[a-z0-9.-]+$/i', $domain ) ) {
 		return $result;
 	}
-	$txt           = mlab_smtp_domain_lookup( $domain, DNS_TXT, $fresh );
-	$spf           = array_values( array_filter( mlab_smtp_domain_txt( $txt ), static fn( string $value ): bool => 1 === preg_match( '/^v=spf1(?:\s|$)/i', $value ) ) );
-	$result['SPF'] = null === $txt ? 'unknown' : ( 1 === count( $spf ) && ! preg_match( '/(?:^|\s)\+?all(?:\s|$)/i', $spf[0] ) ? 'found' : 'warning' );
+	$txt = mlab_smtp_domain_lookup( $domain, DNS_TXT, $fresh );
+
+	$result['records']['SPF / TXT'] = mlab_smtp_domain_txt( $txt );
+	$spf                            = array_values( array_filter( mlab_smtp_domain_txt( $txt ), static fn( string $value ): bool => 1 === preg_match( '/^v=spf1(?:\s|$)/i', $value ) ) );
+	$result['SPF']                  = null === $txt ? 'unknown' : ( 1 === count( $spf ) && ! preg_match( '/(?:^|\s)\+?all(?:\s|$)/i', $spf[0] ) ? 'found' : 'warning' );
 	if ( preg_match( '/^[a-z0-9_-]{1,63}$/i', $selector ) ) {
 		$result['DKIM'] = mlab_smtp_domain_dkim( $selector . '._domainkey.' . $domain, $fresh );
 	}
@@ -138,6 +141,8 @@ function mlab_smtp_domain_report( string $route, bool $fresh = false ): array {
 			$result['DMARC'] = 'unknown';
 			break;
 		}
+		$result['records']['DMARC'] = mlab_smtp_domain_txt( $records );
+
 		$dmarc           = array_values( array_filter( mlab_smtp_domain_txt( $records ), static fn( string $value ): bool => 1 === preg_match( '/^v=DMARC1\s*;/i', $value ) ) );
 		$result['DMARC'] = 'missing';
 		if ( $dmarc ) {
@@ -161,4 +166,35 @@ function mlab_smtp_domain_report( string $route, bool $fresh = false ): array {
 		$result['DKIM'] = $status;
 	}
 	return $result;
+}
+
+/**
+ * Name of the stored report. It contains a hash of connection, account, sender and selector, so a report never outlives
+ * a change of one of them.
+ *
+ * @param string $route primary or fallback.
+ */
+function mlab_smtp_domain_report_key( string $route ): string {
+	$route    = mlab_smtp_route_name( $route );
+	$selector = (string) mlab_smtp_get( 'fallback' === $route ? 'fb_dkim_selector' : 'dkim_selector' );
+	return 'mlab_smtp_domain_' . $route . '_' . md5( mlab_smtp_route_fingerprint( $route ) . $selector );
+}
+
+/**
+ * Asks DNS and the provider again and keeps the report for the pages that must not wait for a network answer.
+ *
+ * @param string $route primary or fallback.
+ */
+function mlab_smtp_domain_recheck( string $route ): void {
+	set_transient( mlab_smtp_domain_report_key( $route ), mlab_smtp_domain_report( $route, true ), MONTH_IN_SECONDS );
+}
+
+/**
+ * Last report of a route, null when it was not checked since the last change.
+ *
+ * @param string $route primary or fallback.
+ */
+function mlab_smtp_domain_last_report( string $route ): ?array {
+	$report = get_transient( mlab_smtp_domain_report_key( $route ) );
+	return is_array( $report ) ? $report : null;
 }

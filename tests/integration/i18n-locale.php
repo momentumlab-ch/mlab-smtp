@@ -17,21 +17,18 @@ assert_same( 'fr_CH', apply_filters( 'plugin_locale', 'fr_CH', 'andere-domain' )
 
 // Sind die Dateien da, müssen sie wirklich laden und übersetzen.
 // Die Sprache wird über den Filter «locale» gesetzt: switch_to_locale() wechselt nur zu installierten WordPress-Sprachen.
-foreach ( array( 'en_US' => 'Overview', 'fr_FR' => 'Aperçu', 'it_IT' => 'Panoramica' ) as $locale => $expected_start ) {
-	if ( ! is_file( "$dir/mlab-smtp-$locale.mo" ) ) {
-		echo "SKIP: mlab-smtp-$locale.mo fehlt noch\n";
-		continue;
-	}
+// Auch regionale und nicht unterstützte Sprachen müssen eine Datei finden, obwohl es für sie keine eigene gibt.
+$expected = array( 'en_US' => 'Overview', 'en_GB' => 'Overview', 'es_ES' => 'Overview', 'fr_FR' => 'Aperçu', 'fr_CH' => 'Aperçu', 'it_IT' => 'Panoramica', 'it_CH' => 'Panoramica', 'de_CH' => 'Übersicht' );
+foreach ( $expected as $locale => $want ) {
 	$set = static fn() => $locale;
 	add_filter( 'locale', $set, 100 );
-	unload_textdomain( 'mlab-smtp' );
+	unload_textdomain( 'mlab-smtp', true );
 	mlab_smtp_load_textdomain();
-	$text = __( 'Übersicht', 'mlab-smtp' ); // phpcs:ignore WordPress.WP.I18n -- Test.
-	assert_true( '' !== $text && 'Übersicht' !== $text, "{$locale}: «Übersicht» wird übersetzt ({$text})" );
+	assert_same( $want, __( 'Übersicht', 'mlab-smtp' ), "{$locale}: the interface appears in the right language" ); // phpcs:ignore WordPress.WP.I18n -- Test.
 	remove_filter( 'locale', $set, 100 );
 }
 // Zurück zur Vorgabe der Tests.
-unload_textdomain( 'mlab-smtp' );
+unload_textdomain( 'mlab-smtp', true );
 mlab_smtp_load_textdomain();
 assert_same( 'Übersicht', __( 'Übersicht', 'mlab-smtp' ), 'back to German source texts' ); // phpcs:ignore WordPress.WP.I18n -- Test.
 t_finish();

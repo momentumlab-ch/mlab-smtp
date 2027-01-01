@@ -1573,8 +1573,8 @@
 }
 
 /* Fallback: show only the fields of the chosen provider (no JavaScript needed). */
-.mlab-smtp .mlab-fb:has(input[name="fb_provider"][value="smtp"]:checked) [data-fb="resend"],
-.mlab-smtp .mlab-fb:has(input[name="fb_provider"][value="resend"]:checked) [data-fb="smtp"] {
+.mlab-smtp .mlab-fb:has(input[name="provider"][value="smtp"]:checked) [data-fb="resend"],
+.mlab-smtp .mlab-fb:has(input[name="provider"][value="resend"]:checked) [data-fb="smtp"] {
 	display: none;
 }
 
@@ -1593,22 +1593,6 @@
    Ersatzweg: geführter Ablauf und Bereitschaft (v1.5.0)
    ========================================================================== */
 
-.mlab-smtp .mlab-route-states {
-	display: grid;
-	gap: var(--mlab-s-1) var(--mlab-s-3);
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	list-style: none;
-	margin: var(--mlab-s-2) 0;
-	padding: 0;
-}
-
-.mlab-smtp .mlab-route-states li {
-	align-items: center;
-	display: flex;
-	gap: var(--mlab-s-1);
-	margin: 0;
-}
-
 .mlab-smtp .mlab-facts {
 	display: grid;
 	gap: var(--mlab-s-half) var(--mlab-s-2);
@@ -1626,16 +1610,9 @@
 	overflow-wrap: anywhere;
 }
 
-.mlab-smtp .mlab-fbflow .mlab-foot .button:focus-visible,
-.mlab-smtp .mlab-fbflow .mlab-row .button:focus-visible {
+.mlab-smtp .mlab-fbflow .mlab-foot .button:focus-visible {
 	outline: 2px solid var(--mlab-accent);
 	outline-offset: 2px;
-}
-
-@media (max-width: 782px) {
-	.mlab-smtp .mlab-route-states {
-		grid-template-columns: 1fr;
-	}
 }
 
 /* === Einstellungen: Inhaltsverzeichnis und Anker (WP6b-B) === */
@@ -1889,61 +1866,7 @@
 	}
 }
 
-/* Sieben Schritte passen nicht nebeneinander: nur der aktuelle zeigt seinen Namen (steht auch im Schrittzähler). */
-.mlab-smtp .mlab-fbflow .mlab-stepper li:not(.is-now) .mlab-step-label {
-	border: 0;
-	clip-path: inset(50%);
-	height: 1px;
-	overflow: hidden;
-	position: absolute;
-	white-space: nowrap;
-	width: 1px;
-}
-
-.mlab-smtp .mlab-fbflow .mlab-stepper {
-	flex-wrap: nowrap;
-	max-width: 100%;
-}
-
-.mlab-smtp .mlab-fbflow .mlab-stepper li.is-now {
-	flex: 0 0 auto;
-}
-
-.mlab-smtp .mlab-fbflow .mlab-stepper li.is-now .mlab-step-label {
-	white-space: nowrap;
-}
-
-/* Schmal: Kreise in einer Zeile, Name des aktuellen Schritts darunter. */
 @media (max-width: 600px) {
-	.mlab-smtp .mlab-fbflow .mlab-stepper {
-		padding-bottom: 28px;
-		position: relative;
-	}
-
-	.mlab-smtp .mlab-fbflow .mlab-stepper li {
-		gap: 0;
-	}
-
-	.mlab-smtp .mlab-fbflow .mlab-stepper li:not(:last-child) {
-		flex: 1 1 auto;
-	}
-
-	.mlab-smtp .mlab-fbflow .mlab-stepper li:not(:last-child)::after {
-		margin: 0 4px;
-	}
-
-	.mlab-smtp .mlab-fbflow .mlab-stepper li.is-now:last-child {
-		flex: none;
-	}
-
-	.mlab-smtp .mlab-fbflow .mlab-stepper li.is-now .mlab-step-label {
-		bottom: 0;
-		left: 0;
-		position: absolute;
-		right: 0;
-		text-align: center;
-	}
-
 	.mlab-smtp .mlab-seg {
 		min-width: 0;
 	}
@@ -2053,4 +1976,48 @@
 	border-radius: var(--mlab-radius);
 	outline: 2px solid var(--mlab-accent);
 	outline-offset: 4px;
+}
+
+/* Collapsed parts: optional fields in a flow and whole groups of the settings page. */
+.mlab-smtp .mlab-more {
+	margin: var(--mlab-s-2) 0;
+}
+
+.mlab-smtp .mlab-more > summary {
+	align-items: center;
+	color: var(--mlab-accent-strong);
+	cursor: pointer;
+	display: flex;
+	gap: var(--mlab-s-1);
+	min-height: var(--mlab-tap);
+}
+
+.mlab-smtp .mlab-more > summary::after {
+	content: "+";
+	font-size: 20px;
+	margin-left: auto;
+}
+
+.mlab-smtp .mlab-more[open] > summary::after {
+	content: "−";
+}
+
+.mlab-smtp .mlab-more > summary:focus-visible {
+	outline: 2px solid var(--mlab-accent);
+	outline-offset: 2px;
+}
+
+.mlab-smtp .mlab-more.is-page > summary {
+	background: var(--mlab-surface-2);
+	border-radius: var(--mlab-radius);
+	color: inherit;
+	padding: var(--mlab-s-2) var(--mlab-s-3);
+}
+
+.mlab-smtp .mlab-more.is-page > .mlab-card {
+	margin-top: var(--mlab-s-2);
+}
+
+.mlab-smtp .mlab-fb > * + * {
+	margin-top: var(--mlab-s-2);
 }

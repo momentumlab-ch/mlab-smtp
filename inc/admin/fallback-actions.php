@@ -75,13 +75,7 @@ function mlab_smtp_finish_fallback_action( bool $remove ): void {
 	} else {
 		mlab_smtp_flash( 'success', $remove ? __( 'Der Ersatzweg wurde entfernt. Hauptversand und Protokolle bleiben erhalten.', 'mlab-smtp' ) : __( 'Der Ersatzweg ist deaktiviert. Seine Konfiguration bleibt gespeichert.', 'mlab-smtp' ) );
 	}
-	$url = mlab_smtp_page_url(
-		array(
-			'view'     => 'settings',
-			'feedback' => 'fallback',
-		)
-	);
-	wp_safe_redirect( $url . '#mlab-s-fallback' );
+	wp_safe_redirect( mlab_smtp_settings_url( 'fallback', 'fallback' ) );
 	exit;
 }
 
@@ -97,7 +91,7 @@ function mlab_smtp_render_fallback_actions(): void {
 		}
 	}
 	if ( mlab_smtp_get( 'fallback_enabled' ) ) {
-		echo '<p>';
+		echo '<p class="mlab-row">';
 		mlab_smtp_set_action_button( 'fallback-disable', __( 'Ersatzweg deaktivieren', 'mlab-smtp' ) );
 		echo '</p>';
 		$configured = true;

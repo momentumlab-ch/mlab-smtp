@@ -8,6 +8,17 @@
 
 defined( 'ABSPATH' ) || exit;
 
+add_action( 'mlab_smtp_daily', 'mlab_smtp_license_daily' );
+
+/**
+ * Renews the licence in the background, so that no page waits for the licence server. Without a key nothing is sent.
+ */
+function mlab_smtp_license_daily(): void {
+	if ( '' !== (string) mlab_smtp_get( 'license_key' ) ) {
+		mlab_smtp_license_refresh();
+	}
+}
+
 /**
  * Checks the configured HTTPS server. License keys travel in headers, never URLs.
  * A successful catalog response is authoritative; outages retain a previous grant for seven days.
@@ -15,8 +26,9 @@ defined( 'ABSPATH' ) || exit;
  * @return true|WP_Error
  */
 function mlab_smtp_license_refresh() {
-	$url = (string) mlab_smtp_get( 'license_url' );
-	$key = (string) mlab_smtp_get( 'license_key' );
+	$url  = (string) mlab_smtp_get( 'license_url' );
+	$key  = (string) mlab_smtp_get( 'license_key' );
+	$site = mlab_smtp_license_site();
 	if ( '' === $url || '' === $key || 'https' !== wp_parse_url( $url, PHP_URL_SCHEME ) ) {
 		return new WP_Error( 'license_config', __( 'Bitte HTTPS-Adresse des Lizenzservers und Lizenzschlüssel eintragen.', 'mlab-smtp' ) );
 	}
@@ -28,7 +40,7 @@ function mlab_smtp_license_refresh() {
 			'redirection'         => 0,
 			'headers'             => array(
 				'X-MLAB-License' => $key,
-				'X-MLAB-Site'    => home_url(),
+				'X-MLAB-Site'    => $site,
 			),
 		)
 	);
@@ -55,6 +67,7 @@ function mlab_smtp_license_refresh() {
 		array(
 			'enabled'    => $enabled,
 			'checked_at' => time(),
+			'site'       => $site,
 			'binding'    => mlab_smtp_license_binding(),
 		),
 		false
@@ -63,10 +76,20 @@ function mlab_smtp_license_refresh() {
 }
 
 /**
+ * Address of this website for the licence server. WordPress reports http or https depending on the request, and the
+ * background renewal may run over the other one: the address of the confirmed grant stays valid then.
+ */
+function mlab_smtp_license_site(): string {
+	$home   = home_url();
+	$stored = (string) ( ( (array) get_option( 'mlab_smtp_license_grant', array() ) )['site'] ?? '' );
+	return '' !== $stored && set_url_scheme( $stored, 'https' ) === set_url_scheme( $home, 'https' ) ? $stored : $home;
+}
+
+/**
  * Binds a cached grant to the exact server, key and website without storing credentials in it.
  */
 function mlab_smtp_license_binding(): string {
-	return hash_hmac( 'sha256', mlab_smtp_get( 'license_url' ) . '|' . mlab_smtp_get( 'license_key' ) . '|' . home_url(), wp_salt( 'auth' ) );
+	return hash_hmac( 'sha256', mlab_smtp_get( 'license_url' ) . '|' . mlab_smtp_get( 'license_key' ) . '|' . mlab_smtp_license_site(), wp_salt( 'auth' ) );
 }
 
 /**

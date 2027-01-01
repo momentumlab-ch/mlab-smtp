@@ -1005,6 +1005,32 @@ function mlab_smtp_store_counts(): array {
 }
 
 /**
+ * Messages per day, added up by the database: one row per day with totals, problems and the share of the period since $since.
+ *
+ * @param int[] $starts Start of each day as timestamp, oldest first.
+ * @param int   $since  Start of the additional period.
+ * @return array<int, array{day_no:string, total:string, bad:string, week_total:string, week_bad:string, week_fallback:string}> day_no is the index in $starts, -1 for older messages.
+ */
+function mlab_smtp_store_daily( array $starts, int $since ): array {
+	$case = '';
+	foreach ( array_reverse( $starts, true ) as $index => $start ) {
+		$case .= sprintf( ' WHEN created_at >= %d THEN %d', $start, $index );
+	}
+	$bad = "status IN ('" . implode( "','", mlab_smtp_store_bad_statuses() ) . "')";
+	return (array) mlab_smtp_store_run(
+		static function () use ( $case, $bad, $starts, $since ) {
+			global $wpdb;
+			return $wpdb->get_results(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Built from integers and the fixed list of statuses.
+				$wpdb->prepare( "SELECT CASE{$case} ELSE -1 END AS day_no, COUNT(*) AS total, SUM(CASE WHEN {$bad} THEN 1 ELSE 0 END) AS bad, SUM(CASE WHEN created_at >= %d THEN 1 ELSE 0 END) AS week_total, SUM(CASE WHEN created_at >= %d AND {$bad} THEN 1 ELSE 0 END) AS week_bad, SUM(CASE WHEN created_at >= %d AND fallback = 1 THEN 1 ELSE 0 END) AS week_fallback FROM %i WHERE created_at >= %d GROUP BY day_no", $since, $since, $since, mlab_smtp_table( 'messages' ), min( $since, min( $starts ) ) ),
+				ARRAY_A
+			);
+		},
+		array()
+	);
+}
+
+/**
  * Ids of the messages that went to an address (lookup through the HMAC index).
  *
  * @param string $email  Address.

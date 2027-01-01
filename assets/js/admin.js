@@ -1,7 +1,6 @@
 /**
  * MomentumLab SMTP admin: connection check, test mail, toggles, presets, copy buttons.
- * Everything here is an enhancement: the forms also work through admin-post without it, except
- * the fallback check of the settings page, which is hidden until this script runs.
+ * Everything here is an enhancement: the forms and links also work without it.
  */
 ( function () {
 	'use strict';
@@ -21,7 +20,9 @@
 	 * @return {Promise<Object>} Answer; ok is false with a message on any failure.
 	 */
 	function api( route, body ) {
-		return fetch( cfg.rest + route, {
+		// _locale=user: answers in the language of the page, which can differ from that of the website.
+		var url = cfg.rest + route + ( cfg.rest.indexOf( '?' ) === -1 ? '?' : '&' ) + '_locale=user';
+		return fetch( url, {
 			method: 'POST',
 			credentials: 'same-origin',
 			headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce },
@@ -161,7 +162,7 @@
 		} ).then( function ( result ) {
 			done();
 			showResult( area, !! result.ok, result.message, result.detail );
-			if ( button.dataset.route === 'primary' && form ) {
+			if ( form ) {
 				setNextEnabled( form, !! result.ok );
 				button.classList.toggle( 'button-primary', ! result.ok );
 			}
@@ -270,9 +271,35 @@
 		sync();
 	} );
 
-	document.querySelectorAll( '[data-mlab-js-only]' ).forEach( function ( element ) {
-		element.hidden = false;
-	} );
+	// A link into a collapsed part opens it, also when the page is opened with such an address.
+	function revealTarget() {
+		var target = window.location.hash.length > 1 ? document.getElementById( window.location.hash.slice( 1 ) ) : null;
+		var part = target && root.contains( target ) ? target.closest( 'details' ) : null;
+		if ( part ) {
+			part.open = true;
+			target.scrollIntoView();
+		}
+	}
+	window.addEventListener( 'hashchange', revealTarget );
+	revealTarget();
+
+	// A field the browser rejects must be visible, otherwise the save button seems to do nothing.
+	root.addEventListener( 'invalid', function ( event ) {
+		for ( var part = event.target.closest( 'details' ); part; part = part.parentElement.closest( 'details' ) ) {
+			part.open = true;
+		}
+	}, true );
+
+	// The checks of the overview ask DNS and the provider: load them after the page is visible.
+	var health = root.querySelector( '[data-mlab-health]' );
+	if ( health ) {
+		var link = health.innerHTML;
+		health.textContent = t.checking;
+		api( 'health', {} ).then( function ( result ) {
+			// Finished, escaped HTML of this plugin. On a failure the link stays as the way to the checks.
+			health.innerHTML = result.ok ? result.html : link;
+		} );
+	}
 
 	// Changing connection data invalidates an earlier successful check.
 	document.querySelectorAll( 'form.mlab-connect' ).forEach( function ( form ) {

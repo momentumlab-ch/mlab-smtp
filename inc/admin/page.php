@@ -27,6 +27,23 @@ function mlab_smtp_page_url( array $args = array() ): string {
 }
 
 /**
+ * URL of a section of the settings page.
+ *
+ * @param string $section  Section id, see mlab_smtp_settings_sections().
+ * @param string $feedback Section that shows the message of the last action itself, empty for the top of the page.
+ */
+function mlab_smtp_settings_url( string $section, string $feedback = '' ): string {
+	return mlab_smtp_page_url(
+		array_filter(
+			array(
+				'view'     => 'settings',
+				'feedback' => $feedback,
+			)
+		)
+	) . '#mlab-s-' . $section;
+}
+
+/**
  * Checks permission and nonce of an admin-post request.
  *
  * @param string $action Nonce action.
@@ -261,7 +278,7 @@ function mlab_smtp_render_header( string $view ): void {
 		mlab_smtp_render_head_action();
 	}
 	echo '</div><hr class="wp-header-end">';
-	if ( 'fallback' !== mlab_smtp_query( 'feedback' ) ) {
+	if ( ! in_array( mlab_smtp_query( 'feedback' ), array( 'fallback', 'domain' ), true ) ) {
 		mlab_smtp_render_flash();
 	}
 	echo '<nav class="nav-tab-wrapper mlab-tabs" aria-label="' . esc_attr__( 'Bereiche', 'mlab-smtp' ) . '">';

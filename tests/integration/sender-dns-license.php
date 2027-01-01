@@ -14,7 +14,8 @@ $backup = mlab_smtp_route_fingerprint( 'fallback' );
 mlab_smtp_store( array( 'fb_from_email' => 'site@send.example.ch' ) );
 assert_same( $primary, mlab_smtp_route_fingerprint( 'primary' ), 'backup sender does not invalidate primary readiness' );
 assert_true( $backup !== mlab_smtp_route_fingerprint( 'fallback' ), 'backup sender invalidates its own test' );
-assert_same( 4, mlab_smtp_fallback_post_sender( array( 'fb_from_email' => 'invalid' ) ), 'invalid backup sender cannot be saved' );
+assert_same( 1, mlab_smtp_fallback_post_credentials( array( 'provider' => 'smtp', 'fb_smtp_host' => 'smtp.example.net', 'fb_from_email' => 'invalid' ) ), 'invalid backup sender stops the set-up' );
+assert_same( 'site@send.example.ch', mlab_smtp_get( 'fb_from_email' ), 'and is not saved' );
 assert_same( 'info@example.ch', mlab_smtp_get( 'from_email' ), 'backup form cannot modify primary sender' );
 
 mlab_smtp_store( array( 'fb_from_name' => 'Backup', 'fb_reply_to' => 'info@example.ch', 'fb_dkim_selector' => 'web' ) );

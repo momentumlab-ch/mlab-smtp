@@ -168,8 +168,9 @@ function mlab_smtp_route_state( string $route ): array {
 	$check   = $stored['check'] ?? array();
 	$test    = $stored['test'] ?? array();
 	$matches = static fn( array $entry ): bool => ! empty( $entry['ok'] ) && hash_equals( (string) ( $entry['fingerprint'] ?? '' ), $current );
-	$stale   = ( ! empty( $check['ok'] ) && ! $matches( $check ) ) || ( ! empty( $test['ok'] ) && ! $matches( $test ) );
-	$state   = array(
+	// An accepted test mail proves more than a check, so an older check no longer matters after it.
+	$stale = ! $matches( $test ) && ( ! empty( $test['ok'] ) || ( ! empty( $check['ok'] ) && ! $matches( $check ) ) );
+	$state = array(
 		'route'       => $route,
 		'provider'    => mlab_smtp_route_provider( $route ),
 		'eingetragen' => mlab_smtp_route_filled( $route ),
@@ -228,21 +229,20 @@ function mlab_smtp_summary( string $level, string $label, string $text ): array 
 }
 
 /**
- * Answer to «Ist der Ersatzweg tatsächlich getestet?» for the overview.
+ * Whether the fallback would really step in: tested and switched on, with a text for the pages.
  *
- * @return array{tested:bool, enabled:bool, level:string, question:string, label:string, text:string}
+ * @return array{tested:bool, enabled:bool, level:string, label:string, text:string}
  */
 function mlab_smtp_fallback_tested_answer(): array {
 	$state   = mlab_smtp_route_state( 'fallback' );
 	$enabled = (bool) mlab_smtp_get( 'fallback_enabled' );
 	$tested  = $state['getestet'] && ! $state['veraltet'];
 	$answer  = array(
-		'tested'   => $tested,
-		'enabled'  => $enabled,
-		'level'    => $state['level'],
-		'question' => __( 'Ist der Ersatzweg tatsächlich getestet?', 'mlab-smtp' ),
-		'label'    => $state['label'],
-		'text'     => $state['text'],
+		'tested'  => $tested,
+		'enabled' => $enabled,
+		'level'   => $state['level'],
+		'label'   => $state['label'],
+		'text'    => $state['text'],
 	);
 	if ( $tested && ! $enabled ) {
 		$answer['level'] = 'warn';

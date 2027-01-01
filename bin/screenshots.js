@@ -46,7 +46,7 @@ const entry = '00000000-0000-4000-8000-000000000012';
 
 	const shot = async ( name, target, opts = {} ) => {
 		await page.goto( target, { waitUntil: 'networkidle' } );
-		if ( opts.scroll ) await page.evaluate( ( s ) => document.querySelector( s ).scrollIntoView(), opts.scroll );
+		if ( target.includes( '#' ) ) await page.reload( { waitUntil: 'networkidle' } ); // Nur der Anker wechselt: neu laden, damit er öffnet.
 		await page.waitForTimeout( 400 );
 		const body = await page.evaluate( () => document.body.innerText );
 		if ( /Warning:|Notice:|Deprecated:|Fatal error/.test( body ) ) errors.push( `${ name }: PHP-Meldung auf der Seite` );
@@ -62,14 +62,14 @@ const entry = '00000000-0000-4000-8000-000000000012';
 	await shot( '04-protokoll', url( { view: 'log' } ) );
 	await shot( '05-protokoll-detail', url( { view: 'log', entry } ) );
 	await shot( '06-einstellungen', url( { view: 'settings' } ) );
-	await shot( '06-einstellungen-sicherheit', url( { view: 'settings' } ), { scroll: '#mlab-s-staging' } );
+	await shot( '06-einstellungen-sicherheit', url( { view: 'settings' } ) + '#mlab-s-staging' );
 	await shot( '07-assistent-anbieter', url( { view: 'wizard', step: 1 } ) );
 	await shot( '08-assistent-resend-key', url( { view: 'wizard', step: 2, provider: 'resend' } ) );
 	await shot( '09-ersatzweg-schritt-1', url( { view: 'fallback', step: 1 } ) );
-	await shot( '09-ersatzweg-schritt-6', url( { view: 'fallback', step: 6 } ) );
+	await shot( '09-ersatzweg-schritt-2', url( { view: 'fallback', step: 2 } ) );
 	for ( const [ sc, n ] of [ [ 'fb-leer', '1-nicht-eingetragen' ], [ 'normal', '2-nicht-geprueft' ], [ 'fb-getestet', '3-getestet' ], [ 'fb-veraltet', '4-veraltet' ] ] ) {
 		seed( sc );
-		await shot( `10-ersatzweg-zusammenfassung-${ n }`, url( { view: 'fallback', step: 7 } ), { clip: { x: 160, y: 32, width: 1120, height: 640 } } );
+		await shot( `10-ersatzweg-zusammenfassung-${ n }`, url( { view: 'fallback', step: 3 } ), { clip: { x: 160, y: 32, width: 1120, height: 640 } } );
 	}
 	seed( 'normal' );
 	for ( const [ n, l ] of [ [ '14-uebersicht-en', 'en_US' ], [ '15-uebersicht-fr', 'fr_FR' ], [ '16-uebersicht-it', 'it_IT' ] ] ) {

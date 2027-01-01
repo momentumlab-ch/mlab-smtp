@@ -23,7 +23,7 @@ st_admin();
 $html = st_render();
 
 // Aufbau: Index, Reihenfolge, ein Speichern-Knopf.
-$ids = array( 'connection', 'fallback', 'delivery', 'webhooks', 'sender', 'staging', 'alerts', 'notify', 'log', 'privacy', 'encryption' );
+$ids = array( 'connection', 'sender', 'fallback', 'notify', 'log', 'delivery', 'webhooks', 'staging', 'alerts', 'privacy', 'encryption' );
 $pos = -1;
 foreach ( $ids as $id ) {
 	assert_true( str_contains( $html, 'href="#mlab-s-' . $id . '"' ), "index links $id" );

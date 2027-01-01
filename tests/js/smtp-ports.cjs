@@ -20,6 +20,7 @@ let focused = false; let scrolled = false;
 const feedback = { focus: () => { focused = true; }, scrollIntoView: () => { scrolled = true; } };
 const fields = [primaryPort, backupPort, ...radios, backup];
 const root = {
+ addEventListener() {},
  querySelector(selector) {
   if (selector === '[data-mlab-step-feedback]') return feedback;
   const hint = selector.match(/^\[data-mlab-port-hint="([^"]+)"\]$/);
@@ -34,7 +35,7 @@ const root = {
 };
 const document = { querySelector: selector => selector === '.mlab-smtp' ? root : null, querySelectorAll: () => [], addEventListener() {} };
 class Event { constructor(type) { this.type = type; } }
-vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../assets/js/admin.js'), 'utf8'), { document, window: { mlabSmtp: { i18n: {} } }, Event });
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../assets/js/admin.js'), 'utf8'), { document, window: { mlabSmtp: { i18n: {} }, location: { hash: '' }, addEventListener() {} }, Event });
 function changePrimary(value) {
  for (const radio of radios) radio.checked = radio.value === value;
  radios.find(radio => radio.value === value).dispatchEvent(new Event('change'));

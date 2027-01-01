@@ -36,24 +36,38 @@ function mlab_smtp_health_checks(): array {
 	if ( ! mlab_smtp_is_configured() ) {
 		return array();
 	}
+	mlab_smtp_health_engine( true );
+	$checks = array_merge( array( mlab_smtp_health_connection() ), mlab_smtp_health_setup_checks(), array( mlab_smtp_health_fallback(), mlab_smtp_health_queue(), mlab_smtp_health_unclear(), mlab_smtp_health_failed() ) );
+	return array_values( array_filter( $checks ) );
+}
+
+/**
+ * Checks of the set-up only: credentials, sender domain, notification, encryption. The overview shows the state of the
+ * routes and the queue itself. Some of these checks ask DNS or the provider, so no page may wait for them.
+ *
+ * @return array<int, array{level:string, title:string, text:string, action_label:string, action_url:string}>
+ */
+function mlab_smtp_health_setup_checks(): array {
+	if ( ! mlab_smtp_is_configured() ) {
+		return array();
+	}
 	$def    = mlab_smtp_provider_def( (string) mlab_smtp_get( 'provider' ) );
-	$checks = array( mlab_smtp_health_connection(), mlab_smtp_health_credentials() );
+	$checks = array( mlab_smtp_health_credentials() );
 	foreach ( (array) ( $def['health'] ?? array() ) as $check ) {
 		$checks[] = call_user_func( $check );
 	}
 	if ( false !== ( $def['spf'] ?? '' ) ) {
 		$checks[] = mlab_smtp_health_spf();
 	}
-	mlab_smtp_health_engine( true );
-	array_push( $checks, mlab_smtp_health_dmarc(), mlab_smtp_health_notify(), mlab_smtp_health_fallback(), mlab_smtp_health_fallback_security(), mlab_smtp_health_queue(), mlab_smtp_health_unclear(), mlab_smtp_health_failed() );
+	array_push( $checks, mlab_smtp_health_dmarc(), mlab_smtp_health_notify(), mlab_smtp_health_fallback_security() );
 	return array_values( array_filter( $checks ) );
 }
 
 /**
- * URL of the settings tab.
+ * URL of the wizard step with the connection data, where a secret and its expiry date are entered.
  */
-function mlab_smtp_health_settings_url(): string {
-	return mlab_smtp_page_url( array( 'view' => 'settings' ) );
+function mlab_smtp_health_connect_url(): string {
+	return mlab_smtp_wizard_url( 2, (string) mlab_smtp_get( 'provider' ) );
 }
 
 /**
@@ -69,7 +83,7 @@ function mlab_smtp_health_connection(): array {
 		'bad'  => 'bad',
 	);
 	$text   = '' !== $status['text'] ? $status['text'] : __( 'Der letzte Versand war erfolgreich.', 'mlab-smtp' );
-	return mlab_smtp_health_row( $levels[ $status['state'] ] ?? 'warn', __( 'Verbindung', 'mlab-smtp' ), $text, 'ok' === $status['state'] ? '' : __( 'Verbindung prüfen', 'mlab-smtp' ), 'ok' === $status['state'] ? '' : mlab_smtp_health_settings_url() );
+	return mlab_smtp_health_row( $levels[ $status['state'] ] ?? 'warn', __( 'Verbindung', 'mlab-smtp' ), $text, 'ok' === $status['state'] ? '' : __( 'Verbindung prüfen', 'mlab-smtp' ), 'ok' === $status['state'] ? '' : mlab_smtp_health_connect_url() );
 }
 
 /**
@@ -80,7 +94,7 @@ function mlab_smtp_health_connection(): array {
 function mlab_smtp_health_credentials(): ?array {
 	foreach ( mlab_smtp_secret_keys() as $key ) {
 		if ( ! mlab_smtp_is_locked( $key ) && mlab_smtp_secret_unreadable( $key ) ) {
-			return mlab_smtp_health_row( 'bad', __( 'Zugangsdaten nicht lesbar', 'mlab-smtp' ), __( 'Gespeicherte Passwörter oder Schlüssel können nicht mehr entschlüsselt werden, zum Beispiel nach einem Wechsel der WordPress-Schlüssel. Bitte geben Sie sie in den Einstellungen neu ein.', 'mlab-smtp' ), __( 'Einstellungen öffnen', 'mlab-smtp' ), mlab_smtp_health_settings_url() );
+			return mlab_smtp_health_row( 'bad', __( 'Zugangsdaten nicht lesbar', 'mlab-smtp' ), __( 'Gespeicherte Passwörter oder Schlüssel können nicht mehr entschlüsselt werden, zum Beispiel nach einem Wechsel der WordPress-Schlüssel. Bitte geben Sie sie in den Einstellungen neu ein.', 'mlab-smtp' ), __( 'Einstellungen öffnen', 'mlab-smtp' ), mlab_smtp_settings_url( 'encryption' ) );
 		}
 	}
 	if ( ! mlab_smtp_has_credentials() ) {
@@ -99,14 +113,14 @@ function mlab_smtp_health_secret_expiry(): array {
 	$label = __( 'Datum eintragen', 'mlab-smtp' );
 	$days  = mlab_smtp_secret_days_left();
 	if ( null === $days ) {
-		return mlab_smtp_health_row( 'warn', $title, __( 'Das Ablaufdatum ist nicht erfasst. Tragen Sie es ein, damit Sie 30 Tage vorher erinnert werden. Sie finden es in Microsoft Entra unter «Zertifikate & Geheimnisse».', 'mlab-smtp' ), $label, mlab_smtp_health_settings_url() );
+		return mlab_smtp_health_row( 'warn', $title, __( 'Das Ablaufdatum ist nicht erfasst. Tragen Sie es ein, damit Sie 30 Tage vorher erinnert werden. Sie finden es in Microsoft Entra unter «Zertifikate & Geheimnisse».', 'mlab-smtp' ), $label, mlab_smtp_health_connect_url() );
 	}
 	if ( $days < 0 ) {
-		return mlab_smtp_health_row( 'bad', $title, __( 'Das Secret ist abgelaufen. Erstellen Sie in Microsoft Entra ein neues und tragen Sie es ein.', 'mlab-smtp' ), __( 'Secret erneuern', 'mlab-smtp' ), mlab_smtp_health_settings_url() );
+		return mlab_smtp_health_row( 'bad', $title, __( 'Das Secret ist abgelaufen. Erstellen Sie in Microsoft Entra ein neues und tragen Sie es ein.', 'mlab-smtp' ), __( 'Secret erneuern', 'mlab-smtp' ), mlab_smtp_health_connect_url() );
 	}
 	if ( $days <= 30 ) {
 		/* translators: %d: number of days */
-		return mlab_smtp_health_row( 'warn', $title, sprintf( _n( 'Das Secret läuft in %d Tag ab. Erstellen Sie rechtzeitig ein neues.', 'Das Secret läuft in %d Tagen ab. Erstellen Sie rechtzeitig ein neues.', $days, 'mlab-smtp' ), $days ), __( 'Secret erneuern', 'mlab-smtp' ), mlab_smtp_health_settings_url() );
+		return mlab_smtp_health_row( 'warn', $title, sprintf( _n( 'Das Secret läuft in %d Tag ab. Erstellen Sie rechtzeitig ein neues.', 'Das Secret läuft in %d Tagen ab. Erstellen Sie rechtzeitig ein neues.', $days, 'mlab-smtp' ), $days ), __( 'Secret erneuern', 'mlab-smtp' ), mlab_smtp_health_connect_url() );
 	}
 	/* translators: %d: number of days */
 	return mlab_smtp_health_row( 'ok', $title, sprintf( __( 'Das Secret ist noch %d Tage gültig.', 'mlab-smtp' ), $days ) );
@@ -216,8 +230,13 @@ function mlab_smtp_health_spf(): array {
  * @return array
  */
 function mlab_smtp_health_dmarc(): array {
-	$title = __( 'DMARC-Eintrag', 'mlab-smtp' );
-	$txt   = mlab_smtp_health_txt( '_dmarc.' . mlab_smtp_health_domain() );
+	$title  = __( 'DMARC-Eintrag', 'mlab-smtp' );
+	$domain = mlab_smtp_health_domain();
+	$txt    = mlab_smtp_health_txt( '_dmarc.' . $domain );
+	$org    = mlab_smtp_organization_domain( $domain );
+	if ( array() === $txt && ! in_array( $org, array( '', $domain ), true ) ) {
+		$txt = mlab_smtp_health_txt( '_dmarc.' . $org ); // A subdomain follows the policy of its organisation.
+	}
 	if ( null === $txt ) {
 		return mlab_smtp_health_row( 'warn', $title, __( 'Der DMARC-Eintrag konnte nicht geprüft werden, weil die DNS-Abfrage auf diesem Server nicht möglich ist. Prüfen Sie ihn bei Ihrem Domain-Anbieter.', 'mlab-smtp' ) );
 	}
@@ -240,7 +259,7 @@ function mlab_smtp_health_notify(): array {
 		/* translators: %s: e-mail address */
 		return mlab_smtp_health_row( 'ok', $title, sprintf( __( 'Bei Störungen wird %s benachrichtigt.', 'mlab-smtp' ), mlab_smtp_notify_recipient() ) );
 	}
-	return mlab_smtp_health_row( 'warn', $title, __( 'Die Benachrichtigung ist ausgeschaltet. Sie erfahren dann nicht, wenn Mails nicht mehr ankommen.', 'mlab-smtp' ), __( 'Einschalten', 'mlab-smtp' ), mlab_smtp_health_settings_url() );
+	return mlab_smtp_health_row( 'warn', $title, __( 'Die Benachrichtigung ist ausgeschaltet. Sie erfahren dann nicht, wenn Mails nicht mehr ankommen.', 'mlab-smtp' ), __( 'Einschalten', 'mlab-smtp' ), mlab_smtp_settings_url( 'notify' ) );
 }
 
 /**
@@ -251,14 +270,14 @@ function mlab_smtp_health_notify(): array {
 function mlab_smtp_health_fallback(): array {
 	$title  = __( 'Ersatzweg', 'mlab-smtp' );
 	$answer = mlab_smtp_fallback_tested_answer();
-	$url    = mlab_smtp_fallback_url( 1 );
-	if ( ! mlab_smtp_route_state( 'fallback' )['eingetragen'] ) {
-		return mlab_smtp_health_row( 'warn', $title, __( 'Es ist kein Ersatzweg eingerichtet. Fällt der Hauptweg aus, gehen Mails verloren. Empfohlen: ein zweiter Mailserver.', 'mlab-smtp' ), __( 'Einrichten', 'mlab-smtp' ), $url );
+	$next   = mlab_smtp_fallback_next_step();
+	if ( ! mlab_smtp_fallback_filled() ) {
+		return mlab_smtp_health_row( 'warn', $title, __( 'Es ist kein Ersatzweg eingerichtet. Fällt der Hauptweg aus, gehen Mails verloren. Empfohlen: ein zweiter Mailserver.', 'mlab-smtp' ), $next['label'], $next['url'] );
 	}
 	if ( $answer['tested'] && $answer['enabled'] ) {
 		return mlab_smtp_health_row( 'ok', $title, __( 'Getestet: Fällt der Hauptweg aus, stellt der Ersatzweg die Mails zu.', 'mlab-smtp' ) );
 	}
-	return mlab_smtp_health_row( 'warn', $title, $answer['label'] . '. ' . $answer['text'], __( 'Prüfen und testen', 'mlab-smtp' ), $url );
+	return mlab_smtp_health_row( 'warn', $title, $answer['label'] . '. ' . $answer['text'], $next['label'], $next['url'] );
 }
 
 /**
@@ -289,7 +308,7 @@ function mlab_smtp_health_fallback_security(): ?array {
 	if ( ! mlab_smtp_get( 'fallback_enabled' ) || 'smtp' !== (string) mlab_smtp_get( 'fb_provider' ) || 'none' !== (string) mlab_smtp_get( 'fb_smtp_secure' ) ) {
 		return null;
 	}
-	return mlab_smtp_health_row( 'bad', __( 'Ersatzweg ohne Verschlüsselung', 'mlab-smtp' ), mlab_smtp_insecure_text(), __( 'Ersatzweg ändern', 'mlab-smtp' ), mlab_smtp_health_settings_url() );
+	return mlab_smtp_health_row( 'bad', __( 'Ersatzweg ohne Verschlüsselung', 'mlab-smtp' ), mlab_smtp_insecure_text(), __( 'Ersatzweg ändern', 'mlab-smtp' ), mlab_smtp_fallback_url( 1 ) );
 }
 
 /**

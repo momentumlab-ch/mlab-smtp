@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MomentumLab SMTP
  * Description: Sends WordPress emails via your own mail server (SMTP), Microsoft 365, Google or Resend.
- * Version: 1.5.4
+ * Version: 1.6.0
  * Requires at least: 6.4
  * Requires PHP: 8.0
  * Author: MomentumLab
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MLAB_SMTP_VERSION', '1.5.4' );
+define( 'MLAB_SMTP_VERSION', '1.6.0' );
 define( 'MLAB_SMTP_FILE', __FILE__ );
 define( 'MLAB_SMTP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MLAB_SMTP_URL', plugin_dir_url( __FILE__ ) );
@@ -38,6 +38,7 @@ register_deactivation_hook( __FILE__, 'mlab_smtp_engine_deactivate' );
 
 add_action( 'init', 'mlab_smtp_load_textdomain' );
 add_filter( 'plugin_locale', 'mlab_smtp_filter_locale', 10, 2 );
+add_filter( 'load_textdomain_mofile', 'mlab_smtp_filter_mofile', 10, 2 );
 
 /**
  * Translation file that serves a locale. German is the language of the source texts and needs no file. English,
@@ -65,6 +66,20 @@ function mlab_smtp_map_locale( string $locale ): string {
  */
 function mlab_smtp_filter_locale( $locale, $domain ) {
 	return 'mlab-smtp' === $domain ? mlab_smtp_map_locale( (string) $locale ) : $locale;
+}
+
+/**
+ * Since WordPress 6.7 translations load just in time and the plugin_locale filter no longer decides which file is
+ * used. Regional variants such as fr_CH have no file of their own, so the file of their language is used instead.
+ *
+ * @param string $mofile Path WordPress is about to load.
+ * @param string $domain Text domain.
+ */
+function mlab_smtp_filter_mofile( $mofile, $domain ) {
+	if ( 'mlab-smtp' !== $domain || is_readable( $mofile ) || ! preg_match( '/mlab-smtp-([A-Za-z_]+)\.mo$/', $mofile, $match ) ) {
+		return $mofile;
+	}
+	return MLAB_SMTP_DIR . 'languages/mlab-smtp-' . mlab_smtp_map_locale( $match[1] ) . '.mo';
 }
 
 /**

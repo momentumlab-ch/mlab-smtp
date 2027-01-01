@@ -13,11 +13,6 @@ add_action( 'admin_post_mlab_smtp_license', 'mlab_smtp_handle_license' );
  * License form. Nothing is sent to a license server before a key and URL are saved explicitly.
  */
 function mlab_smtp_render_license(): void {
-	$grant = (array) get_option( 'mlab_smtp_license_grant', array() );
-	if ( '' !== (string) mlab_smtp_get( 'license_key' ) && (int) ( $grant['checked_at'] ?? 0 ) < time() - DAY_IN_SECONDS && ! get_transient( 'mlab_smtp_license_retry' ) ) {
-		set_transient( 'mlab_smtp_license_retry', 1, HOUR_IN_SECONDS );
-		mlab_smtp_license_refresh();
-	}
 	echo '<section class="mlab-card"><h2>SMTP Pro</h2><p>' . esc_html__( 'Pro ergänzt die DNS-Diagnose um technische Einträge. Absender, Ersatzversand und grundlegende DNS-Warnungen bleiben ohne Lizenz nutzbar.', 'mlab-smtp' ) . '</p>';
 	mlab_smtp_ui_hint( mlab_smtp_has_pro() ? 'ok' : 'info', mlab_smtp_has_pro() ? __( 'Pro freigeschaltet', 'mlab-smtp' ) : __( 'Keine aktuelle Pro-Freischaltung', 'mlab-smtp' ), __( 'Produkt im Lizenzserver: mlab-smtp-pro. Bei Serverausfall gilt die letzte Bestätigung höchstens sieben Tage. Mailversand und Ersatzweg sind davon unabhängig.', 'mlab-smtp' ) );
 	mlab_smtp_ui_form_open( 'mlab_smtp_license' );
