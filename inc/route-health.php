@@ -48,7 +48,7 @@ function mlab_smtp_route_health_get(): array {
 		'fails'       => (int) ( $stored['fails'] ?? 0 ),
 		'fault_since' => (int) ( $stored['fault_since'] ?? 0 ),
 		'final'       => ! empty( $stored['final'] ),
-		'rejected'    => array_values( array_map( 'strval', (array) ( $stored['rejected'] ?? array() ) ) ),
+		'rejected'    => array_values( array_filter( (array) ( $stored['rejected'] ?? array() ), 'is_string' ) ),
 		'last_reject' => (int) ( $stored['last_reject'] ?? 0 ),
 		'backup'      => ! empty( $stored['backup'] ),
 	);
@@ -88,10 +88,10 @@ function mlab_smtp_route_health_observe( array $results, array $msg, ?int $now =
 			return;
 		}
 		if ( 'accepted' === $main['class'] ) {
-			if ( false !== get_option( MLAB_SMTP_ROUTE_HEALTH_OPTION, false ) ) {
-				delete_option( MLAB_SMTP_ROUTE_HEALTH_OPTION );
-				mlab_smtp_route_health_announce( $before, $now );
-			}
+			// Always ask the database: what this request has cached may miss a fault that another one stored.
+			delete_option( MLAB_SMTP_ROUTE_HEALTH_OPTION );
+			// Announces only what this request knows to have changed, the hourly run covers the rest.
+			mlab_smtp_route_health_announce( $before, $now );
 			return;
 		}
 		if ( in_array( $main['class'], array( 'unclear', 'partial' ), true ) ) {

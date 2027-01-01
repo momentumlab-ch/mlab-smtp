@@ -170,6 +170,27 @@ mlab_e_reset();
 t_see( 'permanent', $p401, 'a', T, array( 'track' => false ) );
 assert_same( false, t_stored(), 'untracked mail: no option' );
 
+// an accepted mail clears a fault that another request stored after this one had looked
+mlab_e_reset();
+assert_same( false, t_stored(), 'stored by another request: this request has seen no option' );
+$wpdb->insert(
+	$wpdb->options,
+	array(
+		'option_name'  => MLAB_SMTP_ROUTE_HEALTH_OPTION,
+		'option_value' => maybe_serialize( array( 'fails' => 1, 'fault_since' => T, 'final' => true ) ),
+		'autoload'     => 'off',
+	)
+);
+$count = static fn(): int => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name = %s", MLAB_SMTP_ROUTE_HEALTH_OPTION ) );
+assert_same( array( 1, false ), array( $count(), t_stored() ), 'stored by another request: row there, cache unaware' );
+t_see( 'accepted', array(), 'a', T );
+assert_same( 0, $count(), 'stored by another request: accepted mail deletes the row' );
+
+// a damaged list of refused mails keeps only its strings
+mlab_e_reset();
+update_option( MLAB_SMTP_ROUTE_HEALTH_OPTION, array( 'rejected' => array( 'a', array( 'x' ), 5, null, 'b' ) ) );
+assert_same( array( 'a', 'b' ), mlab_smtp_route_health_get()['rejected'], 'damaged option: only strings are kept' );
+
 // a broken stored value or result must not throw
 mlab_e_reset();
 update_option( MLAB_SMTP_ROUTE_HEALTH_OPTION, 'kaputt' );
