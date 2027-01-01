@@ -181,7 +181,7 @@ In the current GitHub distribution, WordPress contacts GitHub to check the plugi
 - Fixed: Error advice names missing fields and no longer gives SMTP port tips for Microsoft 365, Google and Resend.
 - Fixed: E-mail addresses with typing errors are rejected instead of being changed silently.
 - Fixed: Step label of the backup setup and the encryption choice are readable on small phones.
-- Mit WordPress 7.2 getestet.
+- Changed: Tested with WordPress 7.2.
 
 = 1.5.3 =
 - Added: Separate backup sender address, name and reply address for SMTP and Resend, including a route-specific envelope sender.
