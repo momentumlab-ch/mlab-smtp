@@ -1,6 +1,7 @@
 <?php
 // Erweiterungspunkte für spätere Zusatzplugins: Anbieter, Berechtigung, Änderungsereignis. Keine Lizenzabfrage im Kernpfad.
 require dirname( __DIR__ ) . '/bootstrap-wp.php';
+require dirname( __DIR__ ) . '/lib/license-helpers.php';
 
 $admins = get_users( array( 'role' => 'administrator', 'number' => 1 ) );
 wp_set_current_user( $admins[0]->ID );
@@ -82,7 +83,7 @@ $catalog = array( array( 'slug' => 'mlab-smtp-pro', 'name' => '', 'description' 
 update_option( 'mlab_license_key', 'MLAB-AAAA-BBBB-CCCC-DDDD' );
 foreach ( array( 'expired' => 'valid', 'refused' => 'invalid', 'server down' => 'unreachable' ) as $case => $status ) {
 	update_option( 'mlab_license_state', array( 'status' => $status, 'products' => $catalog, 'fetched_at' => 1 ) );
-	( new ReflectionProperty( mlab_license(), 'state' ) )->setValue( mlab_license(), null );
+	mlab_license_reload();
 	assert_true( ! mlab_smtp_has_pro(), "$case: no Pro" );
 	mlab_http_reset();
 	mlab_http_mock( '#api\.resend\.com/emails#', 200, array( 'id' => 'ext-main' ) );

@@ -3,21 +3,17 @@
 require dirname( __DIR__ ) . '/bootstrap-wp.php';
 require dirname( __DIR__ ) . '/lib/ui-helpers.php';
 require dirname( __DIR__ ) . '/lib/settings-helpers.php';
+require dirname( __DIR__ ) . '/lib/license-helpers.php';
 
 const T_KEY    = 'MLAB-AAAA-BBBB-CCCC-DDDD';
 const T_SHARED = 'MLAB-EEEE-FFFF-GGGG-HHHH';
-
-/** Die Bibliothek merkt sich den Stand pro Seitenaufruf: neu aus der Datenbank lesen. */
-function t_license_reload(): void {
-	( new ReflectionProperty( mlab_license(), 'state' ) )->setValue( mlab_license(), null );
-}
 
 /** Frischer Stand: kein gemeinsamer Schlüssel, keine Antwort des Servers gemerkt. */
 function t_license_reset(): void {
 	foreach ( array( 'mlab_license_key', 'mlab_license_state', 'mlab_license_ping_at', 'mlab_smtp_license_grant' ) as $name ) {
 		delete_option( $name );
 	}
-	t_license_reload();
+	mlab_license_reload();
 	mlab_http_reset();
 }
 
@@ -149,7 +145,7 @@ assert_true( ! str_contains( $request['url'], 'MLAB-' ), 'never in the address' 
 $state            = mlab_license()->state();
 $state['last_ok'] = time() - 8 * DAY_IN_SECONDS;
 update_option( 'mlab_license_state', $state );
-t_license_reload();
+mlab_license_reload();
 assert_true( ! mlab_smtp_has_pro(), 'but for seven days at most' );
 
 // Ohne Schlüssel sendet ein einzeln installiertes SMTP nichts an den Lizenzserver, auch nicht im Hintergrund.
@@ -160,7 +156,7 @@ assert_same( 0, count( mlab_http_requests() ), 'background job without a key: no
 add_action( 'mlab_license_refresh', $refresh );
 mlab_license()->save_key( T_KEY );
 update_option( 'mlab_license_state', array() );
-t_license_reload();
+mlab_license_reload();
 mlab_http_reset();
 do_action( 'mlab_license_refresh' );
 assert_same( 1, count( mlab_http_requests() ), 'background job with a key: checked' );
