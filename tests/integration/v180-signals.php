@@ -72,9 +72,12 @@ function t_monitor( array $routes ): void {
 
 $staging = get_option( MLAB_SMTP_STAGING_OPTION, array() );
 
+const POLICY_MONITOR = 'Ist auf der Website das Plugin MomentumLab Monitor aktiv, übermittelt es technische Meldungen zum Mailversand an MomentumLab: eine Kennung der Störung und eine Anzahl. Empfänger, Betreffe und Inhalte werden nicht übermittelt.';
+
 // 1. Ohne Monitor: kein Auftrag, ein vorhandener wird entfernt.
 t_reset();
 assert_same( false, function_exists( 'mlab_mon_report_soon' ), 'the monitor is not present' );
+assert_true( ! str_contains( mlab_smtp_privacy_policy_text(), 'MomentumLab Monitor' ), 'without monitor: the privacy text does not mention it' );
 wp_unschedule_hook( HOOK );
 mlab_smtp_signals_schedule();
 assert_same( false, wp_next_scheduled( HOOK ), 'without monitor: nothing is scheduled' );
@@ -91,6 +94,7 @@ assert_same( 0, $GLOBALS['t_changed'], 'without monitor: the run announces nothi
 if ( ! function_exists( 'mlab_mon_report_soon' ) ) {
 	function mlab_mon_report_soon(): void {}
 }
+assert_true( str_contains( mlab_smtp_privacy_policy_text(), POLICY_MONITOR ), 'with monitor: the privacy text names what is transmitted' );
 
 // 2. Auftrag.
 assert_true( false !== has_action( 'admin_init', 'mlab_smtp_signals_schedule' ), 'scheduled on admin_init' );

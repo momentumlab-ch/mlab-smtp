@@ -69,6 +69,49 @@ their settings stay. None of them touches delivery.
   UTF-8 mark for Excel. Needs the settings permission and a nonce. Cells that a
   spreadsheet would run as a formula get a leading apostrophe, also after a separator inside the cell.
 
+## Signals for MomentumLab Monitor (1.8.0)
+
+Only with the separate plugin MomentumLab Monitor. SMTP adds its current problems to
+the filter `mlab_mon_signals` as code => count and fires `mlab_mon_signals_changed`
+when the set of codes changes. Nothing else is handed over. Sending is not changed.
+
+| Code | Meaning | Count | Pro |
+|---|---|---|---|
+| `smtp_send_failing` | The main route is disturbed and the backup route does not deliver. | Failures of the main route since the disturbance began | no |
+| `smtp_fallback_active` | The main route is disturbed, the backup route delivers. | Failures of the main route since the disturbance began | no |
+| `smtp_queue_stalled` | An email is overdue (same limit and filter as the alert webhook), or at least 3 have waited for more than an hour. The second rule does not apply while the main route is disturbed. | Waiting emails | no |
+| `smtp_inactive` | Setup is not finished, or staging protection blocks or redirects. Nothing else is reported then. | 1 | no |
+| `smtp_domain_record` | An SPF, DKIM or DMARC record failed the daily domain check on two days. Independent of the switch for notification mails. | Faulty records, each domain and type once | yes |
+| `smtp_volume_high` | Unusually many emails. Needs the log. | Emails of the last 24 hours, held back ones left out | yes |
+
+The health of the main route is kept in option `mlab_smtp_route_health` and updated after
+each email, also with the log switched off. Connection and sign-in errors, HTTP 401, 403,
+408, 425, 429 and 5xx count from the first failure, or after 30 minutes while a retry is
+still planned. Other failures count after three refused emails without an accepted one in
+between and are forgotten seven days after the last one. Only an accepted email clears a
+fault.
+
+The Pro codes need `mlab_smtp_pro_active()`, like the other background parts of Pro.
+
+The hourly cron job `mlab_smtp_hourly` is scheduled only while MomentumLab Monitor is there
+and removes itself otherwise. It stores the codes of the last run and whether the volume
+warning is active in option `mlab_smtp_signals` (not autoloaded). Deactivation removes the
+job, deleting the plugin also removes both options.
+
+The filter `mlab_smtp_volume_limits` changes the rule for `smtp_volume_high`:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `days` | 35 | Calendar days before today used as comparison |
+| `learn_days` | 14 | Days with numbers needed before the comparison counts |
+| `learn_max` | 200 | Until then: warning from this many emails in 24 hours, ends below it |
+| `day_min` | 50 | 24 hours must reach this minimum, |
+| `day_median` | 5 | this multiple of the median |
+| `day_peak` | 1.5 | and exceed this multiple of the busiest day |
+| `hour_min` | 30 | Or: 60 minutes reach this number and exceed the busiest day |
+| `clear_below` | 30 | An active warning ends below this number in 24 hours |
+| `clear_median` | 2 | or at this multiple of the median |
+
 Update the library with `bin/sync-to.sh` of the repository mlab-license-client and
 adjust `docs/licenses.md`. Never edit the copy: the newest copy on a website serves
 all MomentumLab plugins.
