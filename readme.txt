@@ -163,7 +163,7 @@ If you configure an alert URL, the plugin sends masked operational alerts to tha
 
 = MomentumLab Monitor (optional) =
 
-Only if the separate plugin MomentumLab Monitor is installed and active, mail problems of your website are transmitted through it to MomentumLab (momentumlab.ch), twice a day and after a change. Each report about email sending is a code of the problem and a number, for example how many emails are waiting. Recipients, subjects, message contents and credentials are never included. Without that plugin nothing is transmitted.
+Only if the separate plugin MomentumLab Monitor is installed and active, mail problems of your website are transmitted through it to MomentumLab (momentumlab.ch), twice a day and after a change. Each report about email sending is a code of the problem and a number, for example how many emails are waiting. Recipients, subjects, message contents and credentials are never included. Without that plugin nothing of this is transmitted.
 
 = GitHub update service =
 
@@ -174,9 +174,9 @@ In the current GitHub distribution, WordPress contacts GitHub to check the plugi
 == Changelog ==
 
 = 1.8.0 =
-- Added: With the separate plugin MomentumLab Monitor, SMTP reports mail problems to it: main route failing or covered by the backup route, waiting emails, and sending switched off. Only a code and a number are handed over.
+- Added: With the separate plugin MomentumLab Monitor, SMTP reports mail problems to it: main route failing or covered by the backup route, waiting emails, and emails not being sent to their recipients (setup unfinished or staging protection). Only a code and a number are handed over.
 - Added (Pro): Faulty SPF, DKIM or DMARC records of the sender domain and an unusual number of emails are reported too.
-- Changed: The privacy policy suggestion names these reports when MomentumLab Monitor is active. Delivery does not change, and without that plugin nothing is transmitted.
+- Changed: The privacy policy suggestion names these reports when MomentumLab Monitor is active. Delivery does not change, and without that plugin nothing of this is transmitted.
 
 = 1.7.0 =
 - Added (Pro): Daily check of the sender domain for the main and the active backup route. If an SPF, DKIM or DMARC record that was fine is missing or wrong on two checks in a row, the notification address gets a mail that says what to do, and an all-clear once it is fixed.

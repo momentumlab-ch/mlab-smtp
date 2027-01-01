@@ -2,9 +2,9 @@
 
 ## 1.8.0
 
-- Added: With the separate plugin MomentumLab Monitor, SMTP reports mail problems to it: main route failing or covered by the backup route, waiting emails, and sending switched off. Only a code and a number are handed over.
+- Added: With the separate plugin MomentumLab Monitor, SMTP reports mail problems to it: main route failing or covered by the backup route, waiting emails, and emails not being sent to their recipients (setup unfinished or staging protection). Only a code and a number are handed over.
 - Added (Pro): Faulty SPF, DKIM or DMARC records of the sender domain and an unusual number of emails are reported too.
-- Changed: The privacy policy suggestion names these reports when MomentumLab Monitor is active. Delivery does not change, and without that plugin nothing is transmitted.
+- Changed: The privacy policy suggestion names these reports when MomentumLab Monitor is active. Delivery does not change, and without that plugin nothing of this is transmitted.
 
 ## 1.7.0
 

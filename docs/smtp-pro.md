@@ -48,6 +48,10 @@ page to buy it.
 Pro shows the technical DNS records and adds the three functions below. Basic DNS
 warnings, help, rechecks and the independent backup sender remain available without Pro.
 
+Update the library with `bin/sync-to.sh` of the repository mlab-license-client and
+adjust `docs/licenses.md`. Never edit the copy: the newest copy on a website serves
+all MomentumLab plugins.
+
 ## Monitoring and proof (1.7.0)
 
 All three run only with `mlab_smtp_has_pro()`. The background parts also need a finished
@@ -74,11 +78,12 @@ their settings stay. None of them touches delivery.
 Only with the separate plugin MomentumLab Monitor. SMTP adds its current problems to
 the filter `mlab_mon_signals` as code => count and fires `mlab_mon_signals_changed`
 when the set of codes changes. Nothing else is handed over. Sending is not changed.
+Four of the six codes work without Pro.
 
 | Code | Meaning | Count | Pro |
 |---|---|---|---|
-| `smtp_send_failing` | The main route is disturbed and the backup route does not deliver. | Failures of the main route since the disturbance began | no |
-| `smtp_fallback_active` | The main route is disturbed, the backup route delivers. | Failures of the main route since the disturbance began | no |
+| `smtp_send_failing` | The main route is disturbed and the backup route does not deliver. | Failures of the main route since its last accepted email | no |
+| `smtp_fallback_active` | The main route is disturbed, the backup route delivers. | Failures of the main route since its last accepted email | no |
 | `smtp_queue_stalled` | An email is overdue (same limit and filter as the alert webhook), or at least 3 have waited for more than an hour. The second rule does not apply while the main route is disturbed. | Waiting emails | no |
 | `smtp_inactive` | Setup is not finished, or staging protection blocks or redirects. Nothing else is reported then. | 1 | no |
 | `smtp_domain_record` | An SPF, DKIM or DMARC record failed the daily domain check on two days. Independent of the switch for notification mails. | Faulty records, each domain and type once | yes |
@@ -109,9 +114,5 @@ The filter `mlab_smtp_volume_limits` changes the rule for `smtp_volume_high`:
 | `day_median` | 5 | this multiple of the median |
 | `day_peak` | 1.5 | and exceed this multiple of the busiest day |
 | `hour_min` | 30 | Or: 60 minutes reach this number and exceed the busiest day |
-| `clear_below` | 30 | An active warning ends below this number in 24 hours |
-| `clear_median` | 2 | or at this multiple of the median |
-
-Update the library with `bin/sync-to.sh` of the repository mlab-license-client and
-adjust `docs/licenses.md`. Never edit the copy: the newest copy on a website serves
-all MomentumLab plugins.
+| `clear_below` | 30 | An active warning can end below this number in 24 hours |
+| `clear_median` | 2 | or at this multiple of the median. Either way, the warning ends only once neither rule above applies any more |
