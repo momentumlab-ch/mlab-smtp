@@ -277,12 +277,15 @@ function mlab_smtp_render_queue_row( array $row, array $back ): void {
  * @param array $back Query arguments of the page to return to (view plus filter, paged, status, s, entry).
  */
 function mlab_smtp_render_message_actions( array $row, array $back ): void {
-	if ( ! current_user_can( mlab_smtp_capability() ) || ! in_array( $row['status'], array( 'failed', 'unclear' ), true ) ) {
+	if ( ! current_user_can( mlab_smtp_capability() ) || ! in_array( $row['status'], array( 'failed', 'unclear', 'blocked' ), true ) ) {
 		return;
+	}
+	if ( 'blocked' === $row['status'] && empty( $row['has_payload'] ) ) {
+		return; // Sent synchronously or copied from another site: there is nothing to retry.
 	}
 	$id = (int) $row['id'];
 	echo '<div class="mlab-qacts">';
-	if ( 'failed' === $row['status'] ) {
+	if ( 'unclear' !== $row['status'] ) {
 		if ( ! empty( $row['has_payload'] ) ) {
 			mlab_smtp_render_action_form( $id, 'retry', __( 'Erneut versuchen', 'mlab-smtp' ), $back, true );
 		} else {

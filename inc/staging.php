@@ -54,10 +54,32 @@ function mlab_smtp_staging_put( array $changes ): void {
 }
 
 /**
+ * Address of the site without http or https: WordPress answers with the scheme of the current request.
+ */
+function mlab_smtp_staging_address(): string {
+	return (string) preg_replace( '#^https?://#', '', untrailingslashit( strtolower( home_url() ) ) );
+}
+
+/**
  * Hash of the site address. A copy under another address gets another hash.
  */
 function mlab_smtp_staging_fingerprint(): string {
-	return hash( 'sha256', untrailingslashit( strtolower( home_url() ) ) );
+	return hash( 'sha256', mlab_smtp_staging_address() );
+}
+
+/**
+ * True when a stored hash belongs to this site. Up to version 1.5.3 the hash included the scheme.
+ *
+ * @param string $hash Stored fingerprint or origin marker.
+ */
+function mlab_smtp_staging_is_own( string $hash ): bool {
+	$address = mlab_smtp_staging_address();
+	foreach ( array( '', 'https://', 'http://' ) as $scheme ) {
+		if ( hash_equals( hash( 'sha256', $scheme . $address ), $hash ) ) {
+			return true;
+		}
+	}
+	return false;
 }
 
 /**
@@ -80,7 +102,7 @@ function mlab_smtp_staging_blocks_stored( array $snapshot ): bool {
 	}
 	if ( 'redirect' === $effective ) {
 		$origin = (string) ( $snapshot['origin'] ?? '' );
-		return '' === $origin || ! hash_equals( mlab_smtp_staging_origin_id(), $origin ) || 'redirect' !== (string) ( $snapshot['staging'] ?? '' );
+		return ! mlab_smtp_staging_is_own( $origin ) || 'redirect' !== (string) ( $snapshot['staging'] ?? '' );
 	}
 	return true;
 }
@@ -124,7 +146,7 @@ function mlab_smtp_staging_init(): void {
 function mlab_smtp_staging_save( array $input ): array {
 	$errors = array();
 	$mode   = sanitize_key( (string) ( $input['mode'] ?? 'auto' ) );
-	$email  = sanitize_email( trim( (string) ( $input['test_email'] ?? '' ) ) );
+	$email  = mlab_smtp_clean_email( (string) ( $input['test_email'] ?? '' ) );
 	if ( ! in_array( $mode, array( 'off', 'block', 'redirect', 'auto' ), true ) ) {
 		$errors[] = __( 'Dieser Modus ist unbekannt.', 'mlab-smtp' );
 	}
@@ -164,7 +186,7 @@ function mlab_smtp_staging_configured_mode(): array {
  * @return array{blocked:bool, reason:string, text:string}
  */
 function mlab_smtp_staging_detect( array $stored ): array {
-	if ( '' !== $stored['fingerprint'] && ! hash_equals( (string) $stored['fingerprint'], mlab_smtp_staging_fingerprint() ) ) {
+	if ( '' !== $stored['fingerprint'] && ! mlab_smtp_staging_is_own( (string) $stored['fingerprint'] ) ) {
 		return array(
 			'blocked' => true,
 			'reason'  => 'url_changed',
@@ -239,6 +261,9 @@ function mlab_smtp_staging_text( string $effective, string $reason, string $dete
 		if ( 'no_test_address' === $reason ) {
 			$why = __( 'Es ist keine gültige Testadresse eingetragen. ', 'mlab-smtp' );
 		}
+		if ( ! mlab_smtp_staging_confirmable( $reason ) ) {
+			return $why . __( 'Es werden keine E-Mails versendet, weil der Staging-Schutz so eingestellt ist.', 'mlab-smtp' );
+		}
 		return $why . __( 'Es werden keine E-Mails versendet, bis ein Administrator bestätigt, dass dies die produktive Website ist, oder das Umleiten wählt.', 'mlab-smtp' );
 	}
 	if ( 'redirect' === $effective ) {
@@ -246,6 +271,15 @@ function mlab_smtp_staging_text( string $effective, string $reason, string $dete
 		return sprintf( __( 'Alle E-Mails gehen an die Testadresse %s. Kopien (Cc, Bcc) entfallen.', 'mlab-smtp' ), $redirect_to );
 	}
 	return __( 'Der Versand ist nicht eingeschränkt.', 'mlab-smtp' );
+}
+
+/**
+ * True when the confirmation of an administrator lifts the block: only for a detected copy, not for a chosen mode.
+ *
+ * @param string $reason Reason code of mlab_smtp_staging_status().
+ */
+function mlab_smtp_staging_confirmable( string $reason ): bool {
+	return in_array( $reason, array( 'url_changed', 'environment' ), true );
 }
 
 /**
@@ -456,7 +490,7 @@ function mlab_smtp_staging_banner( bool $output = false ): string {
  */
 function mlab_smtp_staging_buttons( array $status ): string {
 	$confirm = '';
-	if ( 'constant' !== $status['reason'] ) {
+	if ( 'off' === $status['effective'] || mlab_smtp_staging_confirmable( $status['reason'] ) ) {
 		$confirm = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline">'
 			. '<input type="hidden" name="action" value="mlab_smtp_staging_confirm">'
 			. wp_nonce_field( 'mlab_smtp_staging_confirm', '_wpnonce', true, false )
@@ -512,7 +546,12 @@ function mlab_smtp_staging_handle_confirm(): void {
 	mlab_smtp_staging_guard( 'mlab_smtp_staging_confirm' );
 	mlab_smtp_staging_confirm_production();
 	if ( function_exists( 'mlab_smtp_flash' ) ) {
-		mlab_smtp_flash( 'success', __( 'Bestätigt. Der Versand ist freigegeben.', 'mlab-smtp' ) );
+		$status = mlab_smtp_staging_status();
+		if ( 'off' === $status['effective'] ) {
+			mlab_smtp_flash( 'success', __( 'Bestätigt. Der Versand ist freigegeben.', 'mlab-smtp' ) );
+		} else {
+			mlab_smtp_flash( 'error', $status['text'] );
+		}
 	}
 	mlab_smtp_staging_back();
 }

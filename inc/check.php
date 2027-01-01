@@ -17,10 +17,10 @@ defined( 'ABSPATH' ) || exit;
 function mlab_smtp_check_connection( string $route = 'primary' ) {
 	$provider = (string) mlab_smtp_get( 'fallback' === $route ? 'fb_provider' : 'provider' );
 	if ( 'fallback' === $route && ! mlab_smtp_fallback_filled() ) {
-		return new WP_Error( 'mlab_smtp_check', __( 'Der Ersatzweg ist noch nicht vollständig eingetragen. Bitte Server (Mailserver) oder API-Key (Resend) ergänzen.', 'mlab-smtp' ) );
+		return new WP_Error( 'mlab_smtp_incomplete', __( 'Der Ersatzweg ist noch nicht vollständig eingetragen. Bitte Server (Mailserver) oder API-Key (Resend) ergänzen.', 'mlab-smtp' ) );
 	}
 	if ( 'primary' === $route && ! mlab_smtp_has_credentials() ) {
-		return new WP_Error( 'mlab_smtp_check', __( 'Die Verbindung ist noch nicht vollständig eingetragen. Bitte alle Pflichtfelder ausfüllen und speichern.', 'mlab-smtp' ) );
+		return new WP_Error( 'mlab_smtp_incomplete', __( 'Die Verbindung ist noch nicht vollständig eingetragen. Bitte alle Pflichtfelder ausfüllen und speichern.', 'mlab-smtp' ) );
 	}
 	return call_user_func( mlab_smtp_provider_def( $provider )[ 'fallback' === $route ? 'fb_check' : 'check' ] );
 }
@@ -141,7 +141,7 @@ function mlab_smtp_run_test( string $to ): array {
  * @param bool   $sent  True when sent.
  * @param string $error Error text; with a successful send the error of the main route when the fallback delivered.
  * @param string $debug SMTP conversation.
- * @param string $via   smtp, m365, google, resend or fallback.
+ * @param string $via   smtp, m365, google, resend or fallback; empty when nothing was tried (the error says what is missing).
  * @return array{sent:bool, error:string, hint:string, debug:string, via:string}
  */
 function mlab_smtp_test_result( bool $sent, string $error, string $debug, string $via ): array {
@@ -149,7 +149,7 @@ function mlab_smtp_test_result( bool $sent, string $error, string $debug, string
 	return array(
 		'sent'  => $sent,
 		'error' => $error,
-		'hint'  => '' === $error ? '' : mlab_smtp_explain_error( $error ),
+		'hint'  => '' === $error || '' === $via ? '' : mlab_smtp_explain_error( $error ),
 		'debug' => mlab_smtp_redact( $debug ),
 		'via'   => $via,
 	);
@@ -259,8 +259,14 @@ function mlab_smtp_common_error_hints(): array {
 			'hint'    => __( 'Benutzername oder Passwort stimmen nicht. Bitte beide neu eingeben und speichern.', 'mlab-smtp' ),
 		),
 		array(
-			'pattern' => '/connect|timed? ?out|verbindung|zeitüberschreitung/i',
-			'hint'    => __( 'Der Mailserver ist nicht erreichbar. Prüfen Sie Server, Port und Verschlüsselung (587 = STARTTLS, 465 = SSL/TLS). Manche Hostings sperren ausgehende SMTP-Verbindungen, dann hilft nur Microsoft 365 oder Google.', 'mlab-smtp' ),
+			'pattern'  => '/connect|timed? ?out|verbindung|zeitüberschreitung/i',
+			'provider' => 'smtp',
+			'hint'     => __( 'Der Mailserver ist nicht erreichbar. Prüfen Sie Server, Port und Verschlüsselung (587 = STARTTLS, 465 = SSL/TLS). Manche Hostings sperren ausgehende SMTP-Verbindungen, dann hilft nur Microsoft 365 oder Google.', 'mlab-smtp' ),
+		),
+		array(
+			// Every web API: mail server ports do not matter there.
+			'pattern' => '/cURL error|could not resolve|timed? ?out|zeitüberschreitung/i',
+			'hint'    => __( 'Der Mailanbieter ist von diesem Server aus nicht erreichbar. Prüfen Sie, ob der Hoster ausgehende HTTPS-Verbindungen sperrt, und versuchen Sie es erneut.', 'mlab-smtp' ),
 		),
 		array(
 			'pattern' => '/sender|from address|mail from|absender/i',

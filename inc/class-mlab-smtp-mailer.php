@@ -38,6 +38,13 @@ class Mlab_Smtp_Mailer extends \PHPMailer\PHPMailer\PHPMailer {
 	public $mlab_worker = false;
 
 	/**
+	 * A copy gets its own SMTP connection.
+	 */
+	public function __clone() {
+		$this->smtp = null;
+	}
+
+	/**
 	 * Sends the prepared message through the routes of the engine.
 	 *
 	 * @return bool
@@ -113,8 +120,9 @@ class Mlab_Smtp_Mailer extends \PHPMailer\PHPMailer\PHPMailer {
 		} elseif ( str_starts_with( $message, $this->lang( 'connect_host' ) ) || str_starts_with( $message, $this->lang( 'authenticate' ) ) ) {
 			$info['smtp_phase'] = 'connect';
 		}
-		// An SMTP error after the DATA command may already have delivered the message (wholly or to some recipients): no fallback.
-		$info['no_fallback'] = $info['partial'] || in_array( $info['smtp_phase'], array( 'data', 'data_end' ), true );
+		// No fallback when somebody may have the message already: some recipients accepted, or the answer to the finished
+		// message is missing. A clear refusal (4xx, 5xx) means that the server took it for nobody.
+		$info['no_fallback'] = $info['partial'] || 'unclear' === mlab_smtp_engine_classify_smtp( $info['smtp_phase'], $info['smtp_code'] );
 		return $info;
 	}
 

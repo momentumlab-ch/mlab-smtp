@@ -8,6 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 add_action( 'admin_post_mlab_smtp_wizard', 'mlab_smtp_handle_wizard' );
+add_action( 'admin_post_mlab_smtp_wizard_discard', 'mlab_smtp_handle_wizard_discard' );
 add_action( 'admin_post_mlab_smtp_save_settings', 'mlab_smtp_handle_save_settings' );
 add_action( 'admin_post_mlab_smtp_test', 'mlab_smtp_handle_test' );
 add_action( 'admin_post_mlab_smtp_clear_log_confirmed', 'mlab_smtp_handle_clear_log' );
@@ -39,7 +40,7 @@ function mlab_smtp_key_groups(): array {
 }
 
 /**
- * Saves one group of settings. A changed connection invalidates an earlier check through its fingerprint.
+ * Saves one group of settings, in the wizard of a running site as a draft. A changed connection invalidates an earlier check through its fingerprint.
  *
  * @param string $group Group name from mlab_smtp_key_groups().
  * @param array  $input Raw, unslashed form data.
@@ -50,7 +51,7 @@ function mlab_smtp_save_group( string $group, array $input ): array {
 	if ( ! isset( $groups[ $group ] ) ) {
 		return array( __( 'Unbekannte Eingabe.', 'mlab-smtp' ) );
 	}
-	return mlab_smtp_save_fields( $input, $groups[ $group ] );
+	return mlab_smtp_save_fields( $input, $groups[ $group ], 'mlab_smtp_draft_store' );
 }
 
 /**
@@ -143,7 +144,8 @@ function mlab_smtp_handle_wizard(): void {
 	$step     = max( 1, min( 4, (int) ( $input['step'] ?? 1 ) ) );
 	$provider = mlab_smtp_pick( $input['provider'] ?? '', mlab_smtp_choices()['provider'], 'smtp' );
 	$action   = (string) ( $input['do'] ?? 'next' );
-	// Checks and test mails of this request run with the draft provider; the live one stays untouched.
+	// This request works on the draft; the live provider and its data stay untouched.
+	mlab_smtp_draft_active( true );
 	mlab_smtp_provider_override( $provider );
 	mlab_smtp_draft_provider( $provider );
 	$steps = array(
@@ -154,6 +156,16 @@ function mlab_smtp_handle_wizard(): void {
 	);
 	call_user_func( $steps[ $step ], $input, $provider, $action );
 	mlab_smtp_back( array( 'view' => 'wizard' ) );
+}
+
+/**
+ * Forgets the changes made in the wizard that are not live yet.
+ */
+function mlab_smtp_handle_wizard_discard(): void {
+	mlab_smtp_guard( 'mlab_smtp_wizard_discard' );
+	mlab_smtp_draft_discard();
+	mlab_smtp_flash( 'success', __( 'Die Änderungen wurden verworfen. Die Website versendet weiter wie bisher.', 'mlab-smtp' ) );
+	mlab_smtp_back();
 }
 
 /**
@@ -230,23 +242,15 @@ function mlab_smtp_wizard_step_sender( array $input, string $provider ): void {
  * @param string $action   do value: test or finish.
  */
 function mlab_smtp_wizard_step_test( array $input, string $provider, string $action ): void {
-	if ( 'finish' === $action && mlab_smtp_wizard_flag( 'tested' ) ) {
-		mlab_smtp_store(
-			array(
-				'provider'   => $provider,
-				'setup_done' => 1,
-			)
-		);
-		mlab_smtp_wizard_flag( 'tested', false );
-		mlab_smtp_wizard_flag( 'verified', false );
-		mlab_smtp_draft_provider( '' );
+	if ( 'finish' !== $action ) {
+		mlab_smtp_flash_test( (string) ( $input['to'] ?? '' ) );
+	} elseif ( ! mlab_smtp_wizard_flag( 'tested' ) ) {
+		mlab_smtp_flash( 'error', __( 'Bitte senden Sie zuerst eine erfolgreiche Testmail.', 'mlab-smtp' ) );
+	} elseif ( ! mlab_smtp_draft_apply( $provider ) ) {
+		mlab_smtp_flash( 'error', mlab_smtp_crypto_error()->get_error_message() );
+	} else {
 		mlab_smtp_flash( 'success', __( 'Einrichtung abgeschlossen. Mails werden jetzt über den neuen Versandweg gesendet.', 'mlab-smtp' ) );
 		mlab_smtp_back();
-	}
-	if ( 'finish' === $action ) {
-		mlab_smtp_flash( 'error', __( 'Bitte senden Sie zuerst eine erfolgreiche Testmail.', 'mlab-smtp' ) );
-	} else {
-		mlab_smtp_flash_test( (string) ( $input['to'] ?? '' ) );
 	}
 	wp_safe_redirect( mlab_smtp_wizard_url( 4, $provider ) );
 	exit;

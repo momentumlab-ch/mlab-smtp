@@ -30,6 +30,7 @@ function mlab_smtp_render_wizard(): void {
 	$provider = mlab_smtp_wizard_provider();
 	// The whole page works on the draft provider; the live one only changes when the setup is finished.
 	mlab_smtp_draft_provider( $provider );
+	mlab_smtp_draft_active( true );
 	mlab_smtp_provider_override( $provider );
 	$steps = array(
 		1 => 'mlab_smtp_render_step_provider',
@@ -43,8 +44,28 @@ function mlab_smtp_render_wizard(): void {
 	echo '<h1>' . esc_html__( 'E-Mail-Versand einrichten', 'mlab-smtp' ) . '</h1>';
 	mlab_smtp_render_stepper( $step );
 	mlab_smtp_render_flash( true );
+	mlab_smtp_render_draft_note();
 	call_user_func( $steps[ $step ], $provider );
 	echo '</div></div>';
+}
+
+/**
+ * Says that the changes are not in use yet, with a button to drop them.
+ */
+function mlab_smtp_render_draft_note(): void {
+	if ( ! mlab_smtp_is_draft() ) {
+		return;
+	}
+	mlab_smtp_ui_hint(
+		'info',
+		__( 'Ihre Änderungen sind noch nicht aktiv', 'mlab-smtp' ),
+		__( 'Sie gelten, sobald die Testmail angenommen ist und Sie die Einrichtung abschliessen. Bis dahin versendet die Website über die bisherige Verbindung.', 'mlab-smtp' ),
+		static function (): void {
+			mlab_smtp_ui_form_open( 'mlab_smtp_wizard_discard' );
+			echo '<button type="submit" class="button">' . esc_html__( 'Änderungen verwerfen', 'mlab-smtp' ) . '</button>';
+			mlab_smtp_ui_form_close();
+		}
+	);
 }
 
 /**

@@ -1,15 +1,15 @@
-# Copyright (C) 2026 MomentumLab
+# Copyright (C) 2027 MomentumLab
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: MomentumLab SMTP 1.5.3\n"
+"Project-Id-Version: MomentumLab SMTP 1.5.4\n"
 "Report-Msgid-Bugs-To: https://github.com/momentumlab-ch/mlab-smtp/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: MomentumLab\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-15T13:44:41+00:00\n"
+"POT-Creation-Date: 2027-01-01T15:50:47+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mlab-smtp\n"
@@ -258,7 +258,7 @@ msgstr ""
 #: inc/admin/fallback-flow.php:207
 #: inc/admin/fallback-flow.php:218
 #: inc/admin/fallback-flow.php:318
-#: inc/admin/wizard.php:92
+#: inc/admin/wizard.php:113
 msgid "Zurück"
 msgstr ""
 
@@ -273,9 +273,9 @@ msgstr ""
 #: inc/admin/fallback-flow.php:163
 #: inc/admin/fallback-flow.php:207
 #: inc/admin/fallback-flow.php:218
-#: inc/admin/wizard.php:116
-#: inc/admin/wizard.php:154
-#: inc/admin/wizard.php:368
+#: inc/admin/wizard.php:137
+#: inc/admin/wizard.php:175
+#: inc/admin/wizard.php:389
 msgid "Weiter"
 msgstr ""
 
@@ -328,7 +328,7 @@ msgstr ""
 
 #: inc/admin/domain-view.php:34
 #: inc/admin/settings-view.php:251
-#: inc/admin/wizard.php:366
+#: inc/admin/wizard.php:387
 msgid "DKIM-Selektor (optional)"
 msgstr ""
 
@@ -437,7 +437,7 @@ msgid "Ersatzweg endgültig entfernen"
 msgstr ""
 
 #: inc/admin/fallback-flow.php:24
-#: inc/admin/wizard.php:56
+#: inc/admin/wizard.php:77
 msgid "Anbieter"
 msgstr ""
 
@@ -451,7 +451,7 @@ msgstr ""
 
 #: inc/admin/fallback-flow.php:27
 #: inc/admin/overview.php:365
-#: inc/admin/wizard.php:56
+#: inc/admin/wizard.php:77
 msgid "Absender"
 msgstr ""
 
@@ -461,7 +461,7 @@ msgstr ""
 
 #: inc/admin/fallback-flow.php:29
 #: inc/admin/overview.php:366
-#: inc/admin/wizard.php:56
+#: inc/admin/wizard.php:77
 msgid "Testmail"
 msgstr ""
 
@@ -522,8 +522,8 @@ msgstr ""
 #: inc/admin/fallback-flow.php:163
 #: inc/admin/log-view.php:343
 #: inc/admin/overview.php:352
-#: inc/admin/queue-view.php:325
-#: inc/admin/wizard.php:42
+#: inc/admin/queue-view.php:328
+#: inc/admin/wizard.php:43
 msgid "Abbrechen"
 msgstr ""
 
@@ -587,7 +587,7 @@ msgid "Speichern und Verbindung prüfen"
 msgstr ""
 
 #: inc/admin/fallback-flow.php:207
-#: inc/admin/wizard.php:154
+#: inc/admin/wizard.php:175
 msgid "Zuerst die Verbindung prüfen"
 msgstr ""
 
@@ -609,7 +609,7 @@ msgstr ""
 
 #: inc/admin/fallback-flow.php:270
 #: inc/admin/settings-view.php:222
-#: inc/admin/wizard.php:437
+#: inc/admin/wizard.php:458
 msgid "An"
 msgstr ""
 
@@ -638,7 +638,7 @@ msgstr ""
 
 #. translators: %s: Der Ersatzweg or Der Hauptweg
 #: inc/admin/fallback-flow.php:290
-#: inc/readiness.php:193
+#: inc/readiness.php:200
 msgid "Erneute Prüfung nötig"
 msgstr ""
 
@@ -683,7 +683,7 @@ msgid "Bitte prüfen Sie zuerst die Verbindung des Ersatzwegs."
 msgstr ""
 
 #: inc/admin/fallback-flow.php:455
-#: inc/admin/rest.php:190
+#: inc/admin/rest.php:202
 msgid "Bitte geben Sie eine gültige E-Mail-Adresse ein."
 msgstr ""
 
@@ -713,51 +713,55 @@ msgid_plural "%d Fehler"
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/admin/handlers.php:51
+#: inc/admin/handlers.php:52
 msgid "Unbekannte Eingabe."
 msgstr ""
 
-#: inc/admin/handlers.php:190
+#: inc/admin/handlers.php:167
+msgid "Die Änderungen wurden verworfen. Die Website versendet weiter wie bisher."
+msgstr ""
+
+#: inc/admin/handlers.php:202
 msgid "Bitte prüfen Sie zuerst die Verbindung."
 msgstr ""
 
-#: inc/admin/handlers.php:243
-msgid "Einrichtung abgeschlossen. Mails werden jetzt über den neuen Versandweg gesendet."
-msgstr ""
-
-#: inc/admin/handlers.php:247
+#: inc/admin/handlers.php:248
 msgid "Bitte senden Sie zuerst eine erfolgreiche Testmail."
 msgstr ""
 
-#: inc/admin/handlers.php:275
+#: inc/admin/handlers.php:252
+msgid "Einrichtung abgeschlossen. Mails werden jetzt über den neuen Versandweg gesendet."
+msgstr ""
+
+#: inc/admin/handlers.php:279
 msgid "Die Einstellungen wurden gespeichert."
 msgstr ""
 
-#: inc/admin/handlers.php:296
+#: inc/admin/handlers.php:300
 msgid "Das Protokoll wurde geleert."
 msgstr ""
 
-#: inc/admin/handlers.php:298
+#: inc/admin/handlers.php:302
 msgid "Das Protokoll konnte nicht vollständig geleert werden. Bitte versuchen Sie es noch einmal."
 msgstr ""
 
-#: inc/admin/handlers.php:325
+#: inc/admin/handlers.php:329
 msgid "Diese Aktion ist nicht gültig."
 msgstr ""
 
-#: inc/admin/handlers.php:332
-#: inc/admin/queue-view.php:378
+#: inc/admin/handlers.php:336
+#: inc/admin/queue-view.php:381
 msgid "Die Aktion wurde ausgeführt."
 msgstr ""
 
 #. translators: 1: re-encrypted count, 2: unreadable count
-#: inc/admin/handlers.php:345
+#: inc/admin/handlers.php:349
 #, php-format
 msgid "%1$d Zugangsdaten neu verschlüsselt. %2$d sind nicht lesbar und blieben unverändert. Bitte geben Sie diese neu ein."
 msgstr ""
 
 #. translators: %d: count
-#: inc/admin/handlers.php:348
+#: inc/admin/handlers.php:352
 #, php-format
 msgid "%d Zugangsdaten mit dem aktuellen Schlüssel neu verschlüsselt."
 msgstr ""
@@ -990,8 +994,8 @@ msgstr ""
 #: inc/admin/overview.php:89
 #: inc/admin/overview.php:142
 #: inc/admin/overview.php:348
-#: inc/admin/wizard.php:436
-#: inc/admin/wizard.php:438
+#: inc/admin/wizard.php:457
+#: inc/admin/wizard.php:459
 msgid "Testmail senden"
 msgstr ""
 
@@ -1043,7 +1047,7 @@ msgstr ""
 
 #: inc/admin/overview.php:130
 #: inc/health.php:83
-#: inc/staging.php:465
+#: inc/staging.php:499
 msgid "Einstellungen öffnen"
 msgstr ""
 
@@ -1084,9 +1088,9 @@ msgstr ""
 #: inc/admin/overview.php:208
 #: inc/admin/resend-view.php:37
 #: inc/admin/settings-view.php:98
-#: inc/admin/wizard.php:250
-#: inc/admin/wizard.php:289
-#: inc/admin/wizard.php:325
+#: inc/admin/wizard.php:271
+#: inc/admin/wizard.php:310
+#: inc/admin/wizard.php:346
 #: inc/health.php:72
 msgid "Verbindung prüfen"
 msgstr ""
@@ -1237,14 +1241,14 @@ msgstr ""
 #: inc/admin/overview.php:364
 #: inc/admin/settings-view.php:19
 #: inc/admin/settings-view.php:66
-#: inc/admin/wizard.php:56
-#: inc/admin/wizard.php:307
+#: inc/admin/wizard.php:77
+#: inc/admin/wizard.php:328
 #: inc/health.php:72
 msgid "Verbindung"
 msgstr ""
 
 #: inc/admin/overview.php:368
-#: inc/admin/wizard.php:41
+#: inc/admin/wizard.php:42
 msgid "Einrichtung"
 msgstr ""
 
@@ -1288,8 +1292,8 @@ msgstr ""
 
 #: inc/admin/page.php:36
 #: inc/alerts.php:401
-#: inc/google.php:143
-#: inc/staging.php:495
+#: inc/google.php:144
+#: inc/staging.php:529
 #: inc/support-report.php:218
 msgid "Dafür fehlt die Berechtigung."
 msgstr ""
@@ -1465,43 +1469,43 @@ msgstr ""
 msgid "letzter Versuch %s"
 msgstr ""
 
-#: inc/admin/queue-view.php:287
+#: inc/admin/queue-view.php:290
 msgid "Erneut versuchen"
 msgstr ""
 
-#: inc/admin/queue-view.php:289
+#: inc/admin/queue-view.php:292
 msgid "Erneut versuchen ist nicht möglich: Der Inhalt der Mail wird nicht mehr aufbewahrt. Lösen Sie den Versand in der Anwendung neu aus."
 msgstr ""
 
-#: inc/admin/queue-view.php:292
+#: inc/admin/queue-view.php:295
 msgid "Als zugestellt markieren"
 msgstr ""
 
-#: inc/admin/queue-view.php:307
+#: inc/admin/queue-view.php:310
 msgid "Erneut senden ist nicht möglich: Der Inhalt der Mail wird nicht mehr aufbewahrt."
 msgstr ""
 
-#: inc/admin/queue-view.php:320
+#: inc/admin/queue-view.php:323
 msgid "Erneut senden (Doppelversand möglich)"
 msgstr ""
 
-#: inc/admin/queue-view.php:323
+#: inc/admin/queue-view.php:326
 msgid "Möglicherweise hat der Empfänger diese Mail schon erhalten. Wenn Sie erneut senden, kann sie doppelt ankommen. Wirklich erneut senden?"
 msgstr ""
 
-#: inc/admin/queue-view.php:324
+#: inc/admin/queue-view.php:327
 msgid "Ja, erneut senden"
 msgstr ""
 
-#: inc/admin/queue-view.php:374
+#: inc/admin/queue-view.php:377
 msgid "Die Mail wurde zum erneuten Versuch eingereiht."
 msgstr ""
 
-#: inc/admin/queue-view.php:375
+#: inc/admin/queue-view.php:378
 msgid "Die Mail wurde erneut eingereiht. Sie kann beim Empfänger doppelt ankommen."
 msgstr ""
 
-#: inc/admin/queue-view.php:376
+#: inc/admin/queue-view.php:379
 msgid "Die Mail ist als zugestellt markiert. Der Anbieter hat sie nicht bestätigt, Sie haben das selbst festgehalten."
 msgstr ""
 
@@ -1571,12 +1575,12 @@ msgstr ""
 msgid "(Priorität %s)"
 msgstr ""
 
-#: inc/admin/rest.php:201
+#: inc/admin/rest.php:213
 msgid "Die Testmail wurde nur vom Ersatzweg angenommen. Der Hauptweg funktioniert nicht. Bitte beheben Sie zuerst den Fehler und senden Sie die Testmail erneut."
 msgstr ""
 
 #. translators: %s: recipient address
-#: inc/admin/rest.php:211
+#: inc/admin/rest.php:223
 #, php-format
 msgid "Testmail an %s versendet. Bitte prüfen Sie den Posteingang. Nicht da? Schauen Sie auch im Spam-Ordner."
 msgstr ""
@@ -1602,7 +1606,7 @@ msgid "Mails werden umgeleitet"
 msgstr ""
 
 #: inc/admin/settings-security.php:109
-#: inc/staging.php:463
+#: inc/staging.php:497
 msgid "Das ist die produktive Website"
 msgstr ""
 
@@ -1970,32 +1974,32 @@ msgid "Ersatzweg prüfen und testen"
 msgstr ""
 
 #: inc/admin/settings-view.php:139
-#: inc/admin/wizard.php:301
+#: inc/admin/wizard.php:322
 msgid "Server"
 msgstr ""
 
 #: inc/admin/settings-view.php:142
-#: inc/admin/wizard.php:304
+#: inc/admin/wizard.php:325
 msgid "Hier gehört der SMTP-Server Ihres Mailanbieters hinein, nicht automatisch Ihre Absender- oder Versanddomain."
 msgstr ""
 
 #: inc/admin/settings-view.php:147
-#: inc/admin/wizard.php:311
+#: inc/admin/wizard.php:332
 msgid "Port"
 msgstr ""
 
 #: inc/admin/settings-view.php:163
-#: inc/admin/wizard.php:321
+#: inc/admin/wizard.php:342
 msgid "Der Server verlangt Benutzername und Passwort"
 msgstr ""
 
 #: inc/admin/settings-view.php:164
-#: inc/admin/wizard.php:322
+#: inc/admin/wizard.php:343
 msgid "Benutzername"
 msgstr ""
 
 #: inc/admin/settings-view.php:165
-#: inc/admin/wizard.php:323
+#: inc/admin/wizard.php:344
 msgid "Passwort"
 msgstr ""
 
@@ -2054,24 +2058,24 @@ msgid "Name und Adresse, die Empfänger sehen."
 msgstr ""
 
 #: inc/admin/settings-view.php:252
-#: inc/admin/wizard.php:402
+#: inc/admin/wizard.php:423
 msgid "Absender-Name"
 msgstr ""
 
 #: inc/admin/settings-view.php:255
-#: inc/admin/wizard.php:410
-#: inc/options.php:423
-#: inc/options.php:425
+#: inc/admin/wizard.php:431
+#: inc/options.php:467
+#: inc/options.php:469
 msgid "Absender-Adresse"
 msgstr ""
 
 #: inc/admin/settings-view.php:264
-#: inc/admin/wizard.php:420
+#: inc/admin/wizard.php:441
 msgid "Antworten gehen an (optional)"
 msgstr ""
 
 #: inc/admin/settings-view.php:267
-#: inc/admin/wizard.php:423
+#: inc/admin/wizard.php:444
 msgid "z. B. info@ihre-domain.ch"
 msgstr ""
 
@@ -2239,252 +2243,264 @@ msgstr ""
 msgid "Grenze: Einstellungen, die ein anderes Plugin nur am Mailer-Objekt setzt (zum Beispiel ein DKIM-Schlüssel), gelten nicht für Mails aus der Warteschlange. Die Warteschlange läuft über WP-Cron; ein System-Cron ist zuverlässiger."
 msgstr ""
 
-#: inc/admin/wizard.php:43
+#: inc/admin/wizard.php:44
 msgid "E-Mail-Versand einrichten"
 msgstr ""
 
+#: inc/admin/wizard.php:61
+msgid "Ihre Änderungen sind noch nicht aktiv"
+msgstr ""
+
+#: inc/admin/wizard.php:62
+msgid "Sie gelten, sobald die Testmail angenommen ist und Sie die Einrichtung abschliessen. Bis dahin versendet die Website über die bisherige Verbindung."
+msgstr ""
+
+#: inc/admin/wizard.php:65
+msgid "Änderungen verwerfen"
+msgstr ""
+
 #. translators: 1: current step, 2: number of steps
-#: inc/admin/wizard.php:58
+#: inc/admin/wizard.php:79
 #, php-format
 msgid "Schritt %1$d von %2$d"
 msgstr ""
 
-#: inc/admin/wizard.php:104
+#: inc/admin/wizard.php:125
 msgid "Wie soll Ihre Website Mails versenden?"
 msgstr ""
 
-#: inc/admin/wizard.php:104
+#: inc/admin/wizard.php:125
 msgid "Wählen Sie den Dienst, über den die Mails verschickt werden. Haben Sie bereits Microsoft 365 oder Google, nehmen Sie diesen: So kommen die Mails am zuverlässigsten an."
 msgstr ""
 
 #. translators: 1: domain, 2: provider name
-#: inc/admin/wizard.php:108
+#: inc/admin/wizard.php:129
 #, php-format
 msgid "Für %1$s haben wir %2$s erkannt."
 msgstr ""
 
 #. translators: %s: MX host
-#: inc/admin/wizard.php:108
+#: inc/admin/wizard.php:129
 #, php-format
 msgid "Gefunden im Mail-Eintrag der Domain (MX: %s)"
 msgstr ""
 
-#: inc/admin/wizard.php:111
+#: inc/admin/wizard.php:132
 msgid "Mailanbieter"
 msgstr ""
 
-#: inc/admin/wizard.php:133
+#: inc/admin/wizard.php:154
 msgid "Erkannt"
 msgstr ""
 
-#: inc/admin/wizard.php:166
+#: inc/admin/wizard.php:187
 msgid "Prüfen Sie zuerst die Verbindung. Erst danach können Sie weiter."
 msgstr ""
 
-#: inc/admin/wizard.php:219
+#: inc/admin/wizard.php:240
 msgid "Mit Microsoft 365 verbinden"
 msgstr ""
 
-#: inc/admin/wizard.php:219
+#: inc/admin/wizard.php:240
 msgid "Legen Sie einmalig in Microsoft Entra eine App an und tragen Sie unten ihre Angaben ein. Die Website meldet sich damit an, ohne Passwort eines Mitarbeiters."
 msgstr ""
 
-#: inc/admin/wizard.php:221
+#: inc/admin/wizard.php:242
 msgid "Vorbereitung in Microsoft Entra"
 msgstr ""
 
-#: inc/admin/wizard.php:223
+#: inc/admin/wizard.php:244
 msgid "App registrieren"
 msgstr ""
 
-#: inc/admin/wizard.php:223
+#: inc/admin/wizard.php:244
 msgid "Entra › App-Registrierungen › Neue Registrierung. Name:"
 msgstr ""
 
-#: inc/admin/wizard.php:224
+#: inc/admin/wizard.php:245
 msgid "Berechtigung hinzufügen"
 msgstr ""
 
-#: inc/admin/wizard.php:224
+#: inc/admin/wizard.php:245
 msgid "API-Berechtigungen › Microsoft Graph › Anwendungsberechtigungen › Mail.Send, dann «Administratorzustimmung erteilen»."
 msgstr ""
 
-#: inc/admin/wizard.php:225
+#: inc/admin/wizard.php:246
 msgid "Geheimen Schlüssel erstellen"
 msgstr ""
 
-#: inc/admin/wizard.php:225
+#: inc/admin/wizard.php:246
 msgid "Zertifikate & Geheimnisse › Neuer geheimer Clientschlüssel. Kopieren Sie den Wert, nicht die ID. Wählen Sie eine Laufzeit von 24 Monaten und tragen Sie das Ablaufdatum unten ein."
 msgstr ""
 
-#: inc/admin/wizard.php:227
+#: inc/admin/wizard.php:248
 msgid "Auf ein Postfach beschränken (empfohlen)"
 msgstr ""
 
-#: inc/admin/wizard.php:228
+#: inc/admin/wizard.php:249
 msgid "Sonst darf die App aus jedem Postfach der Firma senden. Befehl für Exchange Online PowerShell:"
 msgstr ""
 
-#: inc/admin/wizard.php:230
+#: inc/admin/wizard.php:251
 msgid "Ersetzen Sie die beiden Platzhalter durch die Anwendungs-ID und das Absender-Postfach."
 msgstr ""
 
-#: inc/admin/wizard.php:234
+#: inc/admin/wizard.php:255
 msgid "Microsoft Entra öffnen"
 msgstr ""
 
-#: inc/admin/wizard.php:237
+#: inc/admin/wizard.php:258
 msgid "Verzeichnis-ID (Mandant)"
 msgstr ""
 
-#: inc/admin/wizard.php:237
+#: inc/admin/wizard.php:258
 msgid "Steht auf der Übersichtsseite der App."
 msgstr ""
 
-#: inc/admin/wizard.php:238
+#: inc/admin/wizard.php:259
 msgid "Anwendungs-ID"
 msgstr ""
 
-#: inc/admin/wizard.php:239
+#: inc/admin/wizard.php:260
 msgid "Geheimer Schlüssel (Wert)"
 msgstr ""
 
-#: inc/admin/wizard.php:242
+#: inc/admin/wizard.php:263
 msgid "Schlüssel gültig bis"
 msgstr ""
 
-#: inc/admin/wizard.php:245
+#: inc/admin/wizard.php:266
 msgid "Wir erinnern Sie 30 Tage vorher."
 msgstr ""
 
-#: inc/admin/wizard.php:248
+#: inc/admin/wizard.php:269
 msgid "Postfach, aus dem gesendet wird"
 msgstr ""
 
-#: inc/admin/wizard.php:257
+#: inc/admin/wizard.php:278
 msgid "Mit Google verbinden"
 msgstr ""
 
-#: inc/admin/wizard.php:257
+#: inc/admin/wizard.php:278
 msgid "Legen Sie einmalig in der Google Cloud Console einen Zugang an, tragen Sie unten Client-ID und Secret ein und melden Sie sich danach mit Ihrem Google-Konto an."
 msgstr ""
 
-#: inc/admin/wizard.php:259
+#: inc/admin/wizard.php:280
 msgid "Vorbereitung in Google Cloud"
 msgstr ""
 
-#: inc/admin/wizard.php:261
+#: inc/admin/wizard.php:282
 msgid "Gmail API aktivieren"
 msgstr ""
 
-#: inc/admin/wizard.php:261
+#: inc/admin/wizard.php:282
 msgid "APIs & Dienste › Bibliothek › Gmail API › Aktivieren."
 msgstr ""
 
-#: inc/admin/wizard.php:262
+#: inc/admin/wizard.php:283
 msgid "OAuth-Client anlegen"
 msgstr ""
 
-#: inc/admin/wizard.php:262
+#: inc/admin/wizard.php:283
 msgid "Anmeldedaten › OAuth-Client-ID › Typ «Webanwendung». Als Weiterleitungs-URI eintragen:"
 msgstr ""
 
-#: inc/admin/wizard.php:263
+#: inc/admin/wizard.php:284
 msgid "App veröffentlichen"
 msgstr ""
 
-#: inc/admin/wizard.php:263
+#: inc/admin/wizard.php:284
 msgid "OAuth-Zustimmungsbildschirm › «In Produktion». Wichtig: Im Testmodus läuft der Zugriff nach 7 Tagen ab."
 msgstr ""
 
-#: inc/admin/wizard.php:266
+#: inc/admin/wizard.php:287
 msgid "Google Cloud öffnen"
 msgstr ""
 
-#: inc/admin/wizard.php:269
+#: inc/admin/wizard.php:290
 msgid "Client-ID"
 msgstr ""
 
-#: inc/admin/wizard.php:270
+#: inc/admin/wizard.php:291
 msgid "Client-Secret"
 msgstr ""
 
-#: inc/admin/wizard.php:281
+#: inc/admin/wizard.php:302
 msgid "Mit Google anmelden"
 msgstr ""
 
 #. translators: %s: Google account
-#: inc/admin/wizard.php:287
+#: inc/admin/wizard.php:308
 #, php-format
 msgid "Verbunden als %s"
 msgstr ""
 
 #. translators: %s: Google account
-#: inc/admin/wizard.php:287
+#: inc/admin/wizard.php:308
 msgid "Verbunden"
 msgstr ""
 
-#: inc/admin/wizard.php:288
+#: inc/admin/wizard.php:309
 msgid "Anderes Konto"
 msgstr ""
 
-#: inc/admin/wizard.php:296
+#: inc/admin/wizard.php:317
 msgid "Mit Ihrem Mailserver verbinden"
 msgstr ""
 
-#: inc/admin/wizard.php:296
+#: inc/admin/wizard.php:317
 msgid "Wählen Sie unten Ihren Hoster, dann tragen wir Server und Port ein. Benutzername und Passwort finden Sie im Kundencenter Ihres Hosters, meist unter «E-Mail-Programm einrichten»."
 msgstr ""
 
-#: inc/admin/wizard.php:322
+#: inc/admin/wizard.php:343
 msgid "Meist die vollständige Mailadresse."
 msgstr ""
 
-#: inc/admin/wizard.php:333
+#: inc/admin/wizard.php:354
 msgid "Hoster"
 msgstr ""
 
-#: inc/admin/wizard.php:334
+#: inc/admin/wizard.php:355
 msgid "Bitte wählen"
 msgstr ""
 
-#: inc/admin/wizard.php:346
+#: inc/admin/wizard.php:367
 msgid "Füllt Server und Verbindung automatisch aus."
 msgstr ""
 
-#: inc/admin/wizard.php:360
+#: inc/admin/wizard.php:381
 msgid "Von wem kommen die Mails?"
 msgstr ""
 
-#: inc/admin/wizard.php:360
+#: inc/admin/wizard.php:381
 msgid "Name und Adresse sehen Empfänger im Posteingang. Die Vorschau unten zeigt, wie es aussieht."
 msgstr ""
 
-#: inc/admin/wizard.php:367
+#: inc/admin/wizard.php:388
 msgid "Vorschau"
 msgstr ""
 
-#: inc/admin/wizard.php:405
+#: inc/admin/wizard.php:426
 msgid "Übernommen aus dem Namen der Website."
 msgstr ""
 
-#: inc/admin/wizard.php:415
+#: inc/admin/wizard.php:436
 msgid "Muss ein vorhandenes Postfach sein und sollte zur Domain passen, sonst landen Mails im Spam."
 msgstr ""
 
-#: inc/admin/wizard.php:424
+#: inc/admin/wizard.php:445
 msgid "Nützlich, wenn das Absender-Postfach niemand liest."
 msgstr ""
 
-#: inc/admin/wizard.php:436
+#: inc/admin/wizard.php:457
 msgid "Wir senden eine Testmail an die Adresse unten. Kommt sie an, schliessen Sie die Einrichtung ab. Kommt sie nicht an, sagt Ihnen die Meldung, was zu tun ist."
 msgstr ""
 
-#: inc/admin/wizard.php:440
+#: inc/admin/wizard.php:461
 msgid "Einrichtung abschliessen"
 msgstr ""
 
-#: inc/admin/wizard.php:440
+#: inc/admin/wizard.php:461
 msgid "Zuerst eine Testmail senden"
 msgstr ""
 
@@ -2585,7 +2601,7 @@ msgid "Diese Nachricht bestätigt, dass der E-Mail-Versand funktioniert."
 msgstr ""
 
 #: inc/check.php:134
-#: inc/engine-send.php:256
+#: inc/engine-send.php:262
 msgid "Unbekannter Fehler."
 msgstr ""
 
@@ -2653,43 +2669,47 @@ msgstr ""
 msgid "Benutzername oder Passwort stimmen nicht. Bitte beide neu eingeben und speichern."
 msgstr ""
 
-#: inc/check.php:263
+#: inc/check.php:264
 msgid "Der Mailserver ist nicht erreichbar. Prüfen Sie Server, Port und Verschlüsselung (587 = STARTTLS, 465 = SSL/TLS). Manche Hostings sperren ausgehende SMTP-Verbindungen, dann hilft nur Microsoft 365 oder Google."
 msgstr ""
 
-#: inc/check.php:267
+#: inc/check.php:269
+msgid "Der Mailanbieter ist von diesem Server aus nicht erreichbar. Prüfen Sie, ob der Hoster ausgehende HTTPS-Verbindungen sperrt, und versuchen Sie es erneut."
+msgstr ""
+
+#: inc/check.php:273
 msgid "Der Server lehnt die Absender-Adresse ab. Verwenden Sie eine Adresse, die zum Mailkonto gehört, oder erlauben Sie dem Konto, mit dieser Adresse zu senden."
 msgstr ""
 
-#: inc/check.php:288
-#: inc/check.php:305
+#: inc/check.php:294
+#: inc/check.php:311
 msgid "Ersatzweg: "
 msgstr ""
 
-#: inc/check.php:323
+#: inc/check.php:329
 msgid "Ersatzweg: Er ist noch nicht vollständig eingetragen, es wurde keine Testmail versendet."
 msgstr ""
 
 #. translators: %s: site name
-#: inc/check.php:341
+#: inc/check.php:347
 #, php-format
 msgid "Testmail über den Ersatzweg von %s"
 msgstr ""
 
-#: inc/check.php:342
+#: inc/check.php:348
 msgid "Diese Nachricht bestätigt, dass der Ersatzweg Mails versenden kann."
 msgstr ""
 
-#: inc/check.php:351
+#: inc/check.php:357
 msgid "Ersatzweg: Unbekannter Fehler."
 msgstr ""
 
-#: inc/class-mlab-smtp-mailer.php:199
+#: inc/class-mlab-smtp-mailer.php:207
 msgid "Der Ersatzweg ist nicht eingerichtet."
 msgstr ""
 
-#: inc/class-mlab-smtp-mailer.php:202
-#: inc/sender.php:38
+#: inc/class-mlab-smtp-mailer.php:210
+#: inc/sender.php:39
 msgid "Es ist keine gültige Absender-Adresse für den Ersatzweg hinterlegt."
 msgstr ""
 
@@ -2708,19 +2728,19 @@ msgid "Anderer Anbieter"
 msgstr ""
 
 #. translators: %s: error of the main route
-#: inc/engine-send.php:347
+#: inc/engine-send.php:353
 #, php-format
 msgid "Hauptweg unklar (fallback_after_unclear): %s"
 msgstr ""
 
 #. translators: 1: error of the main route, 2: error of the fallback route
-#: inc/engine-send.php:353
+#: inc/engine-send.php:359
 #, php-format
 msgid "Hauptweg: %1$s | Ersatzweg: %2$s"
 msgstr ""
 
 #. translators: %s: error of the fallback route
-#: inc/engine-send.php:356
+#: inc/engine-send.php:362
 #, php-format
 msgid "Ersatzweg: %s"
 msgstr ""
@@ -2733,78 +2753,82 @@ msgstr ""
 msgid "Die gespeicherte Nachricht ist nicht mehr vorhanden."
 msgstr ""
 
-#: inc/engine-worker.php:148
+#: inc/engine-worker.php:151
+msgid "Staging-Schutz: Die Mail wurde nicht gesendet. Sobald der Versand freigegeben ist, können Sie sie erneut versuchen."
+msgstr ""
+
+#: inc/engine-worker.php:152
 msgid "Staging-Schutz: Nachricht stammt aus einer anderen Umgebung und wurde nicht gesendet."
 msgstr ""
 
-#: inc/engine-worker.php:158
+#: inc/engine-worker.php:163
 msgid "Der Versand wurde von einer Erweiterung zurückgestellt."
 msgstr ""
 
-#: inc/engine-worker.php:165
+#: inc/engine-worker.php:170
 msgid "Idempotenz-Fenster abgelaufen, bitte manuell prüfen."
 msgstr ""
 
-#: inc/engine-worker.php:174
+#: inc/engine-worker.php:179
 msgid "Der Weg mit dem unklaren Ergebnis ist nicht mehr verfügbar, bitte manuell prüfen."
 msgstr ""
 
-#: inc/engine-worker.php:179
+#: inc/engine-worker.php:184
 msgid "Die Verbindung wurde seit dem unklaren Versuch geändert, bitte manuell prüfen."
 msgstr ""
 
-#: inc/engine-worker.php:187
+#: inc/engine-worker.php:192
 msgid "Der Anbieter hat um eine Pause gebeten (Retry-After)."
 msgstr ""
 
-#: inc/engine-worker.php:282
+#: inc/engine-worker.php:289
 msgid "Ein früherer Versuch war unklar, bitte manuell prüfen."
 msgstr ""
 
-#: inc/engine-worker.php:291
+#: inc/engine-worker.php:298
 msgid "Die Höchstzahl der Versuche ist erreicht."
 msgstr ""
 
-#: inc/engine-worker.php:471
-#: inc/engine-worker.php:535
+#: inc/engine-worker.php:478
+#: inc/engine-worker.php:543
 msgid "Die Nachricht hat einen anderen Status, die Aktion ist nicht mehr möglich."
 msgstr ""
 
-#: inc/engine-worker.php:475
+#: inc/engine-worker.php:482
 msgid "Der Inhalt der Nachricht wird nicht mehr aufbewahrt, sie kann nicht erneut gesendet werden."
 msgstr ""
 
-#: inc/engine-worker.php:498
+#: inc/engine-worker.php:505
 msgid "Die Nachricht wurde in der Zwischenzeit geändert."
 msgstr ""
 
-#: inc/engine-worker.php:532
+#: inc/engine-worker.php:540
 msgid "Manuell als zugestellt markiert."
 msgstr ""
 
-#: inc/engine-worker.php:574
+#: inc/engine-worker.php:582
 msgid "Unbekannte Aktion."
 msgstr ""
 
-#: inc/engine-worker.php:637
+#: inc/engine-worker.php:645
 msgid "WP-Cron ist abgeschaltet (DISABLE_WP_CRON). Die Warteschlange läuft nur, wenn ein System-Cron wp-cron.php aufruft."
 msgstr ""
 
-#: inc/engine-worker.php:639
+#: inc/engine-worker.php:647
 msgid "Das Cron-Ereignis der Warteschlange ist nicht geplant. Es wird beim nächsten Seitenaufruf neu angelegt."
 msgstr ""
 
 #. translators: %s: time since the last run
-#: inc/engine-worker.php:643
+#: inc/engine-worker.php:651
 #, php-format
 msgid "Der Worker lief zuletzt vor %s."
 msgstr ""
 
-#: inc/engine-worker.php:644
+#: inc/engine-worker.php:652
 msgid "Der Worker lief noch nie."
 msgstr ""
 
-#: inc/engine-worker.php:646
+#: inc/engine-worker.php:654
 msgid "Empfehlung: einen System-Cron einrichten, der jede Minute «wget -q -O - https://ihre-domain.ch/wp-cron.php?doing_wp_cron» oder «wp cron event run --due-now» aufruft, und WP-Cron mit DISABLE_WP_CRON abschalten."
 msgstr ""
 
@@ -2816,35 +2840,35 @@ msgid "Der Anhang «%s» konnte nicht gelesen werden."
 msgstr ""
 
 #: inc/engine.php:301
-#: inc/store.php:1311
+#: inc/store.php:1321
 msgid "Die Nachricht ist für die Warteschlange zu gross."
 msgstr ""
 
-#: inc/google.php:115
+#: inc/google.php:116
 msgid "Client-ID oder Client-Secret fehlt. Bitte beide eintragen, speichern und die Verbindung dann erneut starten."
 msgstr ""
 
-#: inc/google.php:150
+#: inc/google.php:151
 msgid "Der Link ist abgelaufen oder wurde schon verwendet. Bitte die Verbindung mit Google erneut starten."
 msgstr ""
 
-#: inc/google.php:153
+#: inc/google.php:156
 msgid "Google hat die Verbindung nicht bestätigt. Bitte erneut starten und den Zugriff erlauben."
 msgstr ""
 
-#: inc/google.php:169
+#: inc/google.php:171
 msgid "Mit Google verbunden."
 msgstr ""
 
-#: inc/google.php:195
+#: inc/google.php:197
 msgid "Google hat keine dauerhafte Freigabe erteilt. Bitte den Zugriff unter myaccount.google.com/permissions entfernen und die Verbindung erneut starten."
 msgstr ""
 
-#: inc/google.php:231
+#: inc/google.php:233
 msgid "Die Verbindung zu Google wurde getrennt."
 msgstr ""
 
-#: inc/google.php:245
+#: inc/google.php:247
 msgid "Google ist noch nicht verbunden. Bitte unter «Einstellungen» die Verbindung mit Google herstellen."
 msgstr ""
 
@@ -3062,15 +3086,15 @@ msgstr ""
 msgid "Bitte HTTPS-Adresse des Lizenzservers und Lizenzschlüssel eintragen."
 msgstr ""
 
-#: inc/licensing.php:35
+#: inc/licensing.php:36
 msgid "Lizenzserver derzeit nicht erreichbar. Der Mailversand läuft unverändert weiter."
 msgstr ""
 
-#: inc/licensing.php:40
+#: inc/licensing.php:41
 msgid "Lizenz oder Website nicht freigeschaltet. Bitte im Lizenzserver prüfen."
 msgstr ""
 
-#: inc/licensing.php:44
+#: inc/licensing.php:45
 msgid "Lizenzprüfung momentan nicht möglich. Bitte später erneut prüfen."
 msgstr ""
 
@@ -3082,7 +3106,7 @@ msgstr ""
 msgid "Das alte Versandprotokoll konnte nicht vollständig übernommen werden. Die alten Einträge bleiben erhalten, die Übernahme wird automatisch wiederholt. Besteht der Fehler weiter, prüfen Sie die Datenbankrechte oder wenden Sie sich an den Support."
 msgstr ""
 
-#: inc/mailer.php:253
+#: inc/mailer.php:252
 msgid "Es ist keine Absender-Adresse hinterlegt. Bitte unter «Einstellungen › Absender» die Adresse eintragen, aus der gesendet werden soll."
 msgstr ""
 
@@ -3156,34 +3180,34 @@ msgstr ""
 msgid "Hinweis ausblenden"
 msgstr ""
 
-#: inc/options.php:295
+#: inc/options.php:327
 msgid "Server und Port dürfen auf einer Multisite nur Netzwerk-Administratoren ändern. Der bisherige Wert bleibt erhalten."
 msgstr ""
 
-#: inc/options.php:385
+#: inc/options.php:417
 msgid "Das ist kein Signing Secret von Resend. Es beginnt mit «whsec_» und steht auf der Seite des Webhooks bei Resend. Der bisherige Wert bleibt erhalten."
 msgstr ""
 
-#: inc/options.php:403
+#: inc/options.php:435
 msgid "Das ist kein Resend-API-Key. Ein Key beginnt mit «re_». Bitte bei Resend unter «API Keys» einen Key erstellen und vollständig kopieren. Der bisherige Wert bleibt erhalten."
 msgstr ""
 
-#: inc/options.php:424
-#: inc/options.php:426
+#: inc/options.php:468
+#: inc/options.php:470
 msgid "Antwortadresse"
 msgstr ""
 
-#: inc/options.php:427
+#: inc/options.php:471
 msgid "Adresse für Benachrichtigungen"
 msgstr ""
 
 #. translators: 1: field name, 2: the entered value
-#: inc/options.php:430
+#: inc/options.php:474
 #, php-format
 msgid "«%2$s» ist keine gültige E-Mail-Adresse (%1$s). Der bisherige Wert bleibt erhalten. Bitte im Format name@beispiel.ch eingeben."
 msgstr ""
 
-#: inc/options.php:448
+#: inc/options.php:492
 msgid "Das Ablaufdatum ist ungültig. Bitte im Format JJJJ-MM-TT eingeben, zum Beispiel 2028-11-13. Der bisherige Wert bleibt erhalten."
 msgstr ""
 
@@ -3238,69 +3262,69 @@ msgstr ""
 msgid "Nur wenn Nachrichten im Hintergrund versendet oder wiederholt werden, liegt die fertige Nachricht samt Anhängen bis zur Annahme durch den Dienst verschlüsselt in der Datenbank und wird danach gelöscht. Auskunft und Löschung erfolgen über die Werkzeuge von WordPress für den Export und das Löschen personenbezogener Daten."
 msgstr ""
 
-#: inc/readiness.php:186
+#: inc/readiness.php:193
 msgid "Der Ersatzweg"
 msgstr ""
 
-#: inc/readiness.php:186
+#: inc/readiness.php:193
 msgid "Der Hauptweg"
 msgstr ""
 
 #. translators: %s: Der Ersatzweg or Der Hauptweg
-#: inc/readiness.php:189
+#: inc/readiness.php:196
 msgid "Nicht eingetragen"
 msgstr ""
 
 #. translators: %s: Der Ersatzweg or Der Hauptweg
-#: inc/readiness.php:189
+#: inc/readiness.php:196
 #, php-format
 msgid "%s ist noch nicht vollständig eingetragen."
 msgstr ""
 
 #. translators: %s: Der Ersatzweg or Der Hauptweg
-#: inc/readiness.php:193
+#: inc/readiness.php:200
 #, php-format
 msgid "Seit der letzten Prüfung hat sich etwas geändert (Zugangsdaten, Absender oder Domain). %s muss erneut geprüft und getestet werden."
 msgstr ""
 
 #. translators: %s: Der Ersatzweg or Der Hauptweg
-#: inc/readiness.php:197
+#: inc/readiness.php:204
 msgid "Getestet"
 msgstr ""
 
 #. translators: %s: Der Ersatzweg or Der Hauptweg
-#: inc/readiness.php:197
+#: inc/readiness.php:204
 #, php-format
 msgid "%s hat eine Testmail erfolgreich angenommen."
 msgstr ""
 
 #. translators: %s: Der Ersatzweg or Der Hauptweg
-#: inc/readiness.php:201
+#: inc/readiness.php:208
 msgid "Geprüft, nicht getestet"
 msgstr ""
 
 #. translators: %s: Der Ersatzweg or Der Hauptweg
-#: inc/readiness.php:201
+#: inc/readiness.php:208
 #, php-format
 msgid "%s ist erreichbar, aber es wurde noch keine Testmail erfolgreich angenommen."
 msgstr ""
 
 #. translators: %s: Der Ersatzweg or Der Hauptweg
-#: inc/readiness.php:204
+#: inc/readiness.php:211
 msgid "Eingetragen, nicht geprüft"
 msgstr ""
 
 #. translators: %s: Der Ersatzweg or Der Hauptweg
-#: inc/readiness.php:204
+#: inc/readiness.php:211
 #, php-format
 msgid "%s ist eingetragen, aber noch nicht geprüft. Eingetragen heisst nicht, dass er funktioniert."
 msgstr ""
 
-#: inc/readiness.php:236
+#: inc/readiness.php:243
 msgid "Ist der Ersatzweg tatsächlich getestet?"
 msgstr ""
 
-#: inc/readiness.php:242
+#: inc/readiness.php:249
 msgid "Der Ersatzweg ist getestet, aber noch nicht eingeschaltet. Fällt der Hauptweg aus, springt er nicht ein."
 msgstr ""
 
@@ -3370,7 +3394,7 @@ msgstr ""
 msgid "Der Domain-Status konnte bei Resend nicht abgerufen werden. Der Versand ist davon nicht betroffen, die Testmail zeigt, ob alles stimmt."
 msgstr ""
 
-#: inc/resend.php:676
+#: inc/resend.php:677
 msgid "Resend prüft die DNS-Einträge jetzt. Das dauert meist wenige Minuten. Laden Sie die Seite danach neu oder wählen Sie «Nochmals prüfen» erneut."
 msgstr ""
 
@@ -3406,72 +3430,76 @@ msgstr ""
 msgid "Der Servername hat sich während der Prüfung geändert. Die Anfrage wurde nicht gesendet."
 msgstr ""
 
-#: inc/staging.php:129
+#: inc/staging.php:151
 msgid "Dieser Modus ist unbekannt."
 msgstr ""
 
-#: inc/staging.php:132
+#: inc/staging.php:154
 msgid "Die Testadresse ist keine gültige E-Mail-Adresse."
 msgstr ""
 
-#: inc/staging.php:135
+#: inc/staging.php:157
 msgid "Zum Umleiten wird eine gültige Testadresse gebraucht."
 msgstr ""
 
-#: inc/staging.php:171
+#: inc/staging.php:193
 msgid "Die Adresse der Website hat sich seit der Einrichtung geändert. Das sieht nach einer Kopie aus."
 msgstr ""
 
 #. translators: %s: environment type such as staging
-#: inc/staging.php:180
+#: inc/staging.php:202
 #, php-format
 msgid "WordPress meldet die Umgebung «%s» und nicht «production»."
 msgstr ""
 
-#: inc/staging.php:216
+#: inc/staging.php:238
 msgid "Pfad oder Datenbank des Servers haben sich geändert. Mails werden weiter versendet. Bitte prüfen, ob das gewollt ist."
 msgstr ""
 
-#: inc/staging.php:240
+#: inc/staging.php:262
 msgid "Es ist keine gültige Testadresse eingetragen. "
 msgstr ""
 
-#: inc/staging.php:242
+#: inc/staging.php:265
+msgid "Es werden keine E-Mails versendet, weil der Staging-Schutz so eingestellt ist."
+msgstr ""
+
+#: inc/staging.php:267
 msgid "Es werden keine E-Mails versendet, bis ein Administrator bestätigt, dass dies die produktive Website ist, oder das Umleiten wählt."
 msgstr ""
 
 #. translators: %s: test address
-#: inc/staging.php:246
+#: inc/staging.php:271
 #, php-format
 msgid "Alle E-Mails gehen an die Testadresse %s. Kopien (Cc, Bcc) entfallen."
 msgstr ""
 
-#: inc/staging.php:248
+#: inc/staging.php:273
 msgid "Der Versand ist nicht eingeschränkt."
 msgstr ""
 
-#: inc/staging.php:280
+#: inc/staging.php:314
 msgid "Der Versand ist durch den Staging-Schutz blockiert. Es wurde nichts gesendet."
 msgstr ""
 
-#: inc/staging.php:338
-#: inc/staging.php:339
+#: inc/staging.php:372
+#: inc/staging.php:373
 msgid "Staging-Umleitung. Ursprüngliche Empfänger:"
 msgstr ""
 
-#: inc/staging.php:440
+#: inc/staging.php:474
 msgid "E-Mail-Versand blockiert (Staging-Schutz)."
 msgstr ""
 
-#: inc/staging.php:440
+#: inc/staging.php:474
 msgid "E-Mails werden umgeleitet (Staging-Schutz)."
 msgstr ""
 
-#: inc/staging.php:515
+#: inc/staging.php:551
 msgid "Bestätigt. Der Versand ist freigegeben."
 msgstr ""
 
-#: inc/staging.php:529
+#: inc/staging.php:568
 msgid "Der Staging-Schutz ist gespeichert."
 msgstr ""
 
@@ -3504,19 +3532,19 @@ msgstr ""
 msgid "Hauptweg gestört, Ersatzweg stellt zu"
 msgstr ""
 
-#: inc/store.php:735
+#: inc/store.php:736
 msgid "Der Worker wurde wiederholt vor dem Senden unterbrochen, die Nachricht wird nicht weiter versucht."
 msgstr ""
 
-#: inc/store.php:751
+#: inc/store.php:752
 msgid "Der Versand wurde unterbrochen, ob der Anbieter die Nachricht angenommen hat, ist unklar."
 msgstr ""
 
-#: inc/store.php:1304
+#: inc/store.php:1314
 msgid "Die Nachricht konnte nicht gespeichert werden."
 msgstr ""
 
-#: inc/store.php:1365
+#: inc/store.php:1375
 msgid "Die gespeicherte Nachricht ist nicht mehr lesbar (Schlüssel geändert)."
 msgstr ""
 

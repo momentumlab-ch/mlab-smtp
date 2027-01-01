@@ -350,6 +350,21 @@
 	outline-offset: 1px;
 }
 
+/* Auswahlgruppen brechen um, statt Optionen abzuschneiden. */
+.mlab-smtp .mlab-seg-group {
+	flex-wrap: wrap;
+	overflow-x: visible;
+}
+
+.mlab-smtp .mlab-seg-group label span {
+	box-sizing: border-box;
+	padding-bottom: 4px;
+	padding-top: 4px;
+	text-align: center;
+	white-space: normal;
+	width: 100%;
+}
+
 .mlab-smtp .mlab-count {
 	background: var(--mlab-bad);
 	border-radius: 999px;
@@ -1338,6 +1353,10 @@
 		padding: 0 12px;
 	}
 
+	.mlab-smtp .mlab-seg-group label span {
+		min-height: var(--mlab-tap);
+	}
+
 	.mlab-smtp .mlab-tabs,
 	.mlab-smtp .mlab-segmented {
 		display: flex;
@@ -1887,12 +1906,52 @@
 }
 
 .mlab-smtp .mlab-fbflow .mlab-stepper li.is-now {
-	flex: 0 1 auto;
-	min-width: 0;
+	flex: 0 0 auto;
 }
 
 .mlab-smtp .mlab-fbflow .mlab-stepper li.is-now .mlab-step-label {
-	overflow-wrap: anywhere;
+	white-space: nowrap;
+}
+
+/* Schmal: Kreise in einer Zeile, Name des aktuellen Schritts darunter. */
+@media (max-width: 600px) {
+	.mlab-smtp .mlab-fbflow .mlab-stepper {
+		padding-bottom: 28px;
+		position: relative;
+	}
+
+	.mlab-smtp .mlab-fbflow .mlab-stepper li {
+		gap: 0;
+	}
+
+	.mlab-smtp .mlab-fbflow .mlab-stepper li:not(:last-child) {
+		flex: 1 1 auto;
+	}
+
+	.mlab-smtp .mlab-fbflow .mlab-stepper li:not(:last-child)::after {
+		margin: 0 4px;
+	}
+
+	.mlab-smtp .mlab-fbflow .mlab-stepper li.is-now:last-child {
+		flex: none;
+	}
+
+	.mlab-smtp .mlab-fbflow .mlab-stepper li.is-now .mlab-step-label {
+		bottom: 0;
+		left: 0;
+		position: absolute;
+		right: 0;
+		text-align: center;
+	}
+
+	.mlab-smtp .mlab-seg {
+		min-width: 0;
+	}
+
+	.mlab-smtp .mlab-seg-group {
+		display: flex;
+		flex-direction: column;
+	}
 }
 
 /* Hinweislisten in den Einstellungen: einfache senkrechte Liste, kein Schrittbalken. */

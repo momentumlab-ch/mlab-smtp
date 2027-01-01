@@ -137,7 +137,12 @@ function mlab_smtp_readiness_record( string $route, string $kind, bool $ok, stri
 	if ( 'test' === $kind ) {
 		$entry['to_masked'] = '' === $to ? '' : mlab_smtp_mask_email( $to );
 	}
-	$all[ $route ][ 'test' === $kind ? 'test' : 'check' ] = $entry;
+	$kind = 'test' === $kind ? 'test' : 'check';
+	if ( 'primary' === $route && mlab_smtp_is_draft() ) {
+		mlab_smtp_draft_readiness( $kind, $entry ); // Says nothing about the connection that is in use.
+		return;
+	}
+	$all[ $route ][ $kind ] = $entry;
 	update_option( MLAB_SMTP_READINESS_OPTION, $all, false );
 }
 

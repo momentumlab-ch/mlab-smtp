@@ -15,7 +15,7 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 function mlab_smtp_uninstall_user_transients(): array {
 	$names = array();
 	foreach ( get_users( array( 'fields' => 'ID' ) ) as $user_id ) {
-		foreach ( array( 'flash', 'verified', 'tested', 'draft' ) as $name ) {
+		foreach ( array( 'flash', 'verified', 'tested', 'draft', 'draft_data' ) as $name ) {
 			$names[] = 'mlab_smtp_' . $name . '_' . (int) $user_id;
 		}
 	}

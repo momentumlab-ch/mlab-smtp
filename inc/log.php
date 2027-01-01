@@ -36,13 +36,12 @@ function mlab_smtp_log_active_message( ?int $set = null ): int {
  * @return array{id:string, time:int, to:string, subject:string, ok:bool, fallback:bool, via:string, error:string, status:string, uuid:string, attempts:int, message_id:int}
  */
 function mlab_smtp_log_entry( array $row ): array {
-	$bad = array( 'failed', 'blocked', 'temp_failed', 'unclear', 'bounced', 'complained' );
 	return array(
 		'id'         => (string) $row['uuid'],
 		'time'       => (int) $row['created_at'],
 		'to'         => (string) $row['recipients'],
 		'subject'    => (string) $row['subject'],
-		'ok'         => ! in_array( $row['status'], $bad, true ),
+		'ok'         => ! in_array( $row['status'], mlab_smtp_store_bad_statuses(), true ),
 		'fallback'   => (bool) $row['fallback'],
 		'via'        => (string) $row['via'],
 		'error'      => (string) $row['last_error'],

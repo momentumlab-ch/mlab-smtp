@@ -123,13 +123,44 @@ function mlab_smtp_credential_keys(): array {
 }
 
 /**
- * All stored settings merged with the defaults. Secrets stay encrypted.
+ * The live settings merged with the defaults, without a draft of the wizard. Secrets stay encrypted.
+ *
+ * @return array<string, string|int>
+ */
+function mlab_smtp_get_live(): array {
+	$stored = get_option( MLAB_SMTP_OPTION, array() );
+	return wp_parse_args( is_array( $stored ) ? $stored : array(), mlab_smtp_defaults() );
+}
+
+/**
+ * Request-scoped values that lie over the live settings (draft of the wizard, see inc/draft.php).
+ *
+ * @param array|false|null $set New values (secrets encrypted), false to switch the overlay off, null to only read.
+ * @return array<string, mixed>|null Null while it is off.
+ */
+function mlab_smtp_settings_overlay( $set = null ): ?array {
+	static $overlay = null;
+	if ( null !== $set ) {
+		$overlay = false === $set ? null : $set;
+	}
+	return $overlay;
+}
+
+/**
+ * Settings of this request: the live ones, in the wizard with its draft. Secrets stay encrypted.
  *
  * @return array<string, string|int>
  */
 function mlab_smtp_get_all(): array {
-	$stored = get_option( MLAB_SMTP_OPTION, array() );
-	return wp_parse_args( is_array( $stored ) ? $stored : array(), mlab_smtp_defaults() );
+	return array_merge( mlab_smtp_get_live(), mlab_smtp_settings_overlay() ?? array() );
+}
+
+/**
+ * True when this request works on a provider or on data that are not live yet, while the site already sends.
+ */
+function mlab_smtp_is_draft(): bool {
+	$override = mlab_smtp_provider_override();
+	return mlab_smtp_is_configured() && ( mlab_smtp_settings_overlay() || ( '' !== $override && mlab_smtp_get_live()['provider'] !== $override ) );
 }
 
 /**
@@ -221,7 +252,7 @@ function mlab_smtp_store( array $changes ): bool {
 		// Never store a secret as plain text because the encryption is missing.
 		return false;
 	}
-	$options = mlab_smtp_get_all();
+	$options = mlab_smtp_get_live();
 	$names   = mlab_smtp_changed_keys( $options, $changes );
 	foreach ( $changes as $key => $value ) {
 		$options[ $key ] = in_array( $key, mlab_smtp_secret_keys(), true ) ? mlab_smtp_encrypt( (string) $value ) : $value;
@@ -275,11 +306,12 @@ function mlab_smtp_update( string $key, $value ): void {
 /**
  * Sanitizes and saves the given keys of a submitted form. Keys not listed stay untouched.
  *
- * @param array    $input Raw form data (unslashed).
- * @param string[] $keys  Keys this form owns.
+ * @param array         $input Raw form data (unslashed).
+ * @param string[]      $keys  Keys this form owns.
+ * @param callable|null $store Receives the clean values (key => value), null to save them live.
  * @return string[] Error messages. Fields with an error keep their old value.
  */
-function mlab_smtp_save_fields( array $input, array $keys ): array {
+function mlab_smtp_save_fields( array $input, array $keys, ?callable $store = null ): array {
 	$errors   = array();
 	$changes  = array();
 	$defaults = mlab_smtp_defaults();
@@ -301,7 +333,7 @@ function mlab_smtp_save_fields( array $input, array $keys ): array {
 		}
 	}
 	if ( $changes ) {
-		mlab_smtp_store( $changes );
+		call_user_func( $store ?? 'mlab_smtp_store', $changes );
 	}
 	return $errors;
 }
@@ -404,6 +436,18 @@ function mlab_smtp_sanitize_resend_key( string $raw ) {
 }
 
 /**
+ * A typed e-mail address without outer spaces. sanitize_email() silently drops characters, which turns a typo into
+ * the address of somebody else, so an address it would change is refused.
+ *
+ * @param string $raw Submitted value.
+ * @return string Address, empty when it is not valid.
+ */
+function mlab_smtp_clean_email( string $raw ): string {
+	$raw = trim( $raw );
+	return is_email( $raw ) && sanitize_email( $raw ) === $raw ? $raw : '';
+}
+
+/**
  * Validates an optional e-mail address.
  *
  * @param string $key Setting key, for the error message.
@@ -415,8 +459,8 @@ function mlab_smtp_sanitize_email_field( string $key, string $raw ) {
 	if ( '' === $raw ) {
 		return '';
 	}
-	$email = sanitize_email( $raw );
-	if ( is_email( $email ) ) {
+	$email = mlab_smtp_clean_email( $raw );
+	if ( '' !== $email ) {
 		return $email;
 	}
 	$labels = array(

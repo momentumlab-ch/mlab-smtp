@@ -111,6 +111,7 @@ function mlab_smtp_google_use_state( string $state ): ?string {
  */
 function mlab_smtp_google_connect(): void {
 	mlab_smtp_guard( 'mlab_smtp_google_connect' );
+	mlab_smtp_draft_active( true );
 	if ( '' === mlab_smtp_get( 'google_client_id' ) || '' === mlab_smtp_get( 'google_client_secret' ) ) {
 		mlab_smtp_google_return( 'error', __( 'Client-ID oder Client-Secret fehlt. Bitte beide eintragen, speichern und die Verbindung dann erneut starten.', 'mlab-smtp' ) );
 	}
@@ -149,13 +150,14 @@ function mlab_smtp_google_callback(): void {
 	if ( null === $verifier ) {
 		wp_die( esc_html__( 'Der Link ist abgelaufen oder wurde schon verwendet. Bitte die Verbindung mit Google erneut starten.', 'mlab-smtp' ), '', array( 'response' => 403 ) );
 	}
+	// Part of the wizard: client data and result belong to its draft.
+	mlab_smtp_draft_active( true );
 	$result = '' === $code
 		? new WP_Error( 'mlab_smtp_denied', __( 'Google hat die Verbindung nicht bestätigt. Bitte erneut starten und den Zugriff erlauben.', 'mlab-smtp' ) )
 		: mlab_smtp_google_exchange_code( $code, $verifier );
 	if ( is_wp_error( $result ) ) {
 		mlab_smtp_google_return( 'error', $result->get_error_message() );
 	}
-	// The provider stays untouched: the wizard only switches to Google when the setup is finished.
 	$changes = array(
 		'google_refresh_token' => $result['refresh_token'],
 		'google_account'       => $result['account'],
@@ -163,7 +165,7 @@ function mlab_smtp_google_callback(): void {
 	if ( '' !== $result['account'] ) {
 		$changes['from_email'] = $result['account'];
 	}
-	if ( ! mlab_smtp_store( $changes ) ) {
+	if ( ! mlab_smtp_draft_store( $changes ) ) {
 		mlab_smtp_google_return( 'error', mlab_smtp_crypto_error()->get_error_message() );
 	}
 	mlab_smtp_google_return( 'success', __( 'Mit Google verbunden.', 'mlab-smtp' ) );
