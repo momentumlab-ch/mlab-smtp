@@ -72,7 +72,7 @@ assert_same( 'smtp_send_failing', mlab_smtp_route_signal( T + 1800 ), 'planned r
 t_see( 'temporary', $p503, 'a', T + 600, $queued );
 assert_same( T, mlab_smtp_route_health_get()['fault_since'], 'fault_since keeps the first time' );
 
-// retry planned by «retry in background», but not for a forced (test) mail or with one attempt only
+// retry planned by «retry in background», but not for a forced (test) mail
 mlab_e_reset( array( 'retry_in_background' => 1 ) );
 t_see( 'temporary', $p503, 'a', T );
 assert_same( '', mlab_smtp_route_signal( T ), 'sync with background retry waits' );
@@ -246,6 +246,18 @@ mlab_e_reply( '#api\.resend\.com/emails#', static fn( $url, $args, $n ): array =
 assert_same( true, wp_mail( 'user@example.test', 'Betreff', 'Text' ), 'wp_mail 503 with retry: accepted for later' );
 assert_same( 1, mlab_smtp_route_health_get()['fails'], 'wp_mail 503 with retry: counted' );
 assert_same( '', mlab_smtp_route_signal(), 'wp_mail 503 with retry: silent' );
+// The worker delivers it later: the fault is gone.
+$wpdb->query( $wpdb->prepare( 'UPDATE %i SET next_attempt_at = 0', mlab_smtp_table( 'messages' ) ) );
+assert_same( array( 'accepted' => 1 ), mlab_smtp_process_queue(), 'worker retry: delivered' );
+assert_same( false, t_stored(), 'worker retry: the state is gone' );
+
+// a test mail (forced, tracked) that is accepted clears a fault
+mlab_e_reset();
+mlab_e_reply( '#api\.resend\.com/emails#', static fn( $url, $args, $n ): array => 1 === $n ? array( 'code' => 401, 'body' => array() ) : array( 'code' => 200, 'body' => array( 'id' => 'em_ok' ) ) );
+wp_mail( 'user@example.test', 'Betreff', 'Text' );
+assert_same( 'smtp_send_failing', mlab_smtp_route_signal(), 'test mail: fault before' );
+assert_same( true, mlab_smtp_run_test( 'user@example.test' )['sent'], 'test mail: accepted' );
+assert_same( false, t_stored(), 'test mail: the state is gone' );
 
 // missing credentials
 mlab_e_reset( array( 'resend_api_key' => '' ) );

@@ -24,7 +24,7 @@ add_action( MLAB_SMTP_CRON_HOOK, 'mlab_smtp_signals_schedule' );
  * Current mail problems of this website. Reads only. An optional check (Pro) that fails is left out, so a disturbed
  * route is still reported.
  *
- * @param bool $volume_unknown Set to true when the number of mails could not be judged.
+ * @param bool $volume_unknown Set to true only when the check of the number of mails (or of Pro) throws.
  * @return array<string, int> Code => count.
  */
 function mlab_smtp_signals( bool &$volume_unknown = false ): array {

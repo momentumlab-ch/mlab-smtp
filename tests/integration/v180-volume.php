@@ -19,6 +19,7 @@ $rows = array(
 	array( true, $is( 45, 0, 10, 20, true ), 'stays above the all-clear' ),
 	array( false, $is( 29, 0, 10, 20, true ), 'clears below 30' ),
 	array( false, $is( 40, 0, 20, 30, true ), 'clears at twice the median' ),
+	array( true, $is( 30, 0, 10, 20, true ), 'stays at 30' ),
 	array( false, $is( 199, 150, 0, 0, false, 13 ), 'learning: below 200' ),
 	array( true, $is( 200, 0, 0, 0, false, 13 ), 'learning: 200' ),
 	array( false, $is( 199, 0, 0, 0, true, 13 ), 'learning: clears below 200' ),
@@ -26,7 +27,7 @@ $rows = array(
 foreach ( $rows as list( $expected, $actual, $label ) ) {
 	assert_same( $expected, $actual, $label );
 }
-assert_same( false, $is( 199, 0, 0, 0, false, 14 ) && $is( 49, 0, 0, 0, false, 14 ), 'learning ends with 14 days' );
+assert_same( false, $is( 49, 0, 0, 0, false, 14 ), 'after 14 days 49 is below the normal minimum' );
 assert_same( true, $is( 50, 0, 0, 0, false, 14 ), 'after 14 days the normal rule counts' );
 
 // 2. Grenzwerte: eine Quelle, Filter, entfernte Werte fallen zurück.
@@ -96,3 +97,6 @@ update_option( 'mlab_smtp_db_version', $version );
 
 mlab_smtp_store( array( 'log_enabled' => 0 ) );
 assert_same( null, mlab_smtp_volume_counts( T ), 'log switched off' );
+
+mlab_e_reset();
+t_finish();
