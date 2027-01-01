@@ -22,7 +22,7 @@ add_action( 'init', 'mlab_smtp_maybe_migrate' );
  * @return string[]
  */
 function mlab_smtp_secret_keys(): array {
-	return array_merge( mlab_smtp_provider_keys( 'secrets' ), array( 'fb_smtp_pass', 'license_key' ) );
+	return array_merge( mlab_smtp_provider_keys( 'secrets' ), array( 'fb_smtp_pass' ) );
 }
 
 /**
@@ -87,8 +87,6 @@ function mlab_smtp_defaults(): array {
 		'fb_reply_to'              => '',
 		'dkim_selector'            => '',
 		'fb_dkim_selector'         => '',
-		'license_url'              => '',
-		'license_key'              => '',
 		'fb_provider'              => 'smtp',
 		'fb_resend_api_key'        => '',
 		'resend_webhook_secret'    => '',

@@ -34,6 +34,23 @@ function mlab_smtp_uninstall_tables(): void {
 }
 
 /**
+ * Removes the shared license of the website, unless another installed MomentumLab plugin uses it.
+ */
+function mlab_smtp_uninstall_license(): void {
+	foreach ( (array) glob( WP_PLUGIN_DIR . '/*/lib/mlab-license-client/load.php' ) as $file ) {
+		if ( realpath( dirname( $file, 3 ) ) !== realpath( __DIR__ ) ) {
+			return;
+		}
+	}
+	foreach ( array( 'mlab_license_key', 'mlab_license_state', 'mlab_license_ping_at' ) as $option ) {
+		delete_option( $option );
+	}
+	foreach ( array( 'mlab_license_refresh', 'mlab_license_ping_refresh', 'mlab_license_update_check' ) as $hook ) {
+		wp_unschedule_hook( $hook );
+	}
+}
+
+/**
  * Removes the data of the current site.
  */
 function mlab_smtp_uninstall_site(): void {
@@ -53,6 +70,7 @@ function mlab_smtp_uninstall_site(): void {
 	foreach ( array( 'mlab_smtp_daily', 'mlab_smtp_process_queue' ) as $hook ) {
 		wp_clear_scheduled_hook( $hook );
 	}
+	mlab_smtp_uninstall_license();
 	mlab_smtp_uninstall_tables();
 	// Remaining transients by prefix (DNS and detection cache, OAuth states, tokens of older versions).
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall cleanup of prefixed transients.

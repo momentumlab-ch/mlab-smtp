@@ -76,9 +76,7 @@ function mlab_smtp_render_settings(): void {
 	mlab_smtp_render_set_more( 'mlab-s-domain', __( 'Absender-Domain prüfen', 'mlab-smtp' ), __( 'Hilft, wenn Mails im Spam landen', 'mlab-smtp' ), 'domain' === mlab_smtp_query( 'feedback' ) );
 	mlab_smtp_render_domain_checks();
 	echo '</details>';
-	mlab_smtp_render_set_more( 'mlab-s-license', 'SMTP Pro', mlab_smtp_has_pro() ? __( 'Pro freigeschaltet', 'mlab-smtp' ) : __( 'Lizenz eintragen', 'mlab-smtp' ), false );
 	mlab_smtp_render_license();
-	echo '</details>';
 }
 
 /**

@@ -76,5 +76,27 @@ mlab_smtp_store( array( 'provider' => 'resend', 'setup_done' => 1, 'from_email' 
 mlab_http_reset();
 mlab_http_mock( '#api\.resend\.com/emails#', 200, array( 'id' => 'ext-1' ) );
 assert_true( true === wp_mail( 'user@example.test', 'Betreff', 'Text' ), 'sending works with no extension and no licence code' );
+
+// Abgelaufene oder abgelehnte Lizenz: Hauptweg und Ersatzweg liefern weiter aus.
+$catalog = array( array( 'slug' => 'mlab-smtp-pro', 'name' => '', 'description' => '', 'version' => '', 'main_file' => '', 'unlocked' => false ) );
+update_option( 'mlab_license_key', 'MLAB-AAAA-BBBB-CCCC-DDDD' );
+foreach ( array( 'expired' => 'valid', 'refused' => 'invalid', 'server down' => 'unreachable' ) as $case => $status ) {
+	update_option( 'mlab_license_state', array( 'status' => $status, 'products' => $catalog, 'fetched_at' => 1 ) );
+	( new ReflectionProperty( mlab_license(), 'state' ) )->setValue( mlab_license(), null );
+	assert_true( ! mlab_smtp_has_pro(), "$case: no Pro" );
+	mlab_http_reset();
+	mlab_http_mock( '#api\.resend\.com/emails#', 200, array( 'id' => 'ext-main' ) );
+	assert_true( true === wp_mail( 'user@example.test', 'Betreff', 'Text' ), "$case: main route delivers" );
+	assert_same( array( 'api.resend.com' ), array_values( array_unique( array_map( static fn( $r ) => wp_parse_url( $r['url'], PHP_URL_HOST ), mlab_http_requests() ) ) ), "$case: license server is not asked" );
+	$backup = new PHPMailer\PHPMailer\PHPMailer( true );
+	$backup->setFrom( 'noreply@beispiel.ch' );
+	$backup->addAddress( 'user@example.test' );
+	$backup->Subject = 'Betreff';
+	$backup->Body    = 'Text';
+	mlab_smtp_store( array( 'fb_provider' => 'resend', 'fb_resend_api_key' => 're_backup_geheim12345' ) );
+	assert_same( true, mlab_smtp_send_resend_fallback( $backup ), "$case: backup route delivers" );
+}
+delete_option( 'mlab_license_key' );
+delete_option( 'mlab_license_state' );
 assert_true( 0 === preg_match( '/licen[cs]e|lizenz/i', (string) file_get_contents( dirname( __DIR__, 2 ) . '/inc/engine-send.php' ) . (string) file_get_contents( dirname( __DIR__, 2 ) . '/inc/engine-worker.php' ) . (string) file_get_contents( dirname( __DIR__, 2 ) . '/inc/class-mlab-smtp-mailer.php' ) ), 'the send path does not mention a licence' );
 t_finish();

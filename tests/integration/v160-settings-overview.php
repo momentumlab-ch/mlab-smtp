@@ -4,12 +4,10 @@ require dirname( __DIR__ ) . '/bootstrap-wp.php';
 require dirname( __DIR__ ) . '/lib/ui-helpers.php';
 require dirname( __DIR__ ) . '/lib/settings-helpers.php';
 ui_all_ok();
-delete_option( 'mlab_smtp_license_grant' );
 delete_option( MLAB_SMTP_ALERTS_OPTION );
 foreach ( array( 'primary', 'fallback' ) as $route ) {
 	delete_transient( mlab_smtp_domain_report_key( $route ) );
 }
-mlab_smtp_store( array( 'license_url' => 'https://license.example.com', 'license_key' => 'MLAB-test-license-12345' ) );
 
 /** DNS-Abfragen laufen immer zuerst über den Zwischenspeicher: jeder Zugriff darauf zählt als Abfrage. */
 $lookups = 0;
@@ -57,17 +55,6 @@ st_call( 'mlab_smtp_handle_domain_recheck', 'mlab_smtp_domain_recheck', array( '
 assert_contains( 'Eintrag fehlt', ui_text( ui_render( 'mlab_smtp_render_domain_checks' ) ), 'DNS: result is shown' );
 mlab_smtp_store( array( 'fb_from_email' => 'web@other.example' ) );
 assert_true( ! str_contains( ui_text( ui_render( 'mlab_smtp_render_domain_checks' ) ), 'Eintrag fehlt' ), 'DNS: a result of another sender is not shown' );
-
-// Lizenz wird täglich im Hintergrund geprüft.
-mlab_http_reset();
-mlab_http_mock( '#license\.example\.com/#', 200, array( 'products' => array( array( 'slug' => 'mlab-smtp-pro', 'unlocked' => true ) ) ) );
-mlab_smtp_license_daily();
-assert_true( mlab_smtp_has_pro(), 'daily job renews the licence' );
-mlab_smtp_store( array( 'license_url' => '', 'license_key' => '' ) );
-mlab_http_reset();
-mlab_smtp_license_daily();
-assert_same( 0, count( mlab_http_requests() ), 'without a licence nothing is sent' );
-assert_true( false !== has_action( 'mlab_smtp_daily', 'mlab_smtp_license_daily' ), 'hooked to the daily job' );
 
 // Übersicht.
 mlab_smtp_store( array( 'fb_from_email' => 'web@example.ch' ) );
@@ -134,27 +121,6 @@ $body = ui_render( 'mlab_smtp_render_settings', array( 'feedback' => 'domain' ) 
 unset( $_GET['feedback'] );
 assert_true( ! str_contains( $head, 'DNS-Meldung' ) && str_contains( substr( $body, (int) strpos( $body, 'id="mlab-s-domain"' ) ), 'DNS-Meldung' ), 'domain feedback is shown inside its section' );
 
-// Die Lizenz gilt weiter, wenn sie im Hintergrund über http statt https erneuert wird.
-mlab_smtp_store( array( 'license_url' => 'https://license.example.com', 'license_key' => 'MLAB-test-license-12345' ) );
-delete_option( 'mlab_smtp_license_grant' );
-mlab_http_reset();
-mlab_http_mock( '#license\.example\.com/#', 200, array( 'products' => array( array( 'slug' => 'mlab-smtp-pro', 'unlocked' => true ) ) ) );
-$scheme = 'https';
-$home   = static function () use ( &$scheme ): string {
-	return $scheme . '://example.test';
-};
-add_filter( 'home_url', $home );
-mlab_smtp_license_refresh();
-$scheme = 'http';
-assert_true( mlab_smtp_has_pro(), 'licence is valid for both schemes' );
-mlab_smtp_license_daily();
-$sites = array_map( static fn( $r ) => $r['args']['headers']['X-MLAB-Site'] ?? '', mlab_http_requests() );
-assert_same( array( 'https://example.test', 'https://example.test' ), $sites, 'the server always sees the same address' );
-$scheme = 'https';
-assert_true( mlab_smtp_has_pro(), 'still valid after the background renewal' );
-remove_filter( 'home_url', $home );
-
-delete_option( 'mlab_smtp_license_grant' );
 t_finish();
 
 /** Karte der Warteschlange mit der aktuellen Zusammenfassung. */
