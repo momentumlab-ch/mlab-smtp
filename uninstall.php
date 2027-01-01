@@ -67,7 +67,7 @@ function mlab_smtp_uninstall_site(): void {
 	foreach ( array( 'mlab_smtp_token_keys', 'mlab_smtp_options', 'mlab_smtp_log', 'mlab_smtp_state', 'mlab_smtp_monitor', 'mlab_smtp_days', 'mlab_smtp_days_state', 'mlab_smtp_report', 'mlab_smtp_db_version', 'mlab_smtp_hmac_key', 'mlab_smtp_migration', 'mlab_smtp_migration_lock' ) as $option ) {
 		delete_option( $option );
 	}
-	foreach ( array( 'mlab_smtp_daily', 'mlab_smtp_process_queue' ) as $hook ) {
+	foreach ( array( 'mlab_smtp_daily', 'mlab_smtp_hourly', 'mlab_smtp_process_queue' ) as $hook ) {
 		wp_clear_scheduled_hook( $hook );
 	}
 	mlab_smtp_uninstall_license();

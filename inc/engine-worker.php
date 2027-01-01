@@ -42,11 +42,12 @@ function mlab_smtp_engine_schedule(): void {
 }
 
 /**
- * Plugin deactivation: removes the daily job and the worker (including one-off events).
+ * Plugin deactivation: removes the daily job, the hourly job and the worker (including one-off events).
  */
 function mlab_smtp_engine_deactivate(): void {
 	mlab_smtp_deactivate();
 	wp_unschedule_hook( MLAB_SMTP_QUEUE_HOOK );
+	wp_unschedule_hook( MLAB_SMTP_SIGNALS_HOOK );
 }
 
 /**

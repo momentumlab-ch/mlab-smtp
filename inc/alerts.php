@@ -339,17 +339,17 @@ function mlab_smtp_alerts_on_queue_stalled( $count = 0 ): void {
 }
 
 /**
+ * Messages whose next attempt was due before this time count as stalled (30 minutes ago by default).
+ */
+function mlab_smtp_alerts_stalled_limit(): int {
+	return time() - (int) apply_filters( 'mlab_smtp_alert_stalled_after', 30 * MINUTE_IN_SECONDS );
+}
+
+/**
  * Checks for messages that are overdue for more than 30 minutes and raises queue_stalled.
  */
 function mlab_smtp_alerts_check_queue(): void {
-	$limit = time() - (int) apply_filters( 'mlab_smtp_alert_stalled_after', 30 * MINUTE_IN_SECONDS );
-	$count = (int) mlab_smtp_store_run(
-		static function () use ( $limit ) {
-			global $wpdb;
-			return $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE status IN ('queued','temp_failed') AND next_attempt_at < %d", mlab_smtp_table( 'messages' ), $limit ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- Table name from the plugin, counter query.
-		},
-		0
-	);
+	$count = mlab_smtp_store_overdue( mlab_smtp_alerts_stalled_limit() );
 	if ( $count > 0 ) {
 		mlab_smtp_alerts_on_queue_stalled( $count );
 	}

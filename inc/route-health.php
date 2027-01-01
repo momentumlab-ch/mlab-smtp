@@ -67,6 +67,7 @@ function mlab_smtp_route_health_observe( array $results, array $msg, ?int $now =
 			return;
 		}
 		$now      = $now ?? time();
+		$before   = mlab_smtp_route_signal( $now );
 		$last     = (array) end( $results );
 		$accepted = 'accepted' === $last['class'];
 		$backup   = $accepted && 'fallback' === $last['route'];
@@ -82,12 +83,14 @@ function mlab_smtp_route_health_observe( array $results, array $msg, ?int $now =
 			if ( $health['fails'] > 0 ) {
 				$health['backup'] = $backup;
 				update_option( MLAB_SMTP_ROUTE_HEALTH_OPTION, $health, false );
+				mlab_smtp_route_health_announce( $before, $now );
 			}
 			return;
 		}
 		if ( 'accepted' === $main['class'] ) {
 			if ( false !== get_option( MLAB_SMTP_ROUTE_HEALTH_OPTION, false ) ) {
 				delete_option( MLAB_SMTP_ROUTE_HEALTH_OPTION );
+				mlab_smtp_route_health_announce( $before, $now );
 			}
 			return;
 		}
@@ -111,8 +114,21 @@ function mlab_smtp_route_health_observe( array $results, array $msg, ?int $now =
 			$health['last_reject'] = $now;
 		}
 		update_option( MLAB_SMTP_ROUTE_HEALTH_OPTION, $health, false );
+		mlab_smtp_route_health_announce( $before, $now );
 	} catch ( Throwable $e ) {
 		unset( $e ); // The health record is an extra: the mail has its own result.
+	}
+}
+
+/**
+ * Announces to MomentumLab Monitor, when it is there, that the verdict about the main route changed.
+ *
+ * @param string $before Verdict before the change.
+ * @param int    $now    Current time.
+ */
+function mlab_smtp_route_health_announce( string $before, int $now ): void {
+	if ( mlab_smtp_route_signal( $now ) !== $before ) {
+		do_action( 'mlab_mon_signals_changed' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Hook of MomentumLab Monitor.
 	}
 }
 
