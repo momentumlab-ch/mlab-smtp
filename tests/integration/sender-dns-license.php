@@ -138,39 +138,11 @@ assert_same( true, mlab_smtp_send_resend_fallback( $mailer ), 'Resend backup sub
 $payload = json_decode( mlab_http_requests()[0]['args']['body'], true );
 assert_same( 'Backup <site@send.example.ch>', $payload['from'], 'Resend sends from independent backup identity' );
 
-// Existing server contract: strict product grants, secret headers, bounded offline grace.
-mlab_smtp_store( array( 'license_url' => 'https://license.example.com', 'license_key' => 'MLAB-test-license-12345' ) );
-mlab_http_reset();
-mlab_http_mock( '#license\.example\.com/wp-json/mlab-ls/v1/catalog#', 200, array( 'products' => array( array( 'slug' => 'mlab-smtp-pro', 'unlocked' => true ) ) ) );
-assert_same( true, mlab_smtp_license_refresh(), 'catalog grants existing product' );
-assert_true( mlab_smtp_has_pro(), 'valid local grant unlocks Pro' );
-$request = mlab_http_requests()[0];
-assert_same( 'MLAB-test-license-12345', $request['args']['headers']['X-MLAB-License'], 'key sent in header' );
-assert_true( ! str_contains( $request['url'], 'MLAB-test' ), 'key absent from URL' );
-assert_same( 0, $request['args']['redirection'], 'no license redirects' );
-$raw = get_option( MLAB_SMTP_OPTION );
-assert_true( ! str_contains( wp_json_encode( $raw ), 'MLAB-test-license-12345' ), 'license key encrypted at rest' );
-mlab_http_reset();
-assert_true( is_wp_error( mlab_smtp_license_refresh() ), 'offline response reported' );
-assert_true( mlab_smtp_has_pro(), 'temporary outage preserves recent grant' );
-$grant = get_option( 'mlab_smtp_license_grant' );
-$grant['checked_at'] = time() - 8 * DAY_IN_SECONDS;
-update_option( 'mlab_smtp_license_grant', $grant );
-assert_true( ! mlab_smtp_has_pro(), 'offline grace expires after seven days' );
-mlab_http_mock( '#license\.example\.com/#', 200, array( 'products' => array( array( 'slug' => 'mlab-smtp-pro', 'unlocked' => true ) ) ) );
-mlab_smtp_license_refresh();
-mlab_smtp_store( array( 'license_key' => 'changed-key' ) );
-assert_true( ! mlab_smtp_has_pro(), 'grant cannot survive a changed key' );
-mlab_smtp_store( array( 'license_key' => 'MLAB-test-license-12345' ) );
-mlab_http_mock( '#license\.example\.com/#', 200, array( 'products' => array() ) );
-mlab_smtp_license_refresh();
-assert_true( ! mlab_smtp_has_pro(), 'authoritative missing grant revokes Pro' );
-mlab_http_mock( '#license\.example\.com/#', 403, array() );
-assert_true( is_wp_error( mlab_smtp_license_refresh() ), 'denied site produces error' );
-assert_same( false, get_option( 'mlab_smtp_license_grant' ), 'denied site clears cached grant' );
+// Lizenz und Absender sind unabhängig (Lizenz selbst: v161-license.php).
+update_option( 'mlab_license_state', array( 'status' => 'invalid' ) );
 assert_same( 'info@example.ch', mlab_smtp_get( 'from_email' ), 'license changes never alter primary sender' );
 assert_same( 'site@send.example.ch', mlab_smtp_get( 'fb_from_email' ), 'license changes never alter backup sender' );
 delete_option( MLAB_SMTP_OPTION );
 delete_option( MLAB_SMTP_READINESS_OPTION );
-delete_option( 'mlab_smtp_license_grant' );
+delete_option( 'mlab_license_state' );
 t_finish();

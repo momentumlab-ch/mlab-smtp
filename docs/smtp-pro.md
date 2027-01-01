@@ -14,28 +14,37 @@ key presence only, not actual message signing. DMARC organizational-domain
 fallback uses the bundled Public Suffix List. Resend SPF/DKIM status is obtained
 with the key belonging to the route; sending-only keys produce unknown status.
 
-## Existing license server
+## License
 
-In the license server backend create an active product with slug `mlab-smtp-pro`.
-Use the existing unlock/product mechanism and grant it to a license, directly or
-through a package. No ZIP is needed for an unlock-only product. The SMTP plugin
-reads `products[].slug` and strict boolean `unlocked` from:
+Since 1.6.1 SMTP Pro uses `lib/mlab-license-client`, the library that all MomentumLab
+plugins share. There is one license key per website:
 
-`GET <configured WordPress base URL>/wp-json/mlab-ls/v1/catalog`
+- With MomentumLab Core the key is managed on its page, SMTP only links there.
+- Without Core the key is entered in the settings under «SMTP Pro». Plugins
+  installed later use the same key.
 
-Headers: `X-MLAB-License`, `X-MLAB-Site`. The key is encrypted locally with the
-existing plugin secret mechanism. No license-server signing secret belongs in
-the client: HMAC download tokens are a different server-side concern.
-The settings form requires an explicit server URL and key; no production endpoint
-is assumed. Keys are never in request URLs and redirects are disabled.
+On the license server the plugin needs the slug `mlab-smtp` with «Pro available»
+switched on. That creates the unlock `mlab-smtp-pro`, which a license or a package
+grants. `mlab_smtp_has_pro()` reads the stored answer and never makes a request.
 
-The initial Pro feature is an expandable technical DNS record view. Basic DNS
-warnings, help, rechecks and independent backup senders remain available without
-Pro. Periodic domain monitoring and email alerts are not included in this release.
+The client asks when a key is saved, on «Check again», twice a day and when the
+license server reports a change. During an outage the last good answer counts for
+seven days. No license calls occur during email delivery.
 
-The client refreshes on the settings page at most daily (hourly retry backoff).
-Transport failures retain a previous grant for at most seven days after its last
-successful check. A 401/403 or an authoritative catalog without the product
-revokes the grant. Cache binding includes the exact key, server and website.
-No license calls occur during email delivery. Disconnect removes the local
-connection; site activation management stays in the existing server backend.
+The former own key (up to 1.6.0) is taken over once on the first admin page view,
+unless the website already has a shared key. Values that are not a MomentumLab key,
+and keys for another license server, are dropped without sending them. The former
+constants `MLAB_SMTP_LICENSE_KEY` and `MLAB_SMTP_LICENSE_URL` are taken over as well.
+Replace them by `MLAB_LICENSE_KEY`: as long as they exist, a removed key comes back.
+
+Deleting the plugin removes the shared key only if no other installed MomentumLab
+plugin bundles the library. If SMTP is the only MomentumLab plugin and no key
+is stored, the background check of the library is skipped, so nothing is sent.
+
+Pro shows the technical DNS records. Basic DNS warnings, help, rechecks and the
+independent backup sender remain available without Pro. Periodic domain monitoring
+and email alerts are not included.
+
+Update the library with `bin/sync-to.sh` of the repository mlab-license-client and
+adjust `docs/licenses.md`. Never edit the copy: the newest copy on a website serves
+all MomentumLab plugins.

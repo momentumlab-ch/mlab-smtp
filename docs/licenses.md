@@ -8,6 +8,7 @@ Das Plugin steht unter **GPL-2.0-or-later** (`LICENSE`, Header `License:`).
 | Plugin Update Checker (Janis Elsts) | `lib/plugin-update-checker/` | 5.7 | MIT, Text in `lib/plugin-update-checker/license.txt` |
 | Parsedown (Emanuil Rusev), von Plugin Update Checker für `readme.txt` benutzt | `lib/plugin-update-checker/vendor/ParsedownModern.php` | 1.6.0 | MIT (Hinweis im Dateikopf, eigene Lizenzdatei liegt nicht bei) |
 | Readme-Parser (nach Mark Jaquith, angepasst) | `lib/plugin-update-checker/vendor/PucReadmeParser.php` | wie PUC | GPL-kompatibel, Teil von Plugin Update Checker |
+| MomentumLab License Client | `lib/mlab-license-client/` | 1.2.0 | GPL-2.0-or-later, Text in `lib/mlab-license-client/LICENSE` |
 | Übersetzungen von Plugin Update Checker | `lib/plugin-update-checker/languages/` | wie PUC | wie PUC |
 
 MIT ist GPL-2.0-or-later-kompatibel. Der Lizenztext und der Copyright-Hinweis von Plugin Update Checker bleiben im ZIP. Der Update-Checker wird nur im GitHub-Kanal gebraucht und entfiele bei einer Verzeichnis-Einreichung (`docs/directory-submission.md`).

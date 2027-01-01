@@ -377,6 +377,12 @@
 		feedback.scrollIntoView( { block: 'nearest' } );
 	}
 
+	// The result of a license check is shown inside its section at the end of the page.
+	var licenseNotice = root.querySelector( '#mlab-s-license .mlab-license-box .notice' );
+	if ( licenseNotice ) {
+		licenseNotice.scrollIntoView( { block: 'center' } );
+	}
+
 	// Live sender preview in wizard step 3.
 	document.querySelectorAll( '[data-mlab-preview]' ).forEach( function ( output ) {
 		var input = root.querySelector( '[name="' + output.dataset.mlabPreview + '"]' );

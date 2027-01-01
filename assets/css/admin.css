@@ -66,7 +66,8 @@
 }
 
 /* Status levels: one set of tokens for icons, pills, hints and sparklines. */
-.mlab-smtp .is-ok {
+.mlab-smtp .is-ok,
+.mlab-smtp .is-good {
 	--lv: var(--mlab-ok);
 	--lv-text: var(--mlab-ok-text);
 	--lv-soft: color-mix(in srgb, var(--mlab-ok) 9%, #fff);
@@ -2016,6 +2017,37 @@
 
 .mlab-smtp .mlab-more.is-page > .mlab-card {
 	margin-top: var(--mlab-s-2);
+}
+
+/* Shared license box (lib/mlab-license-client) */
+.mlab-smtp .mlab-license-box > * + * {
+	margin-top: var(--mlab-s-2);
+}
+
+.mlab-smtp .mlab-license-box input[type="text"] {
+	max-width: 420px;
+	width: 100%;
+}
+
+.mlab-smtp .mlab-license-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--mlab-s-1);
+	margin-top: var(--mlab-s-2);
+}
+
+.mlab-smtp .mlab-license-box .description {
+	margin-top: var(--mlab-s-2);
+}
+
+.mlab-smtp .mlab-license-badge {
+	background: var(--lv-soft);
+	border-radius: 999px;
+	color: var(--lv-text);
+	display: inline-flex;
+	font-size: var(--mlab-t-small);
+	font-weight: 600;
+	padding: 2px 10px;
 }
 
 .mlab-smtp .mlab-fb > * + * {

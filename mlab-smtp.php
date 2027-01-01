@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MomentumLab SMTP
  * Description: Sends WordPress emails via your own mail server (SMTP), Microsoft 365, Google or Resend.
- * Version: 1.6.0
+ * Version: 1.6.1
  * Requires at least: 6.4
  * Requires PHP: 8.0
  * Author: MomentumLab
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MLAB_SMTP_VERSION', '1.6.0' );
+define( 'MLAB_SMTP_VERSION', '1.6.1' );
 define( 'MLAB_SMTP_FILE', __FILE__ );
 define( 'MLAB_SMTP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MLAB_SMTP_URL', plugin_dir_url( __FILE__ ) );
@@ -31,6 +31,8 @@ foreach ( array( 'providers', 'options', 'draft', 'crypto', 'security', 'http', 
 	require_once MLAB_SMTP_DIR . 'inc/' . $mlab_smtp_module . '.php';
 }
 unset( $mlab_smtp_module );
+// Shared license client: one key per website for all MomentumLab plugins. The newest copy on the site is used.
+require_once MLAB_SMTP_DIR . 'lib/mlab-license-client/load.php';
 
 register_activation_hook( __FILE__, 'mlab_smtp_db_activate' );
 register_activation_hook( __FILE__, 'mlab_smtp_engine_schedule' );
@@ -71,15 +73,19 @@ function mlab_smtp_filter_locale( $locale, $domain ) {
 /**
  * Since WordPress 6.7 translations load just in time and the plugin_locale filter no longer decides which file is
  * used. Regional variants such as fr_CH have no file of their own, so the file of their language is used instead.
+ * The same applies to the license box, which has German files as well.
  *
  * @param string $mofile Path WordPress is about to load.
  * @param string $domain Text domain.
  */
 function mlab_smtp_filter_mofile( $mofile, $domain ) {
-	if ( 'mlab-smtp' !== $domain || is_readable( $mofile ) || ! preg_match( '/mlab-smtp-([A-Za-z_]+)\.mo$/', $mofile, $match ) ) {
+	if ( ! in_array( $domain, array( 'mlab-smtp', 'mlab-license-client' ), true ) || is_readable( $mofile ) || ! preg_match( '/^(.*' . $domain . '-)([A-Za-z_]+)\.mo$/', $mofile, $match ) ) {
 		return $mofile;
 	}
-	return MLAB_SMTP_DIR . 'languages/mlab-smtp-' . mlab_smtp_map_locale( $match[1] ) . '.mo';
+	if ( 'mlab-smtp' === $domain ) {
+		return MLAB_SMTP_DIR . 'languages/mlab-smtp-' . mlab_smtp_map_locale( $match[2] ) . '.mo';
+	}
+	return $match[1] . ( 'de' === substr( $match[2], 0, 2 ) ? 'de_DE' : mlab_smtp_map_locale( $match[2] ) ) . '.mo';
 }
 
 /**

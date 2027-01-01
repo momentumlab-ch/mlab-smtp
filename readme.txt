@@ -4,7 +4,7 @@ Tags: smtp, email, microsoft 365, gmail, resend
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -57,11 +57,11 @@ The interface is available in English, German, French and Italian. The screensho
 
 = Optional SMTP Pro licensing =
 
-Only after you connect a license in Settings, the plugin sends the license key and
-website URL to the HTTPS license server you specify. It uses the existing
-MomentumLab catalog API to unlock technical DNS records. The key is encrypted
-locally. Sending emails and using the backup route do not depend on licensing.
-The operator of your configured license server provides its terms and privacy policy.
+Without a license key the plugin sends nothing to the license server. Once a key is entered,
+here or in another MomentumLab plugin, the license key and the website URL are sent to
+https://momentumlab.ch over HTTPS, when the license is checked and twice a day in the background.
+The server answers which plugins the license includes. SMTP Pro unlocks technical DNS records.
+Sending emails and using the backup route do not depend on licensing.
 
 == Installation ==
 
@@ -168,6 +168,13 @@ In the current GitHub distribution, WordPress contacts GitHub to check the plugi
 [GitHub terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) | [GitHub privacy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
 
 == Changelog ==
+
+= 1.6.1 =
+- Fixed: SMTP Pro uses the shared license key of the website. A key entered in MomentumLab Core or another MomentumLab plugin unlocks Pro without typing it again.
+- Changed: With SMTP alone, the key is entered once under «SMTP Pro». The server address is no longer needed. A key saved in an earlier version for momentumlab.ch is taken over, unless the website already has a shared key.
+- Changed: The section names the reason when Pro is not active, for example an invalid key, a reached website limit or a license that does not include SMTP Pro.
+- Changed: The result of a license check appears inside the section instead of at the top of the page.
+- Changed: The shared key is stored like in the other MomentumLab plugins. In wp-config.php use MLAB_LICENSE_KEY instead of MLAB_SMTP_LICENSE_KEY and MLAB_SMTP_LICENSE_URL.
 
 = 1.6.0 =
 - Changed: The backup route is set up in three steps: credentials, test email, done. One button saves and checks the connection; an accepted test email switches the backup route on unless you opt out.
