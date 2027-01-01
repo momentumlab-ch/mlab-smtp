@@ -10,6 +10,8 @@ defined( 'ABSPATH' ) || exit;
 
 // Unlock slug of the Pro features on the license server.
 const MLAB_SMTP_PRO_PRODUCT = 'mlab-smtp-pro';
+// Where to ask for SMTP Pro, until there is a page to buy it.
+const MLAB_SMTP_PRO_URL = 'https://momentumlab.ch';
 
 // After the client has taken over the keys of older MomentumLab plugins (priority 10).
 add_action( 'admin_init', 'mlab_smtp_license_adopt', 20 );

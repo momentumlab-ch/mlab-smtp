@@ -53,6 +53,11 @@ function t_license_section(): string {
 	return substr( $html, (int) strpos( $html, 'id="mlab-s-license"' ) );
 }
 
+/** Ob der Bereich den Link zum Anfragen von Pro zeigt (1.6.3). */
+function t_license_offer(): bool {
+	return str_contains( t_license_section(), 'href="https://momentumlab.ch"' );
+}
+
 set_current_screen( MLAB_SMTP_SCREEN );
 ui_all_ok();
 assert_true( is_admin(), 'runs as an admin request' );
@@ -64,6 +69,7 @@ t_license_server( true );
 mlab_license()->save_key( T_SHARED );
 assert_true( mlab_smtp_has_pro(), 'the shared key of the website unlocks Pro' );
 assert_contains( 'Pro freigeschaltet', ui_text( t_license_section() ), 'settings: unlocked' );
+assert_true( ! t_license_offer(), 'Pro active: no offer' );
 
 // Alter SMTP-Schlüssel wird einmal übernommen und danach aus den Einstellungen entfernt.
 t_license_reset();
@@ -120,9 +126,11 @@ foreach ( array( 'fr_CH' => 'fr_FR', 'it_CH' => 'it_IT', 'de_AT' => 'de_DE', 'de
 // Jeder Zustand sagt, was los ist.
 t_license_reset();
 assert_contains( 'Lizenz eintragen', ui_text( t_license_section() ), 'no key' );
+assert_true( t_license_offer(), 'no key: link to momentumlab.ch' );
 t_license_server( false );
 mlab_license()->save_key( T_KEY );
 $text = ui_text( t_license_section() );
+assert_true( t_license_offer(), 'license without Pro: link to momentumlab.ch' );
 assert_contains( 'SMTP Pro nicht freigeschaltet', $text, 'valid license without SMTP Pro: summary' );
 assert_contains( 'Ihre Lizenz schaltet SMTP Pro nicht frei', $text, 'valid license without SMTP Pro: explanation' );
 t_license_server( false, 401 );
@@ -131,6 +139,7 @@ $text = ui_text( t_license_section() );
 assert_contains( 'Bitte prüfen', $text, 'refused: summary' );
 assert_contains( 'Der Lizenzschlüssel ist nicht gültig.', $text, 'refused: reason of the server' );
 assert_true( ! str_contains( $text, 'schaltet SMTP Pro nicht frei' ), 'refused: no wrong explanation' );
+assert_true( ! t_license_offer(), 'refused: no offer, the key needs a check' );
 
 // Ausfall des Servers: Pro bleibt höchstens sieben Tage.
 t_license_reset();

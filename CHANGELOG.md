@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.3
+
+- Added: Without SMTP Pro, the «SMTP Pro» section links to momentumlab.ch to request it.
+
 ## 1.6.2
 
 - Fixed: A firewall, security plugin or password protection that blocks the license check no longer switches SMTP Pro off. Pro stays active for up to seven days, as during a server outage. A refusal by the license server itself still takes effect at once.
