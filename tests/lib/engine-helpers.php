@@ -13,6 +13,7 @@ function mlab_e_reset( array $settings = array() ): void {
 	delete_option( MLAB_SMTP_OPTION );
 	delete_option( 'mlab_smtp_engine_pauses' );
 	delete_option( 'mlab_smtp_state' );
+	delete_option( 'mlab_smtp_route_health' );
 	delete_option( 'mlab_smtp_engine_last_run' );
 	mlab_t_reset_store();
 	mlab_http_reset();

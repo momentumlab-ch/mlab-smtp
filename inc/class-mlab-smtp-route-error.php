@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 class Mlab_Smtp_Route_Error extends \PHPMailer\PHPMailer\Exception {
 
 	/**
-	 * Facts about the failure: http_status, retry_after, transport, error_code, smtp_phase, smtp_code, partial, no_fallback.
+	 * Facts about the failure: http_status, retry_after, transport, error_code, smtp_phase, smtp_code, partial, no_fallback, local_failure, route_fault.
 	 *
 	 * @var array
 	 */

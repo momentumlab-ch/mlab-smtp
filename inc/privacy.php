@@ -142,6 +142,13 @@ function mlab_smtp_privacy_policy_content(): void {
 	if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
 		return;
 	}
+	wp_add_privacy_policy_content( 'MomentumLab SMTP', wp_kses_post( mlab_smtp_privacy_policy_text() ) );
+}
+
+/**
+ * HTML of the suggested text. What MomentumLab Monitor transmits is only named when that plugin is there.
+ */
+function mlab_smtp_privacy_policy_text(): string {
 	$days = max( 1, (int) mlab_smtp_get( 'log_retention' ) );
 	$text = '<h2>' . esc_html__( 'E-Mail-Versand (MomentumLab SMTP)', 'mlab-smtp' ) . '</h2>'
 		. '<p class="privacy-policy-tutorial">' . esc_html__( 'Vorschlag für Ihre Datenschutzerklärung. Passen Sie den Text an Ihre Verhältnisse an.', 'mlab-smtp' ) . '</p>'
@@ -152,5 +159,8 @@ function mlab_smtp_privacy_policy_content(): void {
 			$days
 		) . '</p>'
 		. '<p>' . esc_html__( 'Nur wenn Nachrichten im Hintergrund versendet oder wiederholt werden, liegt die fertige Nachricht samt Anhängen bis zur Annahme durch den Dienst verschlüsselt in der Datenbank und wird danach gelöscht. Auskunft und Löschung erfolgen über die Werkzeuge von WordPress für den Export und das Löschen personenbezogener Daten.', 'mlab-smtp' ) . '</p>';
-	wp_add_privacy_policy_content( 'MomentumLab SMTP', wp_kses_post( $text ) );
+	if ( function_exists( 'mlab_mon_report_soon' ) ) {
+		$text .= '<p>' . esc_html__( 'Ist auf der Website das Plugin MomentumLab Monitor aktiv, übermittelt es technische Meldungen zum Mailversand an MomentumLab: eine Kennung der Störung und eine Anzahl. Empfänger, Betreffe und Inhalte werden nicht übermittelt.', 'mlab-smtp' ) . '</p>';
+	}
+	return $text;
 }

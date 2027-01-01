@@ -177,6 +177,18 @@ function mlab_smtp_request_token( string $url, array $body ) {
 }
 
 /**
+ * Marks an error as a fault of the route itself (no sign-in possible), not of one mail. The facts already stored on the
+ * error are kept.
+ *
+ * @param WP_Error $error Error.
+ * @return WP_Error The same error.
+ */
+function mlab_smtp_route_fault_error( WP_Error $error ): WP_Error {
+	$error->add_data( array_merge( (array) $error->get_error_data(), array( 'route_fault' => true ) ) );
+	return $error;
+}
+
+/**
  * Access token from the cache, or a fresh one. The cached token is stored encrypted.
  *
  * @param string $key  Transient name.
@@ -195,7 +207,7 @@ function mlab_smtp_cached_token( string $key, string $url, array $body, bool $fr
 	}
 	$data = mlab_smtp_request_token( $url, $body );
 	if ( is_wp_error( $data ) ) {
-		return $data;
+		return mlab_smtp_route_fault_error( $data );
 	}
 	$ttl = max( 60, (int) ( $data['expires_in'] ?? 3600 ) - 120 );
 	set_transient( $key, mlab_smtp_encrypt( $data['access_token'] ), $ttl );

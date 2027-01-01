@@ -4,6 +4,7 @@
 .gitignore
 .gitattributes
 .github
+.momentumlab
 .distignore
 .DS_Store
 .idea

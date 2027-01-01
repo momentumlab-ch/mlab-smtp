@@ -4,7 +4,7 @@ Tags: smtp, email, microsoft 365, gmail, resend
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -161,6 +161,10 @@ When selected, the plugin contacts `api.resend.com` for sending and configured d
 
 If you configure an alert URL, the plugin sends masked operational alerts to that endpoint. Email bodies and attachments are not included. The endpoint is chosen by the site administrator; its operator's terms and privacy policy apply.
 
+= MomentumLab Monitor (optional) =
+
+Only if the separate plugin MomentumLab Monitor is installed and active, mail problems of your website are transmitted through it to MomentumLab (momentumlab.ch), twice a day and after a change. Each report about email sending is a code of the problem and a number, for example how many emails are waiting. Recipients, subjects, message contents and credentials are never included. Without that plugin nothing of this is transmitted.
+
 = GitHub update service =
 
 In the current GitHub distribution, WordPress contacts GitHub to check the plugin's releases and download updates. Those requests include standard connection information such as your server's IP address. Mail content and provider credentials are not sent to GitHub. The plugin details screenshot is bundled locally and does not require an external image request.
@@ -168,6 +172,11 @@ In the current GitHub distribution, WordPress contacts GitHub to check the plugi
 [GitHub terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) | [GitHub privacy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
 
 == Changelog ==
+
+= 1.8.0 =
+- Added: With the separate plugin MomentumLab Monitor, SMTP reports mail problems to it: main route failing or covered by the backup route, waiting emails, and SMTP not delivering (setup unfinished, or staging protection blocks or redirects emails). Only a code and a number are handed over.
+- Added (Pro): Faulty SPF, DKIM or DMARC records of the sender domain and an unusual number of emails are reported too.
+- Changed: The privacy policy suggestion names these reports when MomentumLab Monitor is active. Delivery does not change, and without that plugin nothing of this is transmitted.
 
 = 1.7.0 =
 - Added (Pro): Daily check of the sender domain for the main and the active backup route. If an SPF, DKIM or DMARC record that was fine is missing or wrong on two checks in a row, the notification address gets a mail that says what to do, and an all-clear once it is fixed.

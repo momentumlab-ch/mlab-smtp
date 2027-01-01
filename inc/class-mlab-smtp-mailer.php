@@ -98,6 +98,7 @@ class Mlab_Smtp_Mailer extends \PHPMailer\PHPMailer\PHPMailer {
 				'retry_after'   => (int) ( $data['retry_after'] ?? 0 ),
 				'error_code'    => '' !== $name ? $name : (string) $error->get_error_code(),
 				'local_failure' => 0 === (int) ( $data['status'] ?? 0 ) && empty( $data['transport'] ),
+				'route_fault'   => ! empty( $data['route_fault'] ),
 			)
 		);
 	}
@@ -159,7 +160,13 @@ class Mlab_Smtp_Mailer extends \PHPMailer\PHPMailer\PHPMailer {
 	 */
 	private function send_primary( string $provider ): void {
 		if ( ! mlab_smtp_has_credentials() ) {
-			$this->fail( mlab_smtp_credentials_error(), array( 'local_failure' => true ) );
+			$this->fail(
+				mlab_smtp_credentials_error(),
+				array(
+					'local_failure' => true,
+					'route_fault'   => true,
+				)
+			);
 		}
 		if ( ! mlab_smtp_provider_def( $provider )['api'] ) {
 			$this->send_smtp_primary();

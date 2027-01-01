@@ -40,8 +40,8 @@ stable=$(grep -m1 -i '^Stable tag:' "$P/readme.txt" 2>/dev/null | sed 's/^[^:]*:
 [ -n "$stable" ] && [ "$stable" = "$(hdr Version)" ] && pass "Stable tag = Version" || fail "Stable tag '$stable' passt nicht zur Version '$(hdr Version)'"
 
 # 2. Verbotene Pfade
-bad=$(grep -E '(^|/)(tests|bin|docs|\.git|\.github|node_modules|dist)(/|$)|^[^/]+/vendor(/|$)|(^|/)vendor/bin(/|$)|(^|/)(composer\.(json|lock)|package(-lock)?\.json|phpcs\.xml[^/]*|\.distignore|\.gitignore|wp-config[^/]*\.php|\.env[^/]*)$|\.(log|map|zip|orig|rej|swp)$|~$|(^|/)\.DS_Store$' "$TMP/list.txt" || true)
-[ -z "$bad" ] && pass "keine verbotenen Pfade (tests, bin, docs, .git, node_modules, vendor, Konfigurationsdateien)" || { fail "verbotene Pfade im ZIP:"; echo "$bad" | sed 's/^/      /'; }
+bad=$(grep -E '(^|/)(tests|bin|docs|\.git|\.github|\.momentumlab|node_modules|dist)(/|$)|^[^/]+/vendor(/|$)|(^|/)vendor/bin(/|$)|(^|/)(composer\.(json|lock)|package(-lock)?\.json|phpcs\.xml[^/]*|\.distignore|\.gitignore|wp-config[^/]*\.php|\.env[^/]*)$|\.(log|map|zip|orig|rej|swp)$|~$|(^|/)\.DS_Store$' "$TMP/list.txt" || true)
+[ -z "$bad" ] && pass "keine verbotenen Pfade (tests, bin, docs, .git, .momentumlab, node_modules, vendor, Konfigurationsdateien)" || { fail "verbotene Pfade im ZIP:"; echo "$bad" | sed 's/^/      /'; }
 exe=$(unzip -Z "$ZIP" | awk '$1 ~ /^-..x/ {print $NF}' | head -5)
 [ -z "$exe" ] && pass "keine ausführbaren Dateien" || { fail "ausführbare Dateien:"; echo "$exe" | sed 's/^/      /'; }
 

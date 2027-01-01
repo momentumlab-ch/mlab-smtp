@@ -244,7 +244,7 @@ function mlab_smtp_google_disconnect(): void {
 function mlab_smtp_google_token( bool $fresh = false ) {
 	$refresh = (string) mlab_smtp_get( 'google_refresh_token' );
 	if ( '' === $refresh ) {
-		return new WP_Error( 'mlab_smtp_google_unlinked', __( 'Google ist noch nicht verbunden. Bitte unter «Einstellungen» die Verbindung mit Google herstellen.', 'mlab-smtp' ) );
+		return mlab_smtp_route_fault_error( new WP_Error( 'mlab_smtp_google_unlinked', __( 'Google ist noch nicht verbunden. Bitte unter «Einstellungen» die Verbindung mit Google herstellen.', 'mlab-smtp' ) ) );
 	}
 	$key = mlab_smtp_token_key( 'google', array( (string) mlab_smtp_get( 'google_client_id' ), (string) mlab_smtp_get( 'google_client_secret' ), $refresh ) );
 	return mlab_smtp_cached_token(

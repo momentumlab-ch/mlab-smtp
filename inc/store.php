@@ -1031,6 +1031,36 @@ function mlab_smtp_store_counts(): array {
 }
 
 /**
+ * Number of waiting messages whose next attempt was due before a time.
+ *
+ * @param int $limit Timestamp.
+ */
+function mlab_smtp_store_overdue( int $limit ): int {
+	return (int) mlab_smtp_store_run(
+		static function () use ( $limit ) {
+			global $wpdb;
+			return $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE status IN ('queued','temp_failed') AND next_attempt_at < %d", mlab_smtp_table( 'messages' ), $limit ) );
+		},
+		0
+	);
+}
+
+/**
+ * Number of waiting messages created before a time, whenever their next attempt is due.
+ *
+ * @param int $before Timestamp.
+ */
+function mlab_smtp_store_waiting( int $before ): int {
+	return (int) mlab_smtp_store_run(
+		static function () use ( $before ) {
+			global $wpdb;
+			return $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE status IN ('queued','temp_failed') AND created_at < %d", mlab_smtp_table( 'messages' ), $before ) );
+		},
+		0
+	);
+}
+
+/**
  * Messages per day, added up by the database: one row per day with totals, problems and the share of the period since $since.
  *
  * @param int[] $starts Start of each day as timestamp, oldest first.
