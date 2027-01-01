@@ -40,6 +40,11 @@ final class State {
 	public const PING_INTERVAL = 60;
 
 	/**
+	 * Every error code of the license server starts with this.
+	 */
+	private const SERVER_CODE = 'mlab_ls_';
+
+	/**
 	 * Empty state with all keys.
 	 *
 	 * @return array{status:string,message:string,products:array,fetched_at:int,failed_at:int,last_ok:int}
@@ -79,7 +84,6 @@ final class State {
 	 * @param string $fallback Message when the server sent none.
 	 */
 	public static function after_response( array $state, int $code, $body, int $now, string $fallback ): array {
-		$message = is_array( $body ) && isset( $body['message'] ) ? (string) $body['message'] : '';
 		if ( 200 === $code && is_array( $body ) && isset( $body['products'] ) && is_array( $body['products'] ) ) {
 			return array_merge(
 				$state,
@@ -93,9 +97,11 @@ final class State {
 				)
 			);
 		}
+		$from_server        = self::is_server_error( $body );
+		$message            = $from_server && is_string( $body['message'] ?? null ) ? $body['message'] : '';
 		$state['failed_at'] = $now;
 		$state['message']   = '' !== $message ? $message : $fallback;
-		if ( 401 === $code || 403 === $code ) {
+		if ( $from_server && ( 401 === $code || 403 === $code ) ) {
 			// The list stays visible (e.g. "on request" cards), but nothing is unlocked any more.
 			$state['status']   = self::INVALID;
 			$state['products'] = array_map(
@@ -106,6 +112,16 @@ final class State {
 		}
 		$state['status'] = self::UNREACHABLE;
 		return $state;
+	}
+
+	/**
+	 * Whether the license server itself sent this error. A firewall, a security plugin or a password protection in
+	 * front of it also answers 401 or 403, but says nothing about the license, so that counts as an outage.
+	 *
+	 * @param mixed $body Decoded JSON body.
+	 */
+	private static function is_server_error( $body ): bool {
+		return is_array( $body ) && is_string( $body['code'] ?? null ) && str_starts_with( $body['code'], self::SERVER_CODE );
 	}
 
 	/**

@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Client {
 
-	public const VERSION = '1.2.0';
+	public const VERSION = '1.2.1';
 
 	private const OPTION_KEY   = 'mlab_license_key';
 	private const OPTION_STATE = 'mlab_license_state';

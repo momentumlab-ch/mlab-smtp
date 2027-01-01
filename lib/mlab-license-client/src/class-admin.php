@@ -87,7 +87,7 @@ final class Admin {
 		if ( '' === $key ) {
 			$this->finish( 'success', __( 'The license key has been removed.', 'mlab-license-client' ) );
 		}
-		$this->finish_with_state( __( 'The license key is saved and active.', 'mlab-license-client' ) );
+		$this->finish_with_state( __( 'The license key has been saved and checked.', 'mlab-license-client' ) );
 	}
 
 	/**
@@ -150,7 +150,8 @@ final class Admin {
 	}
 
 	/**
-	 * Finishes with the server message when the key is not valid, else with $success.
+	 * Finishes with the server message when the key is not valid, else with $success. An accepted key does not say
+	 * which products it unlocks (the license may have ended); the status line of the box does.
 	 *
 	 * @param string $success Message for a valid license.
 	 */

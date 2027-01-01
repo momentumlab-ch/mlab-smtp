@@ -4,7 +4,7 @@ Tags: smtp, email, microsoft 365, gmail, resend
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.6.1
+Stable tag: 1.6.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -168,6 +168,10 @@ In the current GitHub distribution, WordPress contacts GitHub to check the plugi
 [GitHub terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) | [GitHub privacy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
 
 == Changelog ==
+
+= 1.6.2 =
+- Fixed: A firewall, security plugin or password protection that blocks the license check no longer switches SMTP Pro off. Pro stays active for up to seven days, as during a server outage. A refusal by the license server itself still takes effect at once.
+- Changed: After saving a key, the message says that it has been saved and checked. Whether Pro is active is shown by the status.
 
 = 1.6.1 =
 - Fixed: SMTP Pro uses the shared license key of the website. A key entered in MomentumLab Core or another MomentumLab plugin unlocks Pro without typing it again.
