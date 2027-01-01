@@ -2,7 +2,7 @@
 Contributors: momentumlab
 Tags: smtp, email, microsoft 365, gmail, resend
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
 Stable tag: 1.5.4
 License: GPLv2 or later
@@ -181,6 +181,7 @@ In the current GitHub distribution, WordPress contacts GitHub to check the plugi
 - Fixed: Error advice names missing fields and no longer gives SMTP port tips for Microsoft 365, Google and Resend.
 - Fixed: E-mail addresses with typing errors are rejected instead of being changed silently.
 - Fixed: Step label of the backup setup and the encryption choice are readable on small phones.
+- Mit WordPress 7.2 getestet.
 
 = 1.5.3 =
 - Added: Separate backup sender address, name and reply address for SMTP and Resend, including a route-specific envelope sender.
