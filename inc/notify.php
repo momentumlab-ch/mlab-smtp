@@ -55,9 +55,10 @@ function mlab_smtp_notify_recipient(): string {
  * @param string $subject       Subject.
  * @param string $message       Plain text body.
  * @param bool   $avoid_primary True when the primary route is failing.
+ * @param string $to            Recipient, empty for the notification address.
  * @return bool True when sent.
  */
-function mlab_smtp_send_notification( string $subject, string $message, bool $avoid_primary ): bool {
+function mlab_smtp_send_notification( string $subject, string $message, bool $avoid_primary, string $to = '' ): bool {
 	$modes = array( '' );
 	if ( $avoid_primary ) {
 		$modes = mlab_smtp_fallback_ready() ? array( 'fallback_only', 'bypass' ) : array( 'bypass' );
@@ -66,7 +67,7 @@ function mlab_smtp_send_notification( string $subject, string $message, bool $av
 		if ( '' !== $mode ) {
 			mlab_smtp_flag( $mode, true );
 		}
-		$sent = wp_mail( mlab_smtp_notify_recipient(), $subject, $message );
+		$sent = wp_mail( '' !== $to ? $to : mlab_smtp_notify_recipient(), $subject, $message );
 		mlab_smtp_flag( 'fallback_only', false );
 		mlab_smtp_bypass( false );
 		if ( $sent ) {

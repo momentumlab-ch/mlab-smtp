@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-foreach ( array( 'components', 'domain-view', 'license-view', 'handlers', 'rest', 'overview', 'wizard', 'resend-view', 'queue-view', 'log-view', 'settings-view', 'fallback-flow', 'fallback-actions', 'foreign-notices' ) as $mlab_smtp_admin_file ) {
+foreach ( array( 'components', 'domain-view', 'license-view', 'handlers', 'rest', 'overview', 'wizard', 'resend-view', 'queue-view', 'log-view', 'log-export', 'settings-view', 'fallback-flow', 'fallback-actions', 'foreign-notices' ) as $mlab_smtp_admin_file ) {
 	require_once MLAB_SMTP_DIR . 'inc/admin/' . $mlab_smtp_admin_file . '.php';
 }
 unset( $mlab_smtp_admin_file );
@@ -53,6 +53,18 @@ function mlab_smtp_guard( string $action ): void {
 		wp_die( esc_html__( 'Dafür fehlt die Berechtigung.', 'mlab-smtp' ), '', array( 'response' => 403 ) );
 	}
 	check_admin_referer( $action );
+}
+
+/**
+ * Like mlab_smtp_guard(), for a function of SMTP Pro.
+ *
+ * @param string $action Nonce action.
+ */
+function mlab_smtp_guard_pro( string $action ): void {
+	mlab_smtp_guard( $action );
+	if ( ! mlab_smtp_has_pro() ) {
+		wp_die( esc_html__( 'Diese Funktion gehört zu SMTP Pro.', 'mlab-smtp' ), '', array( 'response' => 403 ) );
+	}
 }
 
 /**

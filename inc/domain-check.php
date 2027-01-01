@@ -105,9 +105,10 @@ function mlab_smtp_domain_dkim( string $host, bool $fresh ): string {
  *
  * @param string $route primary or fallback.
  * @param bool   $fresh Bypass local DNS and provider caches.
+ * @param bool   $verify Ask Resend to verify an unconfirmed domain again (only with $fresh).
  * @return array
  */
-function mlab_smtp_domain_report( string $route, bool $fresh = false ): array {
+function mlab_smtp_domain_report( string $route, bool $fresh = false, bool $verify = true ): array {
 	$route    = 'fallback' === $route ? 'fallback' : 'primary';
 	$sender   = mlab_smtp_sender_for_route( $route );
 	$domain   = mlab_smtp_domain_of( $sender['email'] );
@@ -153,9 +154,9 @@ function mlab_smtp_domain_report( string $route, bool $fresh = false ): array {
 	}
 	if ( 'resend' === $provider ) {
 		// Resend manages SPF on its return-path domain, which need not match the visible From domain.
-		$callback       = static function () use ( $domain, $fresh ): array {
+		$callback       = static function () use ( $domain, $fresh, $verify ): array {
 			$state = mlab_smtp_resend_domain_state( $domain, $fresh, true );
-			if ( $fresh && '' !== $state['id'] && in_array( $state['state'], array( 'pending', 'failed', 'partial' ), true ) ) {
+			if ( $fresh && $verify && '' !== $state['id'] && in_array( $state['state'], array( 'pending', 'failed', 'partial' ), true ) ) {
 				mlab_smtp_resend_verify( $state['id'] );
 			}
 			return $state;
@@ -183,10 +184,11 @@ function mlab_smtp_domain_report_key( string $route ): string {
 /**
  * Asks DNS and the provider again and keeps the report for the pages that must not wait for a network answer.
  *
- * @param string $route primary or fallback.
+ * @param string $route  primary or fallback.
+ * @param bool   $verify Ask Resend to verify an unconfirmed domain again.
  */
-function mlab_smtp_domain_recheck( string $route ): void {
-	set_transient( mlab_smtp_domain_report_key( $route ), mlab_smtp_domain_report( $route, true ), MONTH_IN_SECONDS );
+function mlab_smtp_domain_recheck( string $route, bool $verify = true ): void {
+	set_transient( mlab_smtp_domain_report_key( $route ), mlab_smtp_domain_report( $route, true, $verify ), MONTH_IN_SECONDS );
 }
 
 /**

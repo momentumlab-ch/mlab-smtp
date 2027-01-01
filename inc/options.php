@@ -31,7 +31,7 @@ function mlab_smtp_secret_keys(): array {
  * @return string[]
  */
 function mlab_smtp_checkbox_keys(): array {
-	return array( 'force_from', 'smtp_auth', 'fallback_enabled', 'fb_smtp_auth', 'notify_enabled', 'log_enabled', 'retry_in_background', 'unclear_failover', 'queue_unclear_failover' );
+	return array( 'force_from', 'smtp_auth', 'fallback_enabled', 'fb_smtp_auth', 'notify_enabled', 'report_enabled', 'log_enabled', 'retry_in_background', 'unclear_failover', 'queue_unclear_failover' );
 }
 
 /**
@@ -100,6 +100,8 @@ function mlab_smtp_defaults(): array {
 		'notify_enabled'           => 1,
 		'notify_email'             => '',
 		'notify_mode'              => 'instant',
+		'report_enabled'           => 0,
+		'report_email'             => '',
 		'log_enabled'              => 1,
 		'log_retention'            => 30,
 		'delivery_mode'            => 'sync',
@@ -389,7 +391,7 @@ function mlab_smtp_sanitize_field( string $key, $raw, $fallback ) {
 	if ( str_ends_with( $key, '_port' ) ) {
 		return absint( $raw ) > 0 && absint( $raw ) <= 65535 ? absint( $raw ) : $fallback;
 	}
-	if ( in_array( $key, array( 'from_email', 'reply_to', 'notify_email', 'fb_from_email', 'fb_reply_to' ), true ) ) {
+	if ( in_array( $key, array( 'from_email', 'reply_to', 'notify_email', 'report_email', 'fb_from_email', 'fb_reply_to' ), true ) ) {
 		return mlab_smtp_sanitize_email_field( $key, $raw );
 	}
 	if ( 'm365_secret_expires' === $key ) {
@@ -467,6 +469,7 @@ function mlab_smtp_sanitize_email_field( string $key, string $raw ) {
 		'from_email'    => __( 'Absender-Adresse', 'mlab-smtp' ),
 		'reply_to'      => __( 'Antwortadresse', 'mlab-smtp' ),
 		'notify_email'  => __( 'Adresse für Benachrichtigungen', 'mlab-smtp' ),
+		'report_email'  => __( 'Zusätzliche Adresse für den Monatsbericht', 'mlab-smtp' ),
 	);
 	/* translators: 1: field name, 2: the entered value */
 	return new WP_Error( 'mlab_smtp_email', sprintf( __( '«%2$s» ist keine gültige E-Mail-Adresse (%1$s). Der bisherige Wert bleibt erhalten. Bitte im Format name@beispiel.ch eingeben.', 'mlab-smtp' ), $labels[ $key ], sanitize_text_field( $raw ) ) );

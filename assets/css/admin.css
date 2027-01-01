@@ -891,6 +891,10 @@
 	margin-top: 0;
 }
 
+.mlab-smtp .mlab-set-body .mlab-fields + .mlab-switch {
+	margin-top: var(--mlab-s-3);
+}
+
 .mlab-smtp .mlab-savebar {
 	background: rgb(255 255 255 / 0.92);
 	border: 1px solid var(--mlab-line);
@@ -1456,6 +1460,14 @@
 
 	.mlab-smtp .mlab-foot {
 		flex-wrap: nowrap;
+	}
+
+	.mlab-smtp .mlab-foot-log {
+		flex-wrap: wrap;
+	}
+
+	.mlab-smtp .mlab-foot-log p {
+		flex-basis: 100%;
 	}
 
 	.mlab-smtp .mlab-wiz .mlab-foot .button-primary {

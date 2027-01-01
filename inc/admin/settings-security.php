@@ -31,6 +31,7 @@ function mlab_smtp_set_actions(): array {
 	return array(
 		'staging-confirm'  => 'mlab_smtp_staging_confirm',
 		'alert-test'       => 'mlab_smtp_alert_test',
+		'report-test'      => 'mlab_smtp_report_test',
 		'support-report'   => 'mlab_smtp_support_report',
 		'reencrypt'        => 'mlab_smtp_reencrypt',
 		'fallback-disable' => 'mlab_smtp_fallback_disable',
