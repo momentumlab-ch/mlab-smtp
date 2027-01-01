@@ -153,7 +153,7 @@
 		var area = resultAreaFor( button );
 		var done = setBusy( button, area, t.checking );
 		var form = button.closest( 'form' );
-		api( 'save', { group: container.dataset.group, fields: collect( container ) } ).then( function ( saved ) {
+		api( 'save', { group: container.dataset.group, fields: collect( container ), provider: providerOf( form ) } ).then( function ( saved ) {
 			if ( ! saved.ok ) {
 				return saved;
 			}
@@ -177,7 +177,7 @@
 		var container = button.closest( '[data-mlab-fields]' );
 		var area = resultAreaFor( button );
 		var done = setBusy( button, area, t.saving );
-		api( 'save', { group: 'google', fields: collect( container ) } ).then( function ( saved ) {
+		api( 'save', { group: 'google', fields: collect( container ), provider: 'google' } ).then( function ( saved ) {
 			if ( saved.ok ) {
 				window.location.href = button.dataset.url;
 				return;

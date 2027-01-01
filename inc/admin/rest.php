@@ -22,14 +22,18 @@ function mlab_smtp_route_definitions(): array {
 		'/save'  => array(
 			'callback' => 'mlab_smtp_rest_save',
 			'args'     => array(
-				'group'  => array(
+				'group'    => array(
 					'type'     => 'string',
 					'required' => true,
 					'enum'     => array_merge( mlab_smtp_choices()['provider'], array( 'sender', 'fallback' ) ),
 				),
-				'fields' => array(
+				'fields'   => array(
 					'type'     => 'object',
 					'required' => true,
+				),
+				'provider' => array(
+					'type' => 'string',
+					'enum' => mlab_smtp_choices()['provider'],
 				),
 			),
 		),
@@ -90,12 +94,15 @@ function mlab_smtp_rest_permission(): bool {
 }
 
 /**
- * POST /save: saves one key group.
+ * POST /save: saves one key group. The wizard passes its provider and saves into the draft.
  *
- * @param WP_REST_Request $request Request with group and fields.
+ * @param WP_REST_Request $request Request with group, fields and optional provider.
  */
 function mlab_smtp_rest_save( WP_REST_Request $request ): array {
-	$errors = mlab_smtp_save_group( (string) $request['group'], (array) $request['fields'] );
+	$errors = mlab_smtp_with_draft(
+		(string) $request['provider'],
+		static fn(): array => mlab_smtp_save_group( (string) $request['group'], (array) $request['fields'] )
+	);
 	return array(
 		'ok'      => ! $errors,
 		'message' => implode( ' ', $errors ),
@@ -109,7 +116,7 @@ function mlab_smtp_rest_save( WP_REST_Request $request ): array {
  */
 function mlab_smtp_rest_check( WP_REST_Request $request ): array {
 	$route = (string) $request['route'];
-	return mlab_smtp_with_provider(
+	return mlab_smtp_with_draft(
 		(string) $request['provider'],
 		static function () use ( $route ): array {
 			return mlab_smtp_run_check( $route );
@@ -124,7 +131,7 @@ function mlab_smtp_rest_check( WP_REST_Request $request ): array {
  */
 function mlab_smtp_rest_test( WP_REST_Request $request ): array {
 	$to = (string) $request['to'];
-	return mlab_smtp_with_provider(
+	return mlab_smtp_with_draft(
 		(string) $request['provider'],
 		static function () use ( $to ): array {
 			return mlab_smtp_run_test_request( $to );
@@ -154,7 +161,12 @@ function mlab_smtp_run_check( string $route ): array {
 			'detail'  => '',
 		);
 	}
-	$texts = mlab_smtp_route_error_texts( $result->get_error_message(), $route );
+	$texts = 'mlab_smtp_incomplete' === $result->get_error_code()
+		? array(
+			'message' => $result->get_error_message(),
+			'detail'  => '',
+		)
+		: mlab_smtp_route_error_texts( $result->get_error_message(), $route );
 	return array(
 		'ok'      => false,
 		'message' => $texts['message'],
@@ -183,7 +195,7 @@ function mlab_smtp_check_success_text( string $route ): string {
  * @return array{ok:bool, message:string, detail:string}
  */
 function mlab_smtp_run_test_request( string $to ): array {
-	$to = sanitize_email( $to );
+	$to = mlab_smtp_clean_email( $to );
 	if ( '' === $to ) {
 		return array(
 			'ok'      => false,

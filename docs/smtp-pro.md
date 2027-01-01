@@ -1,6 +1,6 @@
 # SMTP Pro and sender domains
 
-Release 1.5.3 keeps delivery independent of licensing. Main and backup routes each
+Since release 1.5.3, delivery is independent of licensing. Main and backup routes each
 have their own sender identity, DNS report, selector and recheck control. Empty
 backup identity fields inherit primary settings for existing installations.
 An explicit backup Reply-To overrides contact-form replies; leaving it empty

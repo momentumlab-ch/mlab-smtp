@@ -145,7 +145,12 @@ function mlab_smtp_engine_process( array $row ): string {
 		return mlab_smtp_engine_settle_final( $row, $token, 'failed', $text, 'permanent' );
 	}
 	if ( function_exists( 'mlab_smtp_staging_blocks_stored' ) && mlab_smtp_staging_blocks_stored( $snapshot ) ) {
-		return mlab_smtp_engine_settle_final( $row, $token, 'blocked', __( 'Staging-Schutz: Nachricht stammt aus einer anderen Umgebung und wurde nicht gesendet.', 'mlab-smtp' ), 'permanent' );
+		// A mail of this site keeps its content, and a person may retry it. Copied mails of another site are emptied.
+		$own  = mlab_smtp_staging_is_own( (string) ( $snapshot['origin'] ?? '' ) );
+		$text = $own
+			? __( 'Staging-Schutz: Die Mail wurde nicht gesendet. Sobald der Versand freigegeben ist, können Sie sie erneut versuchen.', 'mlab-smtp' )
+			: __( 'Staging-Schutz: Nachricht stammt aus einer anderen Umgebung und wurde nicht gesendet.', 'mlab-smtp' );
+		return mlab_smtp_engine_settle_final( $row, $token, 'blocked', $text, 'permanent', $own );
 	}
 	/**
 	 * Lets an extension hold a queued message back. Return false or a WP_Error to postpone it by five minutes.
@@ -229,14 +234,16 @@ function mlab_smtp_engine_hold( int $id, string $token, int $next, string $text 
  *
  * @param array  $row    Claimed row.
  * @param string $token  Lock token.
- * @param string $status failed or unclear.
+ * @param string $status failed, unclear or blocked.
  * @param string $text   Error text.
  * @param string $kind   Error class.
+ * @param bool   $keep   Keep the content of a blocked message for a manual retry.
  */
-function mlab_smtp_engine_settle_final( array $row, string $token, string $status, string $text, string $kind ): string {
+function mlab_smtp_engine_settle_final( array $row, string $token, string $status, string $text, string $kind, bool $keep = false ): string {
 	$fields = array(
-		'last_error'  => $text,
-		'error_class' => $kind,
+		'last_error'   => $text,
+		'error_class'  => $kind,
+		'keep_payload' => $keep,
 	);
 	if ( ! mlab_smtp_store_complete( (int) $row['id'], $token, $status, $fields ) ) {
 		return 'lost';
@@ -503,13 +510,14 @@ function mlab_smtp_engine_requeue( int $id, string $from, int $resend = 0 ) {
 }
 
 /**
- * Manual action: tries a failed message again.
+ * Manual action: tries a failed message again, or one the staging protection held back.
  *
  * @param int $id Message id.
  * @return true|WP_Error
  */
 function mlab_smtp_engine_manual_retry( int $id ) {
-	return mlab_smtp_engine_requeue( $id, 'failed' );
+	$from = 'blocked' === ( mlab_smtp_store_get( $id )['status'] ?? '' ) ? 'blocked' : 'failed';
+	return mlab_smtp_engine_requeue( $id, $from );
 }
 
 /**

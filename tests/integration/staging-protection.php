@@ -145,8 +145,8 @@ assert_same( 'die:403', sp_post( 'mlab_smtp_staging_handle_save', array( 'mode' 
 assert_same( 'redirect', sp_post( 'mlab_smtp_staging_handle_save', array( 'mode' => 'block' ), 'mlab_smtp_staging_save' ), 'save with nonce' );
 assert_same( 'block', mlab_smtp_staging_get()['mode'], 'save handler stored the mode' );
 
-// Notice on a non-plugin admin screen.
-sp_reset( array( 'mode' => 'block' ) );
+// Notice on a non-plugin admin screen (detected copy: only there the confirmation lifts the block).
+sp_reset( array( 'fingerprint' => hash( 'sha256', 'https://old.example' ) ) );
 set_current_screen( 'dashboard' );
 ob_start();
 do_action( 'admin_notices' );

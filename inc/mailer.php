@@ -52,15 +52,14 @@ function mlab_smtp_intercepting(): bool {
 
 /**
  * True when the result of the current mail belongs in the log and the state.
- * Test mails of the wizard (force flag) while the plugin is not configured, or for a draft provider that
- * is not the live one, are neither recorded nor notified; they only return their result.
+ * Test mails of the wizard (force flag) while the plugin is not configured, or with a draft that
+ * is not live, are neither recorded nor notified; they only return their result.
  */
 function mlab_smtp_tracking(): bool {
 	if ( ! mlab_smtp_intercepting() || mlab_smtp_flag( 'fallback_only' ) || mlab_smtp_flag( 'quiet' ) ) {
 		return false;
 	}
-	$draft = '' !== mlab_smtp_provider_override() && mlab_smtp_provider_override() !== (string) ( mlab_smtp_get_all()['provider'] ?? '' );
-	return ! ( mlab_smtp_flag( 'force' ) && ( ! mlab_smtp_is_configured() || $draft ) );
+	return ! ( mlab_smtp_flag( 'force' ) && ( ! mlab_smtp_is_configured() || mlab_smtp_is_draft() ) );
 }
 
 /**

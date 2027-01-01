@@ -135,7 +135,8 @@ function mlab_smtp_engine_begin( $mailer ): array {
  */
 function mlab_smtp_engine_deliver( $mailer ): bool {
 	$msg = mlab_smtp_engine_begin( $mailer );
-	if ( $msg['track'] && 'queue' === mlab_smtp_engine_mode() && mlab_smtp_engine_enqueue_new( $mailer, $msg ) ) {
+	// A test mail (force) is sent right away: it must report what the provider answers.
+	if ( $msg['track'] && ! mlab_smtp_flag( 'force' ) && 'queue' === mlab_smtp_engine_mode() && mlab_smtp_engine_enqueue_new( $mailer, $msg ) ) {
 		return true;
 	}
 	mlab_smtp_engine_open_row( $mailer, $msg );
@@ -176,13 +177,18 @@ function mlab_smtp_engine_open_row( $mailer, array &$msg ): void {
  *
  * @param Mlab_Smtp_Mailer $mailer Prepared mailer (sync) or the one rebuilt from the snapshot (worker).
  * @param array            $msg    Message context.
- * @param callable|null    $mailer_for Returns the mailer for a route (worker: a fresh one per route), null to reuse $mailer.
+ * @param callable|null    $mailer_for Returns the mailer for a route (worker: a fresh one per route), null to use $mailer. The fallback then
+ *                                     works on a copy, because it changes sender, reply address and SMTP settings.
  * @return array[] Results per route.
  */
 function mlab_smtp_engine_run_routes( $mailer, array &$msg, ?callable $mailer_for = null ): array {
 	$results = array();
 	foreach ( $msg['routes'] as $route ) {
-		$m         = $mailer_for ? $mailer_for( $route ) : $mailer;
+		if ( $mailer_for ) {
+			$m = $mailer_for( $route );
+		} else {
+			$m = 'fallback' === $route['route'] ? clone $mailer : $mailer;
+		}
 		$result    = mlab_smtp_engine_try_route( $m, $msg, $route );
 		$results[] = $result;
 		if ( 'accepted' === $result['class'] || ! mlab_smtp_engine_may_continue( $result, (string) $msg['mode'] ) ) {
@@ -294,13 +300,13 @@ function mlab_smtp_engine_try_route( $mailer, array $msg, array $route ): array 
 }
 
 /**
- * Overall class of failed results: unclear before partial before temporary before permanent.
+ * Overall class of failed results: partial (never repeated, some recipients have the mail) before unclear before temporary before permanent.
  *
  * @param array[] $results Results of all routes tried.
  */
 function mlab_smtp_engine_overall_class( array $results ): string {
 	$classes = array_column( $results, 'class' );
-	foreach ( array( 'unclear', 'partial', 'temporary' ) as $class ) {
+	foreach ( array( 'partial', 'unclear', 'temporary' ) as $class ) {
 		if ( in_array( $class, $classes, true ) ) {
 			return $class;
 		}
@@ -610,7 +616,7 @@ function mlab_smtp_engine_rounds( array $attempts ): int {
  * @return bool True when the message was queued.
  */
 function mlab_smtp_engine_retry_in_background( $mailer, array $msg, array $o ): bool {
-	if ( ! $msg['track'] || ! mlab_smtp_get( 'retry_in_background' ) || ! $o['retryable'] || max( 1, (int) mlab_smtp_get( 'max_attempts' ) ) < 2 ) {
+	if ( ! $msg['track'] || mlab_smtp_flag( 'force' ) || ! mlab_smtp_get( 'retry_in_background' ) || ! $o['retryable'] || max( 1, (int) mlab_smtp_get( 'max_attempts' ) ) < 2 ) {
 		return false;
 	}
 	$snapshot = mlab_smtp_engine_snapshot( $mailer );

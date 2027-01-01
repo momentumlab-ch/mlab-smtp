@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.5.4
+
+- Changed: On a site that already sends, the setup wizard keeps new credentials and the new sender as a draft. They go live only after an accepted test mail and «finish»; until then mail keeps using the previous connection. The draft can be discarded.
+- Fixed: Test mails are always sent immediately and report the real answer of the provider, also with the queue or background retry switched on.
+- Fixed: Staging protection no longer treats http and https of the same address as a copy of the site.
+- Changed: Queued mail of the same site that staging protection stops keeps its content for 7 days and can be retried manually. Mail copied from another site is still emptied.
+- Fixed: The staging confirmation button appears only when it lifts the block.
+- Fixed: The backup route no longer changes sender, envelope sender or reply address of background retries and following mails.
+- Fixed: The backup route now takes over after a clear SMTP rejection of the message content (4xx or 5xx after DATA).
+- Fixed: A partly accepted message is never retried automatically and is listed as a problem in the log.
+- Fixed: Error advice names missing fields and no longer gives SMTP port tips for Microsoft 365, Google and Resend.
+- Fixed: E-mail addresses with typing errors are rejected instead of being changed silently.
+- Fixed: Step label of the backup setup and the encryption choice are readable on small phones.
+
 ## 1.5.3
 
 - Added: Separate backup sender address, name and reply address for SMTP and Resend, including a route-specific envelope sender.

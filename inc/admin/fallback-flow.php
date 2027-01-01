@@ -450,7 +450,7 @@ function mlab_smtp_fallback_post_domain( array $input, string $action ): int {
  * @return int Next step.
  */
 function mlab_smtp_fallback_post_test( array $input ): int {
-	$to = sanitize_email( (string) ( $input['to'] ?? '' ) );
+	$to = mlab_smtp_clean_email( (string) ( $input['to'] ?? '' ) );
 	if ( '' === $to ) {
 		mlab_smtp_flash( 'error', __( 'Bitte geben Sie eine gültige E-Mail-Adresse ein.', 'mlab-smtp' ) );
 		return 6;

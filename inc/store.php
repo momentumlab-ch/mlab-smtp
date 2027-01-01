@@ -365,7 +365,7 @@ function mlab_smtp_store_attempts( int $message_id ): array {
  * Fields written with a final or pending status: completion time, payload expiry, lock release.
  *
  * @param string $status New status.
- * @param array  $fields Additional fields (error text is masked).
+ * @param array  $fields Additional fields (error text is masked). keep_payload: a blocked message keeps its content for a manual retry.
  * @param int    $now    Time.
  */
 function mlab_smtp_store_status_fields( string $status, array $fields, int $now ): array {
@@ -385,10 +385,11 @@ function mlab_smtp_store_status_fields( string $status, array $fields, int $now 
 	if ( in_array( $status, mlab_smtp_store_final_statuses(), true ) ) {
 		$set['completed_at'] = $now;
 	}
-	if ( in_array( $status, array( 'accepted', 'delivered', 'partial', 'blocked' ), true ) ) {
+	$keep = 'blocked' === $status && ! empty( $fields['keep_payload'] );
+	if ( ! $keep && in_array( $status, array( 'accepted', 'delivered', 'partial', 'blocked' ), true ) ) {
 		$set['payload']            = null;
 		$set['payload_expires_at'] = null;
-	} elseif ( in_array( $status, array( 'failed', 'unclear' ), true ) ) {
+	} elseif ( $keep || in_array( $status, array( 'failed', 'unclear' ), true ) ) {
 		$days                      = min( 14, max( 1, (int) apply_filters( 'mlab_smtp_failed_payload_days', 7 ) ) );
 		$set['payload_expires_at'] = $now + $days * DAY_IN_SECONDS;
 	}
@@ -902,6 +903,15 @@ function mlab_smtp_store_find( string $value, string $field = 'uuid' ): ?array {
 }
 
 /**
+ * Statuses that count as a problem in the log and the statistics.
+ *
+ * @return string[]
+ */
+function mlab_smtp_store_bad_statuses(): array {
+	return array( 'failed', 'partial', 'blocked', 'temp_failed', 'unclear', 'bounced', 'complained' );
+}
+
+/**
  * WHERE clause of a list query.
  *
  * @param array $args status (string or list), group (ok|bad), search, since.
@@ -909,7 +919,7 @@ function mlab_smtp_store_find( string $value, string $field = 'uuid' ): ?array {
 function mlab_smtp_store_where( array $args ): string {
 	global $wpdb;
 	$where = array( '1=1' );
-	$bad   = "'failed','blocked','temp_failed','unclear','bounced','complained'";
+	$bad   = "'" . implode( "','", mlab_smtp_store_bad_statuses() ) . "'";
 	if ( ! empty( $args['status'] ) ) {
 		$list    = array_intersect( (array) $args['status'], array_merge( mlab_smtp_db_statuses(), mlab_smtp_store_event_statuses() ) );
 		$where[] = $list ? $wpdb->prepare( 'status IN (' . implode( ',', array_fill( 0, count( $list ), '%s' ) ) . ')', array_values( $list ) ) : '1=0';

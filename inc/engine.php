@@ -97,7 +97,7 @@ function mlab_smtp_engine_classify( array $info ): string {
  * @param int    $code  SMTP reply code, 0 when there was none.
  */
 function mlab_smtp_engine_classify_smtp( string $phase, int $code ): string {
-	if ( 'data_end' === $phase && 0 === $code ) {
+	if ( 'data_end' === $phase && $code < 400 ) {
 		return 'unclear';
 	}
 	return $code >= 500 ? 'permanent' : 'temporary';

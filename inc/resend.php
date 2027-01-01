@@ -665,6 +665,7 @@ function mlab_smtp_resend_sender_block( bool $fresh = true ): ?string {
  */
 function mlab_smtp_resend_recheck(): void {
 	mlab_smtp_guard( 'mlab_smtp_resend_recheck' );
+	mlab_smtp_draft_active( true );
 	mlab_smtp_provider_override( 'resend' );
 	$state = mlab_smtp_resend_domain_state( mlab_smtp_resend_sender_domain(), true );
 	if ( '' !== $state['id'] && 'verified' !== $state['state'] ) {
