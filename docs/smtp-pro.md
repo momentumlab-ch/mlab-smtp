@@ -42,6 +42,9 @@ Deleting the plugin removes the shared key only if no other installed MomentumLa
 plugin bundles the library. If SMTP is the only MomentumLab plugin and no key
 is stored, the background check of the library is skipped, so nothing is sent.
 
+Without Pro the section links to `MLAB_SMTP_PRO_URL` (momentumlab.ch) until there is a
+page to buy it.
+
 Pro shows the technical DNS records. Basic DNS warnings, help, rechecks and the
 independent backup sender remain available without Pro. Periodic domain monitoring
 and email alerts are not included.
