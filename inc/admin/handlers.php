@@ -17,15 +17,15 @@ add_action( 'admin_post_mlab_smtp_reencrypt', 'mlab_smtp_handle_reencrypt' );
 
 /**
  * Setting keys the UI may save, grouped by form section. Every save names its group explicitly.
+ * The fallback has no group: its guided set-up saves it and switches it on only after an accepted test mail.
  * The provider is not in any group: the wizard keeps its choice as a draft and only switches the live
  * provider when the setup is finished.
  *
  * @return array<string, string[]>
  */
 function mlab_smtp_key_groups(): array {
-	$sender   = array( 'from_name', 'from_email', 'reply_to', 'dkim_selector' );
-	$fallback = array( 'fb_from_email', 'fb_from_name', 'fb_reply_to', 'fb_dkim_selector', 'fallback_enabled', 'fb_provider', 'fb_resend_api_key', 'fb_smtp_host', 'fb_smtp_port', 'fb_smtp_secure', 'fb_smtp_auth', 'fb_smtp_user', 'fb_smtp_pass' );
-	$groups   = array();
+	$sender = array( 'from_name', 'from_email', 'reply_to', 'dkim_selector' );
+	$groups = array();
 	foreach ( mlab_smtp_provider_defs() as $id => $def ) {
 		$groups[ $id ] = $def['group'];
 	}
@@ -33,8 +33,7 @@ function mlab_smtp_key_groups(): array {
 		$groups,
 		array(
 			'sender'   => $sender,
-			'fallback' => $fallback,
-			'settings' => array_merge( $sender, $fallback, array( 'resend_webhook_secret', 'fb_resend_webhook_secret', 'force_from', 'notify_enabled', 'notify_email', 'notify_mode', 'log_enabled', 'log_retention', 'delivery_mode', 'retry_in_background', 'unclear_failover', 'queue_unclear_failover', 'max_attempts', 'payload_days' ) ),
+			'settings' => array_merge( $sender, array( 'resend_webhook_secret', 'fb_resend_webhook_secret', 'force_from', 'notify_enabled', 'notify_email', 'notify_mode', 'log_enabled', 'log_retention', 'delivery_mode', 'retry_in_background', 'unclear_failover', 'queue_unclear_failover', 'max_attempts', 'payload_days' ) ),
 		)
 	);
 }

@@ -503,7 +503,7 @@ function mlab_smtp_staging_buttons( array $status ): string {
  * Settings page URL (fallback while the admin page module is not loaded).
  */
 function mlab_smtp_staging_settings_url(): string {
-	return function_exists( 'mlab_smtp_page_url' ) ? mlab_smtp_page_url( array( 'view' => 'settings' ) ) : admin_url( 'admin.php?page=mlab-smtp&view=settings' );
+	return function_exists( 'mlab_smtp_settings_url' ) ? mlab_smtp_settings_url( 'staging' ) : admin_url( 'admin.php?page=mlab-smtp&view=settings#mlab-s-staging' );
 }
 
 /**

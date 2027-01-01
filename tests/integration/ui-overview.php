@@ -10,27 +10,26 @@ $html = ui_render( 'mlab_smtp_render_overview' );
 $text = ui_text( $html );
 assert_contains( 'Funktioniert der Versand?', $text, 'all ok: question' );
 assert_contains( 'Ja, der Anbieter nimmt Ihre Mails an', $text, 'all ok: honest answer' );
-assert_contains( 'Nichts. Alles ist in Ordnung.', $text, 'all ok: nothing to do' );
+assert_true( ! str_contains( $html, 'mlab-todolist' ) && ! str_contains( $html, 'mlab-steps' ), 'all ok: no to-do list, no finished checklist' );
 assert_true( ! str_contains( $text, 'Mails werden zugestellt' ), 'all ok: no claim of delivery' );
 assert_true( ! preg_match( '/>\s*Zugestellt\s*</u', $html ), 'all ok: no «Zugestellt» label in any element' );
 assert_contains( 'Hauptweg', $text, 'all ok: main route card' );
 assert_contains( 'Getestet', $text, 'all ok: state label' );
-assert_contains( 'Ist der Ersatzweg tatsächlich getestet? Ja.', $text, 'all ok: fallback answer' );
+assert_contains( 'Der Ersatzweg hat eine Testmail erfolgreich angenommen.', $text, 'all ok: fallback answer' );
 assert_contains( 'Warteschlange öffnen', $text, 'all ok: queue card link' );
 assert_contains( 'Keine fällige Mail wartet.', $text, 'all ok: no oldest wait' );
 assert_contains( 'Noch keine Nachrichten.', $text, 'all ok: empty recent list is explicit' );
 assert_true( 1 === preg_match_all( '/<h2[^>]*class="mlab-kicker"/', $html ), 'one banner question' );
-assert_true( strpos( $html, 'mlab-kicker' ) < strpos( $html, 'mlab-todolist' ) && strpos( $html, 'mlab-todolist' ) < strpos( $html, 'mlab-cards' ), 'order: banner, to-do, cards' );
 
 // 1b. Checkliste folgt dem Bereitschaftsmodell, nicht dem alten Flag.
-$html = ui_render( 'mlab_smtp_render_steps' );
+$html = mlab_t_steps();
 assert_true( ! str_contains( $html, 'Testmail<span class="screen-reader-text"> Erledigt' ) === false, 'checklist: test mail step done when the main route is tested' );
 ui_all_ok();
 mlab_smtp_state_set( array( 'last_success' => 0 ) );
-assert_contains( 'Testmail<span class="screen-reader-text"> Erledigt', ui_render( 'mlab_smtp_render_steps' ), 'checklist: done without the old flag' );
+assert_contains( 'Testmail<span class="screen-reader-text"> Erledigt', mlab_t_steps(), 'checklist: done without the old flag' );
 delete_option( MLAB_SMTP_READINESS_OPTION );
 mlab_smtp_state_set( array( 'last_success' => time() ) );
-assert_true( ! str_contains( ui_render( 'mlab_smtp_render_steps' ), 'Testmail<span class="screen-reader-text"> Erledigt' ), 'checklist: not done while the main route is untested' );
+assert_true( ! str_contains( mlab_t_steps(), 'Testmail<span class="screen-reader-text"> Erledigt' ), 'checklist: not done while the main route is untested' );
 
 // 2. Hauptweg gestört.
 ui_all_ok();
@@ -38,7 +37,6 @@ mlab_smtp_state_set( array( 'failing_since' => time() - 600, 'failures_since' =>
 $text = ui_text( ui_render( 'mlab_smtp_render_overview' ) );
 assert_contains( 'Nein, Mails werden nicht gesendet', $text, 'primary failing: answer' );
 assert_contains( 'Fehler beheben', $text, 'primary failing: button' );
-assert_contains( 'Der Hauptweg hat ein Problem', $text, 'primary failing: to-do' );
 
 // 3. Ersatzweg nicht getestet.
 ui_all_ok();
@@ -49,8 +47,8 @@ $html = ui_render( 'mlab_smtp_render_overview' );
 $text = ui_text( $html );
 assert_contains( 'Der Ersatzweg ist nicht getestet', $text, 'fallback untested: to-do' );
 assert_contains( 'Ersatzweg testen', $text, 'fallback untested: button' );
-assert_contains( 'view=fallback&#038;step=6', $html, 'fallback untested: goes to step 6' );
-assert_contains( 'Ist der Ersatzweg tatsächlich getestet? Nein.', $text, 'fallback untested: answer' );
+assert_contains( 'view=fallback&#038;step=2', $html, 'fallback untested: goes to the test mail' );
+assert_true( strpos( $html, 'mlab-kicker' ) < strpos( $html, 'mlab-todolist' ) && strpos( $html, 'mlab-todolist' ) < strpos( $html, 'mlab-cards' ), 'order: banner, to-do, cards' );
 
 // 4. Ersatzweg fehlt ganz.
 ui_all_ok();
@@ -121,3 +119,10 @@ $text = ui_text( ui_render( 'mlab_smtp_render_overview' ) );
 assert_contains( 'Einrichtung starten', $text, 'unconfigured: onboarding' );
 
 t_finish();
+
+/** Checkliste der Einrichtung mit dem aktuellen Stand. */
+function mlab_t_steps(): string {
+	ob_start();
+	mlab_smtp_render_steps( mlab_smtp_setup_steps() );
+	return (string) ob_get_clean();
+}

@@ -1,6 +1,6 @@
 <?php
 /**
- * Overview view: status banner, set-up steps, key figures, latest mails, active connection, health checks, quick test mail.
+ * Overview view: status banner, to-do list, routes and queue, key figures, latest mails, checks, quick test mail.
  *
  * @package mlab-smtp
  */
@@ -25,9 +25,12 @@ function mlab_smtp_render_overview(): void {
 	if ( $problem ) {
 		mlab_smtp_ui_hint( $problem['level'], $problem['title'], $problem['text'] );
 	}
-	mlab_smtp_render_todo( mlab_smtp_overview_todos( $status, $engine ) );
+	mlab_smtp_render_todo( mlab_smtp_overview_todos( $engine ) );
 	mlab_smtp_render_quick_test();
-	mlab_smtp_render_steps();
+	$steps = mlab_smtp_setup_steps();
+	if ( in_array( false, $steps, true ) ) {
+		mlab_smtp_render_steps( $steps );
+	}
 	mlab_smtp_render_cards( $engine );
 	mlab_smtp_render_figures( $engine );
 	mlab_smtp_render_health();
@@ -127,7 +130,7 @@ function mlab_smtp_overview_answer( array $status, ?array $engine ): array {
 	$queue = mlab_smtp_page_url( array( 'view' => 'queue' ) );
 	$stage = mlab_smtp_staging_status();
 	if ( 'block' === $stage['effective'] ) {
-		return mlab_smtp_overview_item( 'bad', __( 'Nein, der Versand ist blockiert', 'mlab-smtp' ), $stage['text'], __( 'Einstellungen öffnen', 'mlab-smtp' ), mlab_smtp_page_url( array( 'view' => 'settings' ) ) );
+		return mlab_smtp_overview_item( 'bad', __( 'Nein, der Versand ist blockiert', 'mlab-smtp' ), $stage['text'], __( 'Einstellungen öffnen', 'mlab-smtp' ), mlab_smtp_staging_settings_url() );
 	}
 	if ( 'bad' === $status['state'] ) {
 		return mlab_smtp_overview_item( 'bad', __( 'Nein, Mails werden nicht gesendet', 'mlab-smtp' ), $status['text'], __( 'Fehler beheben', 'mlab-smtp' ), $fix );
@@ -156,13 +159,13 @@ function mlab_smtp_render_status_card( array $status, ?array $engine = null ): v
 }
 
 /**
- * Short prioritised list of what to do, at most four items, each with one button.
+ * Short prioritised list of what to do, at most four items, each with one button. A failing main route is not listed
+ * here: the banner above already says it and has the button.
  *
- * @param array      $status Result of mlab_smtp_status().
  * @param array|null $engine Engine summary or null.
  * @return array<int, array{level:string, title:string, text:string, label:string, url:string}>
  */
-function mlab_smtp_overview_todos( array $status, ?array $engine ): array {
+function mlab_smtp_overview_todos( ?array $engine ): array {
 	$items = array();
 	$add   = static function ( string $level, string $title, string $text, string $label, string $url ) use ( &$items ): void {
 		$items[] = mlab_smtp_overview_item( $level, $title, $text, $label, $url );
@@ -173,9 +176,6 @@ function mlab_smtp_overview_todos( array $status, ?array $engine ): array {
 			'filter' => $filter,
 		)
 	);
-	if ( 'bad' === $status['state'] || 'warn' === $status['state'] ) {
-		$add( 'bad' === $status['state'] ? 'bad' : 'warn', __( 'Der Hauptweg hat ein Problem', 'mlab-smtp' ), $status['text'], __( 'Fehler beheben', 'mlab-smtp' ), mlab_smtp_wizard_url( 2, (string) mlab_smtp_get( 'provider' ) ) );
-	}
 	if ( $engine && $engine['failed'] > 0 ) {
 		/* translators: %d: number of messages */
 		$add( 'bad', sprintf( _n( '%d Mail ist endgültig fehlgeschlagen', '%d Mails sind endgültig fehlgeschlagen', $engine['failed'], 'mlab-smtp' ), $engine['failed'] ), __( 'Diese Mails wurden nicht gesendet. Sie können sie erneut versuchen, solange der Inhalt aufbewahrt wird.', 'mlab-smtp' ), __( 'Fehlgeschlagene ansehen', 'mlab-smtp' ), $queue( 'failed' ) );
@@ -201,43 +201,40 @@ function mlab_smtp_overview_route_todos(): array {
 	$primary  = mlab_smtp_route_state( 'primary' );
 	$fallback = mlab_smtp_fallback_tested_answer();
 	if ( ! $primary['getestet'] ) {
-		$items[] = array(
-			'level' => 'warn',
-			'title' => __( 'Der Hauptweg ist noch nicht getestet', 'mlab-smtp' ),
-			'text'  => $primary['text'],
-			'label' => __( 'Verbindung prüfen', 'mlab-smtp' ),
-			'url'   => mlab_smtp_wizard_url( 2, (string) mlab_smtp_get( 'provider' ) ),
-		);
+		$items[] = mlab_smtp_overview_item( 'warn', __( 'Der Hauptweg ist noch nicht getestet', 'mlab-smtp' ), $primary['text'], __( 'Verbindung prüfen', 'mlab-smtp' ), mlab_smtp_wizard_url( 2, (string) mlab_smtp_get( 'provider' ) ) );
 	}
 	if ( ! $fallback['tested'] || ! $fallback['enabled'] ) {
-		$filled  = mlab_smtp_route_state( 'fallback' )['eingetragen'];
-		$items[] = array(
-			'level' => 'warn',
-			'title' => $filled ? __( 'Der Ersatzweg ist nicht getestet', 'mlab-smtp' ) : __( 'Es gibt noch keinen Ersatzweg', 'mlab-smtp' ),
-			'text'  => $fallback['text'],
-			'label' => $filled ? __( 'Ersatzweg testen', 'mlab-smtp' ) : __( 'Ersatzweg einrichten', 'mlab-smtp' ),
-			'url'   => mlab_smtp_page_url(
-				$filled ? array(
-					'view' => 'fallback',
-					'step' => 6,
-				) : array( 'view' => 'fallback' )
-			),
-		);
+		$items[] = mlab_smtp_overview_fallback_todo( $fallback );
 	}
 	return $items;
 }
 
 /**
- * The list «Was muss ich tun?»; when empty, a calm confirmation.
+ * The next step towards a working fallback: set up, test or switch on.
+ *
+ * @param array $answer Result of mlab_smtp_fallback_tested_answer().
+ * @return array{level:string, title:string, text:string, label:string, url:string}
+ */
+function mlab_smtp_overview_fallback_todo( array $answer ): array {
+	$titles = array(
+		1 => __( 'Es gibt noch keinen Ersatzweg', 'mlab-smtp' ),
+		2 => __( 'Der Ersatzweg ist nicht getestet', 'mlab-smtp' ),
+		3 => __( 'Der Ersatzweg ist noch nicht eingeschaltet', 'mlab-smtp' ),
+	);
+	$next   = mlab_smtp_fallback_next_step();
+	return mlab_smtp_overview_item( 'warn', $titles[ $next['step'] ], $answer['text'], $next['label'], $next['url'] );
+}
+
+/**
+ * The list «Was muss ich tun?». Nothing is printed when there is nothing to do.
  *
  * @param array $items Result of mlab_smtp_overview_todos().
  */
 function mlab_smtp_render_todo( array $items ): void {
-	echo '<section class="mlab-card mlab-todolist" aria-labelledby="mlab-todo-h"><h2 id="mlab-todo-h">' . esc_html__( 'Was muss ich tun?', 'mlab-smtp' ) . '</h2>';
 	if ( ! $items ) {
-		echo '<p class="mlab-li"><span class="mlab-ic is-ok" aria-hidden="true">✓</span><span>' . esc_html__( 'Nichts. Alles ist in Ordnung.', 'mlab-smtp' ) . '</span></p></section>';
 		return;
 	}
+	echo '<section class="mlab-card mlab-todolist" aria-labelledby="mlab-todo-h"><h2 id="mlab-todo-h">' . esc_html__( 'Was muss ich tun?', 'mlab-smtp' ) . '</h2>';
 	echo '<ul class="mlab-list">';
 	foreach ( $items as $item ) {
 		echo '<li class="mlab-li mlab-todo-item"><span class="mlab-ic is-' . esc_attr( $item['level'] ) . '" aria-hidden="true">' . esc_html( mlab_smtp_ui_icon( $item['level'] ) ) . '</span><span class="mlab-li-main"><strong>' . esc_html( $item['title'] ) . '</strong><span class="mlab-muted">' . esc_html( $item['text'] ) . '</span></span>';
@@ -278,26 +275,19 @@ function mlab_smtp_render_route_card( string $route ): void {
 	}
 	echo '<div class="mlab-conn">';
 	mlab_smtp_ui_logo( $state['provider'] );
-	echo '<div class="mlab-li-main"><strong>' . esc_html( mlab_smtp_ui_providers()[ $state['provider'] ]['name'] ?? $state['provider'] ) . '</strong><span class="mlab-muted">' . esc_html( (string) mlab_smtp_get( 'from_email' ) ) . '</span></div></div>';
-	mlab_smtp_ui_icon_pill( $state['level'], $state['label'] );
-	echo '<p class="mlab-muted">' . esc_html( $state['text'] ) . '</p>';
-	if ( $fallback ) {
-		$answer = mlab_smtp_fallback_tested_answer();
-		echo '<p><strong>' . esc_html( $answer['question'] ) . '</strong> ' . esc_html( $answer['tested'] ? __( 'Ja.', 'mlab-smtp' ) : __( 'Nein.', 'mlab-smtp' ) ) . '</p>';
-		echo '<p class="mlab-muted">' . esc_html( $answer['text'] ) . '</p>';
-	}
-	$url   = $fallback ? mlab_smtp_page_url(
-		array(
-			'view' => 'fallback',
-			'step' => 6,
-		)
-	) : mlab_smtp_page_url( array( 'view' => 'settings' ) );
-	$label = $fallback ? __( 'Ersatzweg testen', 'mlab-smtp' ) : __( 'Verwalten', 'mlab-smtp' );
-	echo '<a class="button" href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a></section>';
+	echo '<div class="mlab-li-main"><strong>' . esc_html( mlab_smtp_ui_providers()[ $state['provider'] ]['name'] ?? $state['provider'] ) . '</strong><span class="mlab-muted">' . esc_html( mlab_smtp_sender_for_route( $route )['email'] ) . '</span></div></div>';
+	$answer = $fallback ? mlab_smtp_fallback_tested_answer() : $state;
+	mlab_smtp_ui_icon_pill( $answer['level'], $answer['label'] );
+	echo '<p class="mlab-muted">' . esc_html( $answer['text'] ) . '</p>';
+	$next = $fallback ? mlab_smtp_fallback_next_step() : array(
+		'url'   => mlab_smtp_page_url( array( 'view' => 'settings' ) ),
+		'label' => __( 'Verwalten', 'mlab-smtp' ),
+	);
+	echo '<a class="button" href="' . esc_url( $next['url'] ) . '">' . esc_html( $next['label'] ) . '</a></section>';
 }
 
 /**
- * Card of the queue: counts, oldest wait, delivery mode in words, link.
+ * Card of the queue: mails that still wait, oldest wait, delivery mode in words, link. Problems are in the to-do list.
  *
  * @param array|null $engine Engine summary or null when the tables are missing.
  */
@@ -313,8 +303,6 @@ function mlab_smtp_render_queue_card( ?array $engine ): void {
 		'queued'      => __( 'Wartend', 'mlab-smtp' ),
 		'processing'  => __( 'In Bearbeitung', 'mlab-smtp' ),
 		'temp_failed' => __( 'Wiederholung geplant', 'mlab-smtp' ),
-		'unclear'     => __( 'Unklar', 'mlab-smtp' ),
-		'failed'      => __( 'Endgültig fehlgeschlagen', 'mlab-smtp' ),
 	);
 	echo '<dl class="mlab-dl mlab-counts">';
 	foreach ( $rows as $status => $label ) {
@@ -357,18 +345,30 @@ function mlab_smtp_render_quick_test(): void {
 }
 
 /**
- * Three-step checklist: connection, sender, test mail.
+ * Steps of the set-up and whether they are done.
+ *
+ * @return array<string, bool> Label => done.
  */
-function mlab_smtp_render_steps(): void {
-	$steps = array(
-		array( __( 'Verbindung', 'mlab-smtp' ), mlab_smtp_has_credentials() ),
-		array( __( 'Absender', 'mlab-smtp' ), '' !== (string) mlab_smtp_get( 'from_email' ) ),
-		array( __( 'Testmail', 'mlab-smtp' ), mlab_smtp_route_state( 'primary' )['getestet'] ),
+function mlab_smtp_setup_steps(): array {
+	return array(
+		__( 'Verbindung', 'mlab-smtp' ) => mlab_smtp_has_credentials(),
+		__( 'Absender', 'mlab-smtp' )   => '' !== (string) mlab_smtp_get( 'from_email' ),
+		__( 'Testmail', 'mlab-smtp' )   => mlab_smtp_route_state( 'primary' )['getestet'],
 	);
+}
+
+/**
+ * Checklist of the set-up. The overview shows it until everything is done.
+ *
+ * @param array<string, bool> $steps Result of mlab_smtp_setup_steps().
+ */
+function mlab_smtp_render_steps( array $steps ): void {
 	echo '<ol class="mlab-card mlab-steps" aria-label="' . esc_attr__( 'Einrichtung', 'mlab-smtp' ) . '">';
-	foreach ( $steps as $index => $step ) {
-		echo '<li class="' . ( $step[1] ? 'is-done' : '' ) . '"><span class="mlab-ic ' . ( $step[1] ? 'is-ok' : 'is-neu' ) . '" aria-hidden="true">' . esc_html( $step[1] ? '✓' : (string) ( $index + 1 ) ) . '</span>' . esc_html( $step[0] );
-		echo $step[1] ? '<span class="screen-reader-text"> ' . esc_html__( 'Erledigt', 'mlab-smtp' ) . '</span>' : '';
+	$number = 0;
+	foreach ( $steps as $label => $done ) {
+		++$number;
+		echo '<li class="' . ( $done ? 'is-done' : '' ) . '"><span class="mlab-ic ' . ( $done ? 'is-ok' : 'is-neu' ) . '" aria-hidden="true">' . esc_html( $done ? '✓' : (string) $number ) . '</span>' . esc_html( $label );
+		echo $done ? '<span class="screen-reader-text"> ' . esc_html__( 'Erledigt', 'mlab-smtp' ) . '</span>' : '';
 		echo '</li>';
 	}
 	echo '</ol>';
@@ -435,8 +435,8 @@ function mlab_smtp_kpi_items( array $stats ): array {
 	);
 	return array(
 		array( __( 'Vom Anbieter angenommen, 7 Tage', 'mlab-smtp' ), (string) (int) $stats['sent'], '', $sent, 'info' ),
-		array( __( 'Annahmequote', 'mlab-smtp' ), $rate, '', mlab_smtp_rate_series( $daily, $failed ), 'ok' ),
-		array( __( 'Fehlgeschlagen', 'mlab-smtp' ), (string) (int) $stats['failed'], $stats['failed'] > 0 ? 'is-bad' : '', $failed, 'bad' ),
+		array( __( 'Annahmequote, 7 Tage', 'mlab-smtp' ), $rate, '', mlab_smtp_rate_series( $daily, $failed ), 'ok' ),
+		array( __( 'Mit Problem, 7 Tage', 'mlab-smtp' ), (string) (int) $stats['failed'], $stats['failed'] > 0 ? 'is-bad' : '', $failed, 'bad' ),
 	);
 }
 
@@ -456,18 +456,52 @@ function mlab_smtp_render_kpis( array $stats ): void {
 }
 
 /**
- * Health checks as grouped list rows.
+ * Card with the checks of the set-up. They can take seconds because they ask DNS and the provider, so JavaScript loads
+ * them after the page is visible. Without JavaScript the link shows them.
  */
 function mlab_smtp_render_health(): void {
-	echo '<section class="mlab-card"><div class="mlab-card-head"><div><h2>' . esc_html__( 'Gesundheit', 'mlab-smtp' ) . '</h2><p class="mlab-muted">' . esc_html__( 'Wird täglich automatisch geprüft.', 'mlab-smtp' ) . '</p></div></div><ul class="mlab-list">';
-	foreach ( mlab_smtp_health_checks() as $check ) {
+	echo '<section class="mlab-card" id="mlab-health"><div class="mlab-card-head"><div><h2>' . esc_html__( 'Einrichtung prüfen', 'mlab-smtp' ) . '</h2><p class="mlab-muted">' . esc_html__( 'Zugangsdaten, Absender-Domain und Benachrichtigung.', 'mlab-smtp' ) . '</p></div></div>';
+	if ( '1' === mlab_smtp_query( 'checks' ) ) {
+		mlab_smtp_render_health_checks();
+	} else {
+		echo '<div data-mlab-health aria-live="polite"><p><a class="button" href="' . esc_url( mlab_smtp_page_url( array( 'checks' => '1' ) ) . '#mlab-health' ) . '">' . esc_html__( 'Jetzt prüfen', 'mlab-smtp' ) . '</a></p></div>';
+	}
+	echo '</section>';
+}
+
+/**
+ * Runs the checks: problems first and visible, passed checks collapsed.
+ */
+function mlab_smtp_render_health_checks(): void {
+	$checks = mlab_smtp_health_setup_checks();
+	$passed = array_filter( $checks, static fn( array $check ): bool => 'ok' === $check['level'] );
+	mlab_smtp_render_health_rows( array_diff_key( $checks, $passed ) );
+	if ( $passed ) {
+		/* translators: %d: number of passed checks */
+		echo '<details class="mlab-technical"><summary>' . esc_html( sprintf( _n( '%d Prüfung in Ordnung', '%d Prüfungen in Ordnung', count( $passed ), 'mlab-smtp' ), count( $passed ) ) ) . '</summary>';
+		mlab_smtp_render_health_rows( $passed );
+		echo '</details>';
+	}
+}
+
+/**
+ * Checks as list rows.
+ *
+ * @param array $checks Rows of mlab_smtp_health_setup_checks().
+ */
+function mlab_smtp_render_health_rows( array $checks ): void {
+	if ( ! $checks ) {
+		return;
+	}
+	echo '<ul class="mlab-list">';
+	foreach ( $checks as $check ) {
 		echo '<li class="mlab-li"><span class="mlab-ic is-' . esc_attr( $check['level'] ) . '" aria-hidden="true">' . esc_html( mlab_smtp_ui_icon( $check['level'] ) ) . '</span><span class="mlab-li-main"><strong>' . esc_html( $check['title'] ) . '</strong><span class="mlab-muted">' . esc_html( $check['text'] ) . '</span></span>';
 		if ( '' !== $check['action_url'] ) {
 			echo '<a href="' . esc_url( $check['action_url'] ) . '">' . esc_html( $check['action_label'] ) . '</a>';
 		}
 		echo '</li>';
 	}
-	echo '</ul></section>';
+	echo '</ul>';
 }
 
 /**

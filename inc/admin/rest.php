@@ -2,8 +2,7 @@
 /**
  * REST routes of the admin pages: save, check connection, test mail.
  *
- * Wizard step 2 and the fallback section call /save first (explicit key group, same lists as the
- * admin-post handlers), then /check. Both answer HTTP 200 with ok true or false so admin.js has one path.
+ * Wizard step 2 calls /save first (explicit key group, same lists as the admin-post handlers), then /check. Both answer HTTP 200 with ok true or false so admin.js has one path.
  *
  * @package mlab-smtp
  */
@@ -19,13 +18,13 @@ add_action( 'rest_api_init', 'mlab_smtp_register_routes' );
  */
 function mlab_smtp_route_definitions(): array {
 	return array(
-		'/save'  => array(
+		'/save'   => array(
 			'callback' => 'mlab_smtp_rest_save',
 			'args'     => array(
 				'group'    => array(
 					'type'     => 'string',
 					'required' => true,
-					'enum'     => array_merge( mlab_smtp_choices()['provider'], array( 'sender', 'fallback' ) ),
+					'enum'     => array_merge( mlab_smtp_choices()['provider'], array( 'sender' ) ),
 				),
 				'fields'   => array(
 					'type'     => 'object',
@@ -37,7 +36,7 @@ function mlab_smtp_route_definitions(): array {
 				),
 			),
 		),
-		'/check' => array(
+		'/check'  => array(
 			'callback' => 'mlab_smtp_rest_check',
 			'args'     => array(
 				'route'    => array(
@@ -51,7 +50,7 @@ function mlab_smtp_route_definitions(): array {
 				),
 			),
 		),
-		'/test'  => array(
+		'/test'   => array(
 			'callback' => 'mlab_smtp_rest_test',
 			'args'     => array(
 				'to'       => array(
@@ -63,6 +62,10 @@ function mlab_smtp_route_definitions(): array {
 					'enum' => mlab_smtp_choices()['provider'],
 				),
 			),
+		),
+		'/health' => array(
+			'callback' => 'mlab_smtp_rest_health',
+			'args'     => array(),
 		),
 	);
 }
@@ -136,6 +139,19 @@ function mlab_smtp_rest_test( WP_REST_Request $request ): array {
 		static function () use ( $to ): array {
 			return mlab_smtp_run_test_request( $to );
 		}
+	);
+}
+
+/**
+ * POST /health: the checks of the overview as finished HTML. They may ask DNS and the provider, so the page loads them
+ * after it is visible.
+ */
+function mlab_smtp_rest_health(): array {
+	ob_start();
+	mlab_smtp_render_health_checks();
+	return array(
+		'ok'   => true,
+		'html' => (string) ob_get_clean(),
 	);
 }
 

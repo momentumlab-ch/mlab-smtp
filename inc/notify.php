@@ -238,7 +238,13 @@ function mlab_smtp_expiry_body( int $days ): string {
 		? __( 'Das Client-Secret für Microsoft 365 ist abgelaufen. Mails werden nicht mehr gesendet.', 'mlab-smtp' )
 		/* translators: %d: number of days */
 		: sprintf( _n( 'Das Client-Secret für Microsoft 365 läuft in %d Tag ab.', 'Das Client-Secret für Microsoft 365 läuft in %d Tagen ab.', $days, 'mlab-smtp' ), $days );
-	return $when . "\n\n" . __( 'Erstellen Sie in Microsoft Entra ein neues Secret und tragen Sie es samt Ablaufdatum hier ein:', 'mlab-smtp' ) . ' ' . mlab_smtp_page_url( array( 'view' => 'settings' ) );
+	return $when . "\n\n" . __( 'Erstellen Sie in Microsoft Entra ein neues Secret und tragen Sie es samt Ablaufdatum hier ein:', 'mlab-smtp' ) . ' ' . mlab_smtp_page_url(
+		array(
+			'view'     => 'wizard',
+			'step'     => 2,
+			'provider' => 'm365',
+		)
+	);
 }
 
 /**

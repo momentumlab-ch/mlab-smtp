@@ -16,7 +16,7 @@ function admin_url( $p = '' ) { return 'https://s/wp-admin/' . $p; } function ad
 function get_current_user_id() { return 1; } function get_bloginfo() { return 'Site'; } function wp_specialchars_decode( $s ) { return $s; } function sanitize_text_field( $s ) { return $s; } function wp_unslash( $s ) { return $s; }
 function checked() { return ''; } function wp_timezone() { return new DateTimeZone( 'UTC' ); } function wp_date( $f, $t = null ) { return gmdate( $f, $t ?? time() ); } function wp_nonce_field() {} function wp_nonce_url( $u ) { return $u; }
 if ( ! function_exists( 'wp_json_encode' ) ) { function wp_json_encode( $d ) { return json_encode( $d ); } }
-foreach ( array( 'providers', 'options', 'crypto', 'security', 'http', 'm365', 'google', 'resend', 'state', 'sender', 'mailer', 'health', 'detect', 'check', 'readiness', 'notify' ) as $m ) { require MLAB_SMTP_DIR . "inc/$m.php"; }
+foreach ( array( 'providers', 'options', 'crypto', 'security', 'http', 'm365', 'google', 'resend', 'state', 'sender', 'mailer', 'health', 'detect', 'check', 'readiness', 'notify', 'domain-check' ) as $m ) { require MLAB_SMTP_DIR . "inc/$m.php"; }
 require MLAB_SMTP_DIR . 'inc/log.php';
 require MLAB_SMTP_DIR . 'inc/admin/page.php';
 $fail = 0; function ok( $c, $l ) { global $fail; echo ( $c ? 'PASS ' : 'FAIL ' ) . $l . "\n"; if ( ! $c ) { $fail++; } }
@@ -29,7 +29,7 @@ ok( same( array( 'm365_tenant', 'm365_client_id', 'm365_client_secret', 'google_
 ok( array( 'smtp_host' ) === mlab_smtp_required_keys( 'smtp' ) && array( 'm365_tenant', 'm365_client_id', 'm365_client_secret' ) === mlab_smtp_required_keys( 'm365' ) && array( 'google_client_id', 'google_client_secret', 'google_refresh_token' ) === mlab_smtp_required_keys( 'google' ) && array( 'resend_api_key' ) === mlab_smtp_required_keys( 'resend' ) && array() === mlab_smtp_required_keys( 'nope' ), 'required keys per provider' );
 $g = mlab_smtp_key_groups();
 ok( array( 'smtp_host', 'smtp_port', 'smtp_secure', 'smtp_auth', 'smtp_user', 'smtp_pass' ) === $g['smtp'] && array( 'm365_tenant', 'm365_client_id', 'm365_client_secret', 'm365_secret_expires', 'from_email' ) === $g['m365'] && array( 'google_client_id', 'google_client_secret' ) === $g['google'] && array( 'resend_api_key' ) === $g['resend'], 'save groups per provider' );
-ok( isset( $g['sender'], $g['fallback'], $g['settings'] ) && in_array( 'log_retention', $g['settings'], true ), 'sender / fallback / settings groups kept' );
+ok( isset( $g['sender'], $g['settings'] ) && ! isset( $g['fallback'] ) && in_array( 'log_retention', $g['settings'], true ), 'sender and settings groups; the fallback is saved by its own flow only' );
 foreach ( array( 'm365' => true, 'google' => true, 'resend' => true, 'smtp' => false, '' => false ) as $p => $api ) {
 	$GLOBALS['opts'] = array( MLAB_SMTP_OPTION => array( 'provider' => $p ) );
 	ok( mlab_smtp_is_api_provider() === $api, "is_api_provider($p) = " . var_export( $api, true ) );

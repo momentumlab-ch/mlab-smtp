@@ -192,54 +192,34 @@ function mlab_smtp_status(): array {
 }
 
 /**
- * Statistics from the log.
+ * Statistics from the log, read with one query. Days are calendar days of the site.
  *
  * @param int $days Number of days for the daily series.
- * @return array{sent:int, failed:int, fallback:int, last:int, daily:int[], daily_failed:int[]}
+ * @return array{sent:int, failed:int, fallback:int, daily:int[], daily_failed:int[]} sent, failed and fallback cover the last 7 days.
  */
 function mlab_smtp_stats( int $days = 14 ): array {
-	$days = max( 1, $days );
-	$keys = array();
-	for ( $i = $days - 1; $i >= 0; $i-- ) {
-		$keys[ wp_date( 'Y-m-d', time() - $i * DAY_IN_SECONDS ) ] = 0;
+	$days  = max( 1, $days );
+	$today = new DateTimeImmutable( 'today', wp_timezone() );
+	$start = array();
+	for ( $i = 0; $i < $days; $i++ ) {
+		$start[ $i ] = $today->modify( '-' . ( $days - 1 - $i ) . ' days' )->getTimestamp();
 	}
 	$stats = array(
 		'sent'         => 0,
 		'failed'       => 0,
 		'fallback'     => 0,
-		'last'         => 0,
-		'daily'        => $keys,
-		'daily_failed' => $keys,
+		'daily'        => array_fill( 0, $days, 0 ),
+		'daily_failed' => array_fill( 0, $days, 0 ),
 	);
-	$week  = time() - 7 * DAY_IN_SECONDS;
-	foreach ( mlab_smtp_log_get() as $entry ) {
-		$stats = mlab_smtp_stats_add( $stats, $entry, $week );
-	}
-	$stats['daily']        = array_values( $stats['daily'] );
-	$stats['daily_failed'] = array_values( $stats['daily_failed'] );
-	return $stats;
-}
-
-/**
- * Adds one log entry to the statistics.
- *
- * @param array $stats Statistics so far.
- * @param array $entry Log entry.
- * @param int   $week  Timestamp of the start of the 7 day window.
- * @return array Updated statistics.
- */
-function mlab_smtp_stats_add( array $stats, array $entry, int $week ): array {
-	$time          = (int) $entry['time'];
-	$day           = wp_date( 'Y-m-d', $time );
-	$stats['last'] = max( $stats['last'], $time );
-	if ( $time >= $week ) {
-		$stats['sent']     += $entry['ok'] ? 1 : 0;
-		$stats['failed']   += $entry['ok'] ? 0 : 1;
-		$stats['fallback'] += $entry['fallback'] ? 1 : 0;
-	}
-	if ( isset( $stats['daily'][ $day ] ) ) {
-		$stats['daily'][ $day ]        += 1;
-		$stats['daily_failed'][ $day ] += $entry['ok'] ? 0 : 1;
+	foreach ( mlab_smtp_store_daily( $start, time() - 7 * DAY_IN_SECONDS ) as $row ) {
+		$stats['sent']     += (int) $row['week_total'] - (int) $row['week_bad'];
+		$stats['failed']   += (int) $row['week_bad'];
+		$stats['fallback'] += (int) $row['week_fallback'];
+		$day                = (int) $row['day_no'];
+		if ( isset( $stats['daily'][ $day ] ) ) {
+			$stats['daily'][ $day ]        = (int) $row['total'];
+			$stats['daily_failed'][ $day ] = (int) $row['bad'];
+		}
 	}
 	return $stats;
 }

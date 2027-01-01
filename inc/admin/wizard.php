@@ -197,9 +197,10 @@ function mlab_smtp_render_check_button( string $label ): void {
  * @param callable $steps   Prints the list items.
  * @param string   $link    URL of the provider console.
  * @param string   $button  Label of the console link.
+ * @param bool     $open    Whether the block starts open.
  */
-function mlab_smtp_render_guide( string $summary, callable $steps, string $link, string $button ): void {
-	echo '<details class="mlab-guide" open><summary>' . esc_html( $summary ) . '</summary><ol class="mlab-todo">';
+function mlab_smtp_render_guide( string $summary, callable $steps, string $link, string $button, bool $open = true ): void {
+	echo '<details class="mlab-guide"' . ( $open ? ' open' : '' ) . '><summary>' . esc_html( $summary ) . '</summary><ol class="mlab-todo">';
 	$steps();
 	echo '</ol>';
 	if ( '' !== $link ) {
@@ -388,7 +389,7 @@ function mlab_smtp_render_step_sender( string $provider ): void {
 	echo '</div><div class="mlab-preview"><p class="mlab-muted">' . esc_html__( 'Vorschau', 'mlab-smtp' ) . '</p><strong data-mlab-preview="from_name">' . esc_html( $name ) . '</strong> <span class="mlab-muted">&lt;<span data-mlab-preview="from_email">' . esc_html( $email ) . '</span>&gt;</span></div>';
 	mlab_smtp_render_step_foot( mlab_smtp_wizard_url( 2, $provider ), __( 'Weiter', 'mlab-smtp' ) );
 	mlab_smtp_ui_form_close();
-	mlab_smtp_render_domain_check( 'primary' );
+	mlab_smtp_render_domain_check( 'primary', mlab_smtp_domain_report( 'primary' ) );
 }
 
 /**

@@ -246,11 +246,21 @@ function mlab_smtp_render_privacy_block(): void {
 }
 
 /**
+ * Stored secrets that must be entered again.
+ *
+ * @param array $items Result of mlab_smtp_secret_inventory().
+ * @return array Entries of $items.
+ */
+function mlab_smtp_unreadable_secrets( array $items ): array {
+	return array_filter( $items, static fn( array $i ): bool => ! in_array( $i['status'], array( 'ok', 'old_key', 'plain' ), true ) );
+}
+
+/**
  * Encryption section.
  */
 function mlab_smtp_render_set_encryption(): void {
 	$items  = mlab_smtp_secret_inventory();
-	$bad    = array_filter( $items, static fn( array $i ): bool => ! in_array( $i['status'], array( 'ok', 'old_key', 'plain' ), true ) );
+	$bad    = mlab_smtp_unreadable_secrets( $items );
 	$todo   = array_filter( $items, static fn( array $i ): bool => in_array( $i['status'], array( 'old_key', 'plain' ), true ) );
 	$crypto = mlab_smtp_crypto_available();
 	mlab_smtp_ui_row_open( __( 'Verschlüsselung', 'mlab-smtp' ), __( 'Passwörter und Schlüssel sind in der Datenbank verschlüsselt gespeichert.', 'mlab-smtp' ) );

@@ -10,51 +10,114 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/settings-security.php';
 
 /**
- * Sections in display order: anchor => array( title, renderer ).
+ * Sections in display order: anchor => array( title, renderer ). These are the ones most sites need.
  *
  * @return array<string, array{0:string, 1:callable}>
  */
 function mlab_smtp_settings_sections(): array {
 	return array(
 		'connection' => array( __( 'Verbindung', 'mlab-smtp' ), 'mlab_smtp_render_set_connection' ),
+		'sender'     => array( __( 'Absender', 'mlab-smtp' ), 'mlab_smtp_render_set_sender' ),
 		'fallback'   => array( __( 'Ersatzweg', 'mlab-smtp' ), 'mlab_smtp_render_set_fallback' ),
-		'delivery'   => array( __( 'Zustellung', 'mlab-smtp' ), 'mlab_smtp_render_set_delivery' ),
-		'webhooks'   => array( __( 'Zustellbestätigung', 'mlab-smtp' ), 'mlab_smtp_render_set_webhooks' ),
-		'sender'     => array( __( 'Hauptversand: Absender', 'mlab-smtp' ), 'mlab_smtp_render_set_sender' ),
-		'staging'    => array( __( 'Staging', 'mlab-smtp' ), 'mlab_smtp_render_set_staging' ),
-		'alerts'     => array( __( 'Alarmierung', 'mlab-smtp' ), 'mlab_smtp_render_set_alerts' ),
 		'notify'     => array( __( 'Benachrichtigung', 'mlab-smtp' ), 'mlab_smtp_render_set_notify' ),
 		'log'        => array( __( 'Protokoll', 'mlab-smtp' ), 'mlab_smtp_render_set_log' ),
-		'privacy'    => array( __( 'Support und Datenschutz', 'mlab-smtp' ), 'mlab_smtp_render_set_privacy' ),
-		'encryption' => array( __( 'Verschlüsselung', 'mlab-smtp' ), 'mlab_smtp_render_set_encryption' ),
-		'locked'     => array( __( 'Aus wp-config.php', 'mlab-smtp' ), 'mlab_smtp_render_set_locked' ),
 	);
 }
 
 /**
- * Settings tab: intro, index with anchor links, the sections and one save bar.
+ * Sections behind «Erweitert», same form as mlab_smtp_settings_sections(). Their defaults suit most sites.
+ *
+ * @return array<string, array{0:string, 1:callable}>
+ */
+function mlab_smtp_settings_advanced(): array {
+	$sections = array(
+		'delivery'   => array( __( 'Zustellung', 'mlab-smtp' ), 'mlab_smtp_render_set_delivery' ),
+		'webhooks'   => array( __( 'Zustellbestätigung', 'mlab-smtp' ), 'mlab_smtp_render_set_webhooks' ),
+		'staging'    => array( __( 'Staging', 'mlab-smtp' ), 'mlab_smtp_render_set_staging' ),
+		'alerts'     => array( __( 'Alarmierung', 'mlab-smtp' ), 'mlab_smtp_render_set_alerts' ),
+		'privacy'    => array( __( 'Support und Datenschutz', 'mlab-smtp' ), 'mlab_smtp_render_set_privacy' ),
+		'encryption' => array( __( 'Verschlüsselung', 'mlab-smtp' ), 'mlab_smtp_render_set_encryption' ),
+	);
+	if ( mlab_smtp_locked_keys() ) {
+		$sections['locked'] = array( __( 'Aus wp-config.php', 'mlab-smtp' ), 'mlab_smtp_render_set_locked' );
+	}
+	return $sections;
+}
+
+/**
+ * Whether something behind «Erweitert» needs attention, so that it must not stay hidden: mails are held back or
+ * redirected, or stored credentials cannot be read.
+ */
+function mlab_smtp_settings_attention(): bool {
+	if ( 'off' !== mlab_smtp_staging_status()['effective'] || ! mlab_smtp_crypto_available() ) {
+		return true;
+	}
+	return (bool) mlab_smtp_unreadable_secrets( mlab_smtp_secret_inventory() );
+}
+
+/**
+ * Settings tab: index, the basic sections, the advanced ones and one save bar. The parts below the save bar have
+ * their own forms.
  */
 function mlab_smtp_render_settings(): void {
-	echo '<p class="mlab-muted">' . esc_html__( 'Hier stellen Sie ein, wie Mails versendet, geschützt und überwacht werden. Alles auf dieser Seite wird mit «Änderungen speichern» unten gespeichert. Die einzelnen Knöpfe (testen, bestätigen, herunterladen, neu verschlüsseln) wirken sofort.', 'mlab-smtp' ) . '</p>';
-	echo '<nav class="mlab-index" aria-label="' . esc_attr__( 'Inhalt dieser Seite', 'mlab-smtp' ) . '"><ul>';
-	foreach ( mlab_smtp_settings_sections() as $id => $section ) {
+	$basic    = mlab_smtp_settings_sections();
+	$advanced = mlab_smtp_settings_advanced();
+	mlab_smtp_render_set_index( __( 'Inhalt dieser Seite', 'mlab-smtp' ), $basic );
+	mlab_smtp_ui_form_open( 'mlab_smtp_save_settings', 'mlab-settings mlab-stack' );
+	mlab_smtp_render_set_sections( $basic );
+	mlab_smtp_render_set_more( 'mlab-advanced', __( 'Erweitert', 'mlab-smtp' ), implode( ', ', array_column( $advanced, 0 ) ), mlab_smtp_settings_attention() );
+	mlab_smtp_render_set_index( __( 'Inhalt von «Erweitert»', 'mlab-smtp' ), $advanced );
+	echo '<div class="mlab-stack">';
+	mlab_smtp_render_set_sections( $advanced );
+	echo '</div></details>';
+	echo '<div class="mlab-savebar"><button type="submit" class="button button-primary">' . esc_html__( 'Änderungen speichern', 'mlab-smtp' ) . '</button></div>';
+	mlab_smtp_ui_form_close();
+	mlab_smtp_render_set_action_forms();
+	mlab_smtp_render_set_more( 'mlab-s-domain', __( 'Absender-Domain prüfen', 'mlab-smtp' ), __( 'Hilft, wenn Mails im Spam landen', 'mlab-smtp' ), 'domain' === mlab_smtp_query( 'feedback' ) );
+	mlab_smtp_render_domain_checks();
+	echo '</details>';
+	mlab_smtp_render_set_more( 'mlab-s-license', 'SMTP Pro', mlab_smtp_has_pro() ? __( 'Pro freigeschaltet', 'mlab-smtp' ) : __( 'Lizenz eintragen', 'mlab-smtp' ), false );
+	mlab_smtp_render_license();
+	echo '</details>';
+}
+
+/**
+ * Row of links to sections.
+ *
+ * @param string $label    Name of the navigation for assistive technology.
+ * @param array  $sections Sections as in mlab_smtp_settings_sections().
+ */
+function mlab_smtp_render_set_index( string $label, array $sections ): void {
+	echo '<nav class="mlab-index" aria-label="' . esc_attr( $label ) . '"><ul>';
+	foreach ( $sections as $id => $section ) {
 		echo '<li><a href="#' . esc_attr( 'mlab-s-' . $id ) . '">' . esc_html( $section[0] ) . '</a></li>';
 	}
 	echo '</ul></nav>';
-	mlab_smtp_ui_form_open( 'mlab_smtp_save_settings', 'mlab-settings mlab-stack' );
-	foreach ( mlab_smtp_settings_sections() as $id => $section ) {
+}
+
+/**
+ * Prints sections with their anchors.
+ *
+ * @param array $sections Sections as in mlab_smtp_settings_sections().
+ */
+function mlab_smtp_render_set_sections( array $sections ): void {
+	foreach ( $sections as $id => $section ) {
 		echo '<div class="mlab-anchor" id="' . esc_attr( 'mlab-s-' . $id ) . '">';
 		call_user_func( $section[1] );
 		echo '</div>';
 	}
-	echo '<div class="mlab-savebar"><button type="submit" class="button button-primary">' . esc_html__( 'Änderungen speichern', 'mlab-smtp' ) . '</button></div>';
-	mlab_smtp_ui_form_close();
-	mlab_smtp_render_set_action_forms();
-	mlab_smtp_render_domain_check( 'primary' );
-	if ( mlab_smtp_fallback_filled() ) {
-		mlab_smtp_render_domain_check( 'fallback' );
-	}
-	mlab_smtp_render_license();
+}
+
+/**
+ * Opens a collapsible part of the page. The caller closes the details element.
+ *
+ * @param string $id    Anchor.
+ * @param string $title Title.
+ * @param string $hint  What is inside.
+ * @param bool   $open  Whether it starts open.
+ */
+function mlab_smtp_render_set_more( string $id, string $title, string $hint, bool $open ): void {
+	echo '<details class="mlab-more is-page mlab-anchor" id="' . esc_attr( $id ) . '"' . ( $open ? ' open' : '' ) . '><summary><span class="mlab-li-main"><strong>' . esc_html( $title ) . '</strong><span class="mlab-muted">' . esc_html( $hint ) . '</span></span></summary>';
 }
 
 /**
@@ -77,107 +140,27 @@ function mlab_smtp_render_set_connection(): void {
 }
 
 /**
- * Fallback row: switch, SMTP fields and its own connection check.
+ * Fallback row: state, the way into the guided set-up, switch off and remove. Its data are edited in the set-up only.
  */
 function mlab_smtp_render_set_fallback(): void {
+	$state = mlab_smtp_route_state( 'fallback' );
+	$next  = mlab_smtp_fallback_next_step();
 	mlab_smtp_ui_row_open( __( 'Ersatzweg', 'mlab-smtp' ), __( 'Springt ein, wenn die Hauptverbindung ausfällt oder eine Mail ablehnt.', 'mlab-smtp' ) );
 	if ( 'fallback' === mlab_smtp_query( 'feedback' ) ) {
 		mlab_smtp_render_flash( true );
 	}
-	mlab_smtp_render_fallback_status();
-	mlab_smtp_render_fallback_actions();
-	echo '<div data-mlab-fields data-group="fallback">';
-	mlab_smtp_ui_switch( 'fallback_enabled', __( 'Ersatzweg verwenden', 'mlab-smtp' ), 'mlab-fallback' );
-	echo '<div class="mlab-fields mlab-fb" id="mlab-fallback">';
-	mlab_smtp_ui_segmented( 'fb_provider', __( 'Ersatzweg über', 'mlab-smtp' ), mlab_smtp_fallback_options() );
-	echo '<div data-fb="smtp">';
-	mlab_smtp_render_fallback_smtp();
-	echo '</div><div data-fb="resend">';
-	mlab_smtp_render_fallback_resend();
-	echo '</div>';
-	echo '<div class="mlab-row"><button type="submit" name="do" value="check" class="button" data-mlab-check data-route="fallback" data-mlab-js-only hidden>' . esc_html__( 'Verbindung prüfen', 'mlab-smtp' ) . '</button></div>';
-	mlab_smtp_ui_result_area();
-	mlab_smtp_render_fallback_sender_fields();
-	echo '</div></div>';
-	mlab_smtp_ui_row_close();
-}
-
-/**
- * State of the fallback route (four labelled states) and the button into the guided flow.
- */
-function mlab_smtp_render_fallback_status(): void {
-	$state = mlab_smtp_route_state( 'fallback' );
-	mlab_smtp_ui_hint( $state['level'], $state['label'], $state['text'] );
-	mlab_smtp_render_route_states( $state );
-	$label = $state['eingetragen'] ? __( 'Ersatzweg prüfen und testen', 'mlab-smtp' ) : __( 'Ersatzweg einrichten', 'mlab-smtp' );
-	echo '<p><a class="button' . ( $state['getestet'] && ! $state['veraltet'] ? '' : ' button-primary' ) . '" href="' . esc_url( mlab_smtp_fallback_url( 1 ) ) . '">' . esc_html( $label ) . '</a></p>';
-}
-
-/**
- * Providers that can serve as fallback, by name. Resend is left out when it is already the main route.
- *
- * @return array<string, string> Provider key => name.
- */
-function mlab_smtp_fallback_options(): array {
-	$options = array();
-	// The own mail server is the default, so it comes first.
-	$ids = array_merge( array( 'smtp' ), array_diff( mlab_smtp_choices()['fb_provider'], array( 'smtp' ) ) );
-	foreach ( $ids as $id ) {
-		if ( mlab_smtp_get( 'provider' ) !== $id || 'smtp' === $id ) {
-			$options[ $id ] = mlab_smtp_ui_providers()[ $id ]['name'];
-		}
+	if ( $state['eingetragen'] ) {
+		$answer = mlab_smtp_fallback_tested_answer();
+		mlab_smtp_render_fb_facts( $state );
+		mlab_smtp_ui_hint( $answer['level'], $answer['label'], $answer['text'] );
+		echo '<p class="mlab-row"><a class="button" href="' . esc_url( mlab_smtp_fallback_url( 1 ) ) . '">' . esc_html__( 'Ändern', 'mlab-smtp' ) . '</a>';
+		echo '<a class="button' . ( 'ok' === $answer['level'] ? '' : ' button-primary' ) . '" href="' . esc_url( $next['url'] ) . '">' . esc_html( $next['label'] ) . '</a></p>';
+	} else {
+		echo '<p class="mlab-muted">' . esc_html__( 'Ohne Ersatzweg gehen Mails verloren, wenn der Hauptweg ausfällt.', 'mlab-smtp' ) . '</p>';
+		echo '<p><a class="button button-primary" href="' . esc_url( $next['url'] ) . '">' . esc_html( $next['label'] ) . '</a></p>';
 	}
-	return $options;
-}
-
-/**
- * Fields of the own mail server as fallback.
- */
-function mlab_smtp_render_fallback_smtp(): void {
-	mlab_smtp_ui_field(
-		'fb_smtp_host',
-		__( 'Server', 'mlab-smtp' ),
-		array(
-			'placeholder' => 'mail.ihre-domain.ch',
-			'help'        => __( 'Hier gehört der SMTP-Server Ihres Mailanbieters hinein, nicht automatisch Ihre Absender- oder Versanddomain.', 'mlab-smtp' ),
-		)
-	);
-	mlab_smtp_ui_field(
-		'fb_smtp_port',
-		__( 'Port', 'mlab-smtp' ),
-		array(
-			'type'  => 'number',
-			'attrs' => array(
-				'min' => '1',
-				'max' => '65535',
-			),
-		)
-	);
-	mlab_smtp_ui_field(
-		'fb_smtp_secure',
-		__( 'Verschlüsselung', 'mlab-smtp' ),
-		array( 'options' => mlab_smtp_secure_options() )
-	);
-	mlab_smtp_render_smtp_port_hint( 'fb_smtp_secure' );
-	mlab_smtp_render_insecure_note( 'fb_smtp_secure' );
-	mlab_smtp_ui_switch( 'fb_smtp_auth', __( 'Der Server verlangt Benutzername und Passwort', 'mlab-smtp' ) );
-	mlab_smtp_ui_field( 'fb_smtp_user', __( 'Benutzername', 'mlab-smtp' ) );
-	mlab_smtp_ui_field( 'fb_smtp_pass', __( 'Passwort', 'mlab-smtp' ), array( 'type' => 'password' ) );
-}
-
-/**
- * Field of Resend as fallback: its own API key.
- */
-function mlab_smtp_render_fallback_resend(): void {
-	mlab_smtp_ui_field(
-		'fb_resend_api_key',
-		__( 'API-Key von Resend', 'mlab-smtp' ),
-		array(
-			'type'        => 'password',
-			'placeholder' => 're_…',
-			'help'        => __( 'Beginnt mit «re_». Die Domain Ihrer Absender-Adresse muss bei Resend verifiziert sein, und der Ersatzweg sendet immer mit dieser Adresse.', 'mlab-smtp' ),
-		)
-	);
+	mlab_smtp_render_fallback_actions();
+	mlab_smtp_ui_row_close();
 }
 
 /**
@@ -246,9 +229,8 @@ function mlab_smtp_render_set_notify(): void {
 function mlab_smtp_render_set_sender(): void {
 	$meta  = mlab_smtp_ui_providers()[ (string) mlab_smtp_get( 'provider' ) ]['sender'] ?? mlab_smtp_ui_sender( array() );
 	$fixed = $meta['fixed'];
-	mlab_smtp_ui_row_open( __( 'Hauptversand: Absender', 'mlab-smtp' ), __( 'Name und Adresse, die Empfänger sehen.', 'mlab-smtp' ) );
+	mlab_smtp_ui_row_open( __( 'Absender', 'mlab-smtp' ), __( 'Name und Adresse, die Empfänger sehen.', 'mlab-smtp' ) );
 	echo '<div class="mlab-fields is-open">';
-	mlab_smtp_ui_field( 'dkim_selector', __( 'DKIM-Selektor (optional)', 'mlab-smtp' ) );
 	mlab_smtp_ui_field( 'from_name', __( 'Absender-Name', 'mlab-smtp' ), array( 'placeholder' => get_bloginfo( 'name' ) ) );
 	mlab_smtp_ui_field(
 		'from_email',
@@ -268,6 +250,7 @@ function mlab_smtp_render_set_sender(): void {
 		)
 	);
 	mlab_smtp_ui_switch( 'force_from', __( 'Absender auch verwenden, wenn ein anderes Plugin einen eigenen setzt', 'mlab-smtp' ) );
+	mlab_smtp_ui_field( 'dkim_selector', __( 'DKIM-Selektor (optional)', 'mlab-smtp' ), array( 'help' => __( 'Nur für «Absender-Domain prüfen». Den Selektor erhalten Sie vom Mailanbieter.', 'mlab-smtp' ) ) );
 	echo '</div>';
 	mlab_smtp_ui_row_close();
 }
@@ -295,16 +278,21 @@ function mlab_smtp_render_set_log(): void {
 }
 
 /**
- * Lists the settings that wp-config.php fixes. Nothing is printed when there are none.
+ * Setting keys that wp-config.php fixes.
+ *
+ * @return string[]
+ */
+function mlab_smtp_locked_keys(): array {
+	return array_filter( array_keys( mlab_smtp_defaults() ), 'mlab_smtp_is_locked' );
+}
+
+/**
+ * Lists the settings that wp-config.php fixes.
  */
 function mlab_smtp_render_set_locked(): void {
-	$locked = array_filter( array_keys( mlab_smtp_defaults() ), 'mlab_smtp_is_locked' );
-	if ( ! $locked ) {
-		return;
-	}
 	mlab_smtp_ui_row_open( __( 'Aus wp-config.php', 'mlab-smtp' ), __( 'Diese Werte sind in der Datei gesetzt und lassen sich hier nicht ändern.', 'mlab-smtp' ) );
 	echo '<ul class="mlab-locked">';
-	foreach ( $locked as $key ) {
+	foreach ( mlab_smtp_locked_keys() as $key ) {
 		echo '<li><span class="dashicons dashicons-lock" aria-hidden="true"></span> <code>' . esc_html( 'MLAB_SMTP_' . strtoupper( $key ) ) . '</code> <span class="mlab-muted">' . esc_html__( 'gesetzt', 'mlab-smtp' ) . '</span></li>';
 	}
 	echo '</ul>';

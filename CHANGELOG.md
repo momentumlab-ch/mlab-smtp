@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.6.0
+
+- Changed: The backup route is set up in three steps: credentials, test email, done. One button saves and checks the connection; an accepted test email switches the backup route on unless you opt out.
+- Changed: The settings page shows connection, sender, backup route, notification and log. Everything else is under «Advanced», which opens by itself when something there needs attention.
+- Changed: The overview names each problem once, hides the to-do list when there is nothing to do and shows the real sender of the backup route.
+- Changed: Opening the overview or the settings no longer waits for Resend, DNS or the license server. Setup checks load afterwards, the license is refreshed daily in the background and the sender domain is checked on request.
+- Changed: Overview figures come from one database query instead of up to 5000 log entries.
+- Fixed: 7-day and 14-day figures follow the calendar days of the site and stay correct with more than 5000 emails.
+- Fixed: Saving the settings never changes the backup route, and a backup route in use is replaced only by data that pass the check.
+- Fixed: After a change, one accepted test email is enough for the backup route to count as tested again.
+- Fixed: The setup check finds the DMARC policy of the main domain when the sender uses a subdomain.
+- Fixed: Pro stays unlocked when the site answers over both http and https.
+- Fixed: Regional languages such as fr_CH, it_CH and en_GB show their translation again instead of German; other languages show English.
+
 ## 1.5.4
 
 - Changed: On a site that already sends, the setup wizard keeps new credentials and the new sender as a draft. They go live only after an accepted test mail and «finish»; until then mail keeps using the previous connection. The draft can be discarded.

@@ -50,23 +50,23 @@ wp_set_current_user( $admins[0]->ID );
 
 // 1. Berechtigung und Nonce: jede Anfrage ohne beides wird abgewiesen, nichts wird gespeichert.
 ff_reset();
-assert_same( 'die:403', ff_post( array( 'step' => 7, 'do' => 'activate' ), null ), 'a request without nonce is rejected' );
+assert_same( 'die:403', ff_post( array( 'step' => 3, 'do' => 'activate' ), null ), 'a request without nonce is rejected' );
 assert_same( 0, (int) mlab_smtp_get( 'fallback_enabled' ), 'nothing was changed without a nonce' );
 assert_same( 'die:403', ff_post( array( 'step' => 1, 'provider' => 'smtp' ), 'wrong_action' ), 'a request with a foreign nonce is rejected' );
 $subscriber = wp_insert_user( array( 'user_login' => 'ff_sub_' . wp_rand(), 'user_pass' => wp_generate_password(), 'role' => 'subscriber' ) );
 wp_set_current_user( $subscriber );
-assert_same( 'die:403', ff_post( array( 'step' => 7, 'do' => 'activate' ) ), 'a user without manage_options is rejected even with a valid nonce' );
+assert_same( 'die:403', ff_post( array( 'step' => 3, 'do' => 'activate' ) ), 'a user without manage_options is rejected even with a valid nonce' );
 assert_same( 0, (int) mlab_smtp_get( 'fallback_enabled' ), 'a subscriber cannot switch the fallback on' );
 wp_set_current_user( $admins[0]->ID );
 
 // 2. Anbieterwahl: Resend ist als Ersatzweg nicht wählbar, wenn es der Hauptweg ist; M365 nie.
 ff_reset( array( 'provider' => 'resend' ) );
-assert_true( ! isset( mlab_smtp_fallback_options()['resend'] ) && isset( mlab_smtp_fallback_options()['smtp'] ), 'Resend is not offered as fallback when it is the main route' );
-assert_true( ! isset( mlab_smtp_fallback_options()['m365'] ) && ! isset( mlab_smtp_fallback_options()['google'] ), 'Microsoft 365 and Google are never fallback options' );
+assert_true( array( "smtp" ) === mlab_smtp_fallback_options(), 'Resend is not offered as fallback when it is the main route' );
+assert_true( ! array_intersect( array( "m365", "google" ), mlab_smtp_fallback_options() ), 'Microsoft 365 and Google are never fallback options' );
 ff_post( array( 'step' => 1, 'provider' => 'resend' ) );
 assert_true( str_contains( (string) get_transient( 'mlab_smtp_flash_' . get_current_user_id() )['message'], 'nicht möglich' ), 'choosing Resend as fallback while it is main is refused' );
 ff_reset();
-assert_same( mlab_smtp_fallback_url( 2 ), ff_post( array( 'step' => 1, 'provider' => 'smtp' ) ), 'step 1 leads to step 2' );
+assert_same( mlab_smtp_fallback_url( 1 ), ff_post( array( 'step' => 1, 'provider' => 'smtp' ) ), 'step 1 stays until the connection works' );
 assert_same( 'smtp', mlab_smtp_get( 'fb_provider' ), 'the provider of the fallback is stored' );
 assert_same( 0, (int) mlab_smtp_get( 'fallback_enabled' ), 'choosing a provider does not switch the fallback on' );
 
@@ -124,9 +124,9 @@ $flash = get_transient( 'mlab_smtp_flash_' . get_current_user_id() );
 assert_same( 'success', $flash['type'], 'a sending-only key passes the check' );
 assert_contains( 'Sending access', $flash['message'], 'the check explains the sending-only key' );
 ob_start();
-mlab_smtp_render_fb_domain();
+mlab_smtp_render_domain_check( 'fallback', mlab_smtp_domain_report( 'fallback' ), 'fallback' );
 $html = ob_get_clean();
-assert_contains( 'Nicht beurteilbar', $html, 'step 5 explains that the domain status cannot be read' );
+assert_contains( 'Nicht beurteilbar', $html, 'the domain check explains that the status cannot be read' );
 assert_contains( 'Testmail', $html, 'and points to the test mail' );
 assert_true( mlab_smtp_route_state( 'fallback' )['geprueft'], 'the check is stored as passed' );
 
@@ -144,31 +144,30 @@ assert_true( mlab_smtp_route_state( 'fallback' )['geprueft'], 'a stubbed passed 
 mlab_smtp_store( array( 'fb_smtp_host' => 'smtp2.invalid' ) );
 assert_true( mlab_smtp_route_state( 'fallback' )['veraltet'], 'a host change makes the SMTP check stale' );
 ob_start();
-mlab_smtp_render_fb_domain();
-assert_contains( 'Nur Hinweise', (string) ob_get_clean(), 'step 5 for SMTP says that the server decides' );
+mlab_smtp_render_fb_test();
+assert_contains( 'Nur Hinweise', (string) ob_get_clean(), 'the domain check next to the test mail does not block it' );
 
 // 8. Aktivieren: nur mit aktuellem Test; setzt fallback_enabled=1.
 ff_reset();
-assert_same( mlab_smtp_fallback_url( 7 ), ff_post( array( 'step' => 7, 'do' => 'activate' ) ), 'activating redirects back to the summary' );
+assert_same( mlab_smtp_fallback_url( 3 ), ff_post( array( 'step' => 3, 'do' => 'activate' ) ), 'activating redirects back to the summary' );
 assert_same( 0, (int) mlab_smtp_get( 'fallback_enabled' ), 'activating without a test does nothing' );
 mlab_smtp_readiness_record( 'fallback', 'check', true );
 mlab_smtp_readiness_record( 'fallback', 'test', true, 'a@example.com' );
-ff_post( array( 'step' => 7, 'do' => 'activate' ) );
+ff_post( array( 'step' => 3, 'do' => 'activate' ) );
 assert_same( 1, (int) mlab_smtp_get( 'fallback_enabled' ), 'a tested fallback can be activated' );
 assert_same( 'ok', mlab_smtp_fallback_tested_answer()['level'], 'the overview answers: tested' );
 
 // 9. Schritte als Seiten: aria-current, ohne JavaScript, Absender sichtbar.
 ff_reset();
-$_GET['step'] = '4';
+$_GET['step'] = '2';
 ob_start();
 mlab_smtp_render_fallback_flow();
 $html = ob_get_clean();
 assert_contains( 'aria-current="step"', $html, 'the stepper marks the current step' );
-assert_contains( 'info@example.ch', $html, 'step 4 shows the sender actually used' );
-assert_contains( 'example.ch', $html, 'step 4 shows the domain' );
-assert_true( 7 === substr_count( $html, '<li class="' ) || 7 === preg_match_all( '/<li class="[^"]*"[^>]*><span class="mlab-step-label"/', $html ), 'seven steps are listed' );
+assert_contains( 'info@example.ch', $html, 'step 2 shows the sender actually used' );
+assert_true( 3 === preg_match_all( '/<li class="[^"]*"[^>]*><span class="mlab-step-label"/', $html ), 'three steps are listed' );
 assert_true( ! str_contains( $html, 'data-mlab-check' ), 'the flow does not depend on JavaScript markers' );
-$_GET['step'] = '3';
+$_GET['step'] = '1';
 ob_start();
 mlab_smtp_render_fallback_flow();
 $html = ob_get_clean();
@@ -179,7 +178,7 @@ unset( $_GET['step'] );
 // 10. Each Resend console link belongs to its numbered prerequisite, not the guide footer.
 ff_reset();
 ob_start();
-mlab_smtp_render_fb_prerequisites();
+mlab_smtp_render_fallback_resend();
 $html = ob_get_clean();
 preg_match_all( '/<li>.*?<\/li>/s', $html, $items );
 assert_true( str_contains( $items[0][0] ?? '', MLAB_SMTP_RESEND_DOMAINS ), 'the domain console link is inside the domain instruction' );
@@ -188,37 +187,25 @@ assert_true( str_contains( $items[0][1] ?? '', MLAB_SMTP_RESEND_KEYS ), 'the API
 assert_same( 1, substr_count( $html, MLAB_SMTP_RESEND_DOMAINS ), 'the domain link is not repeated below the guide' );
 assert_same( 1, substr_count( $html, MLAB_SMTP_RESEND_KEYS ), 'the API-key link is not repeated below the guide' );
 
-// 11. An untested route cannot be skipped and the summary has an actionable way forward or out.
+// 11. The last step never offers switching on without a current test and always has a way forward.
+function ff_html( callable $render ): string {
+	ob_start();
+	$render();
+	return (string) ob_get_clean();
+}
 mlab_smtp_readiness_record( 'fallback', 'check', true );
-ob_start();
-mlab_smtp_render_fb_test();
-$html = ob_get_clean();
-assert_true( ! str_contains( $html, esc_url( mlab_smtp_fallback_url( 7 ) ) ), 'step 6 does not offer a summary link before a successful test' );
-ob_start();
-mlab_smtp_render_fb_summary();
-$html = ob_get_clean();
-assert_true( ! str_contains( $html, 'value="activate"' ), 'an untested summary does not offer a dead activation button' );
-assert_true( str_contains( $html, 'class="button button-primary" href="' . esc_url( mlab_smtp_fallback_url( 6 ) ) ), 'the primary action returns directly to the missing test' );
-assert_contains( esc_url( mlab_smtp_page_url( array( 'view' => 'settings' ) ) ), $html, 'settings remain accessible without activating the backup' );
-ob_start();
-mlab_smtp_render_fb_stepper( 7 );
-$html = ob_get_clean();
-assert_same( 5, substr_count( $html, 'class="is-done"' ), 'an untested test-mail step is not marked complete' );
+$html = ff_html( 'mlab_smtp_render_fb_done' );
+assert_true( ! str_contains( $html, 'value="activate"' ), 'untested: no activation button' );
+assert_contains( 'class="button button-primary" href="' . esc_url( mlab_smtp_fallback_url( 2 ) ), $html, 'untested: the primary action returns to the missing test' );
+assert_contains( esc_url( mlab_smtp_settings_url( "fallback" ) ), $html, 'settings remain accessible without activating the backup' );
+assert_same( 1, substr_count( ff_html( static fn() => mlab_smtp_render_fb_stepper( 3 ) ), 'class="is-done"' ), 'an untested test-mail step is not marked complete' );
 mlab_smtp_readiness_record( 'fallback', 'test', true, 'user@example.test' );
-ob_start();
-mlab_smtp_render_fb_test();
-$html = ob_get_clean();
-assert_contains( esc_url( mlab_smtp_fallback_url( 7 ) ), $html, 'a successfully tested route can continue to the summary' );
-ob_start();
-mlab_smtp_render_fb_summary();
-$html = ob_get_clean();
+assert_same( 2, substr_count( ff_html( static fn() => mlab_smtp_render_fb_stepper( 3 ) ), 'class="is-done"' ), 'a tested one is' );
+$html = ff_html( 'mlab_smtp_render_fb_done' );
 assert_contains( 'value="activate"', $html, 'a current successful test exposes the activation action' );
 assert_true( ! str_contains( $html, ' disabled' ), 'the activation action is enabled after a successful test' );
 mlab_smtp_store( array( 'fb_resend_api_key' => 're_changed_backup_1234567890' ) );
-ob_start();
-mlab_smtp_render_fb_summary();
-$html = ob_get_clean();
-assert_true( ! str_contains( $html, 'value="activate"' ), 'changed credentials require testing again' );
+assert_true( ! str_contains( ff_html( 'mlab_smtp_render_fb_done' ), 'value="activate"' ), 'changed credentials require testing again' );
 
 delete_option( MLAB_SMTP_OPTION );
 delete_option( MLAB_SMTP_READINESS_OPTION );
