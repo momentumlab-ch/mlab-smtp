@@ -196,6 +196,7 @@ function mlab_smtp_engine_run_routes( $mailer, array &$msg, ?callable $mailer_fo
 		}
 		$msg['after_unclear'] = 'unclear' === $result['class'];
 	}
+	mlab_smtp_route_health_observe( $results, $msg );
 	return $results;
 }
 
