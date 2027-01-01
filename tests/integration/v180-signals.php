@@ -79,11 +79,12 @@ wp_unschedule_hook( HOOK );
 mlab_smtp_signals_schedule();
 assert_same( false, wp_next_scheduled( HOOK ), 'without monitor: nothing is scheduled' );
 wp_schedule_event( time() + 60, 'hourly', HOOK );
+update_option( 'mlab_smtp_signals', array( 'codes' => array( 'smtp_volume_high' ), 'volume' => true ), false );
 t_fault();
 $GLOBALS['t_changed'] = 0;
 do_action( HOOK );
 assert_same( false, wp_next_scheduled( HOOK ), 'without monitor: the next run removes the job' );
-assert_same( false, get_option( 'mlab_smtp_signals' ), 'without monitor: the run stores nothing' );
+assert_same( false, get_option( 'mlab_smtp_signals' ), 'without monitor: the run removes the stored option' );
 assert_same( 0, $GLOBALS['t_changed'], 'without monitor: the run announces nothing' );
 
 // Ab hier ist der Monitor da.
@@ -217,14 +218,13 @@ t_fault();
 assert_same( array( 'seo_new_404' => 3, 'smtp_send_failing' => 1 ), apply_filters( 'mlab_mon_signals', array( 'seo_new_404' => 3 ) ), 'own signals are added' );
 assert_same( array( 'smtp_send_failing' => 1 ), apply_filters( 'mlab_mon_signals', null ), 'input that is no array' );
 
-// Fehler beim Sammeln.
-t_reset( array( 'log_enabled' => 1 ) );
-mlab_license_fake( true );
+// Fehler im Kern: nichts wird verändert oder gespeichert.
+t_reset();
 t_fault();
 $boom = static function () {
 	throw new Error( 'boom' );
 };
-add_filter( 'mlab_smtp_volume_limits', $boom );
+add_filter( 'pre_option_mlab_smtp_route_health', $boom );
 $thrown = false;
 $out    = array();
 try {
@@ -233,10 +233,60 @@ try {
 } catch ( Throwable $e ) {
 	$thrown = true;
 }
-remove_filter( 'mlab_smtp_volume_limits', $boom );
+remove_filter( 'pre_option_mlab_smtp_route_health', $boom );
 assert_same( false, $thrown, 'error while collecting: no exception' );
 assert_same( array( array( 'seo_new_404' => 3 ), 'kein Array' ), $out, 'error while collecting: input unchanged' );
 assert_same( false, get_option( 'mlab_smtp_signals' ), 'error while collecting: the run stores nothing' );
+
+// Fehler in einem Pro-Teil: Hauptweg und die übrigen Teile bleiben.
+/** Pro, Hauptweg gestört, SPF fehlt und ungewöhnlich viele Mails. */
+function t_all(): void {
+	t_reset( array( 'log_enabled' => 1 ) );
+	mlab_license_fake( true );
+	t_days();
+	t_sent( 60 );
+	t_monitor( array( 'primary' => array( 'monitor.ch', array( 'SPF' => 2 ) ) ) );
+	t_fault();
+	$GLOBALS['t_changed'] = 0;
+}
+$without_volume = array( 'smtp_send_failing' => 1, 'smtp_domain_record' => 1 );
+$limits         = array(
+	'volume filter throws'          => $boom,
+	'volume filter: unusable value' => static fn(): array => array( 'day_median' => 'viel' ),
+);
+foreach ( $limits as $label => $broken ) {
+	t_all();
+	add_filter( 'mlab_smtp_volume_limits', $broken );
+	assert_same( array( 'seo_new_404' => 3 ) + $without_volume, apply_filters( 'mlab_mon_signals', array( 'seo_new_404' => 3 ) ), "$label: the other signals are reported" );
+	do_action( HOOK );
+	remove_filter( 'mlab_smtp_volume_limits', $broken );
+	assert_same( array( 'codes' => array( 'smtp_domain_record', 'smtp_send_failing' ), 'volume' => false ), get_option( 'mlab_smtp_signals' ), "$label: the run stores" );
+	assert_same( 1, $GLOBALS['t_changed'], "$label: the run announces" );
+}
+
+// Ein Fehler allein löscht den Merker der Mengenwarnung nicht.
+t_all();
+do_action( HOOK );
+assert_same( true, get_option( 'mlab_smtp_signals' )['volume'], 'warning active' );
+add_filter( 'mlab_smtp_volume_limits', $boom );
+do_action( HOOK );
+remove_filter( 'mlab_smtp_volume_limits', $boom );
+assert_same( array( 'codes' => array( 'smtp_domain_record', 'smtp_send_failing' ), 'volume' => true ), get_option( 'mlab_smtp_signals' ), 'volume part fails: the flag is kept' );
+
+t_all();
+add_filter( 'pre_option_mlab_smtp_monitor', $boom );
+assert_same( array( 'smtp_send_failing' => 1, 'smtp_volume_high' => 60 ), mlab_smtp_signals(), 'domain check throws: the rest is reported' );
+remove_filter( 'pre_option_mlab_smtp_monitor', $boom );
+
+t_all();
+do_action( HOOK );
+add_filter( 'pre_option_mlab_license_state', $boom );
+mlab_license_reload();
+assert_same( array( 'smtp_send_failing' => 1 ), mlab_smtp_signals(), 'license check throws: route signal survives' );
+do_action( HOOK );
+remove_filter( 'pre_option_mlab_license_state', $boom );
+mlab_license_reload();
+assert_same( array( 'codes' => array( 'smtp_send_failing' ), 'volume' => true ), get_option( 'mlab_smtp_signals' ), 'license check throws: the run stores, the flag is kept' );
 
 wp_unschedule_hook( HOOK );
 add_filter( 'pre_option_cron', $boom );
@@ -342,7 +392,6 @@ assert_same( false, wp_next_scheduled( HOOK ), 'deactivation removes the job' );
 mlab_smtp_signals_schedule();
 define( 'WP_UNINSTALL_PLUGIN', 'mlab-smtp/mlab-smtp.php' );
 require MLAB_SMTP_DIR . 'uninstall.php';
-wp_cache_flush(); // Uninstall removes options by prefix, past the object cache.
 assert_same( false, wp_next_scheduled( HOOK ), 'uninstall removes the job' );
 assert_same( array( false, false ), array( get_option( 'mlab_smtp_signals' ), get_option( 'mlab_smtp_route_health' ) ), 'uninstall removes both options' );
 

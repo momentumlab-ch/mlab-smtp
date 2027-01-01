@@ -21,11 +21,14 @@ add_action( 'admin_init', 'mlab_smtp_signals_schedule' );
 add_action( MLAB_SMTP_CRON_HOOK, 'mlab_smtp_signals_schedule' );
 
 /**
- * Current mail problems of this website. Reads only.
+ * Current mail problems of this website. Reads only. An optional check (Pro) that fails is left out, so a disturbed
+ * route is still reported.
  *
+ * @param bool $volume_unknown Set to true when the number of mails could not be judged.
  * @return array<string, int> Code => count.
  */
-function mlab_smtp_signals(): array {
+function mlab_smtp_signals( bool &$volume_unknown = false ): array {
+	$volume_unknown = false;
 	// Mails do not leave the website as configured: nothing else matters then.
 	if ( ! mlab_smtp_is_configured() || 'off' !== mlab_smtp_staging_status()['effective'] ) {
 		return array( 'smtp_inactive' => 1 );
@@ -44,16 +47,34 @@ function mlab_smtp_signals(): array {
 	if ( $stalled > 0 ) {
 		$signals['smtp_queue_stalled'] = $stalled;
 	}
-	return mlab_smtp_pro_active() ? $signals + mlab_smtp_signals_pro() : $signals;
+	try {
+		if ( ! mlab_smtp_pro_active() ) {
+			return $signals;
+		}
+	} catch ( Throwable $e ) {
+		$volume_unknown = true;
+		return $signals;
+	}
+	// Each check on its own: one that fails must not take the other with it.
+	try {
+		$signals += mlab_smtp_signals_domain();
+	} catch ( Throwable $e ) {
+		unset( $e );
+	}
+	try {
+		$signals += mlab_smtp_signals_volume();
+	} catch ( Throwable $e ) {
+		$volume_unknown = true;
+	}
+	return $signals;
 }
 
 /**
- * Signals of SMTP Pro: records of the sender domain and an unusual number of mails.
+ * SMTP Pro: records of the sender domain.
  *
  * @return array<string, int> Code => count.
  */
-function mlab_smtp_signals_pro(): array {
-	$signals = array();
+function mlab_smtp_signals_domain(): array {
 	$pairs   = array();
 	$monitor = (array) get_option( MLAB_SMTP_MONITOR_OPTION, array() );
 	foreach ( (array) ( $monitor['routes'] ?? array() ) as $entry ) {
@@ -64,10 +85,17 @@ function mlab_smtp_signals_pro(): array {
 			}
 		}
 	}
-	if ( $pairs ) {
-		$signals['smtp_domain_record'] = count( $pairs );
-	}
-	$counts = mlab_smtp_volume_counts( time() );
+	return $pairs ? array( 'smtp_domain_record' => count( $pairs ) ) : array();
+}
+
+/**
+ * SMTP Pro: an unusual number of mails.
+ *
+ * @return array<string, int> Code => count.
+ */
+function mlab_smtp_signals_volume(): array {
+	$signals = array();
+	$counts  = mlab_smtp_volume_counts( time() );
 	if ( null !== $counts ) {
 		$stored   = get_option( MLAB_SMTP_SIGNALS_OPTION, array() );
 		$baseline = mlab_smtp_volume_baseline( new DateTimeImmutable( 'today', wp_timezone() ) );
@@ -113,19 +141,22 @@ function mlab_smtp_signals_tick(): void {
 	try {
 		if ( ! function_exists( 'mlab_mon_report_soon' ) ) {
 			wp_unschedule_hook( MLAB_SMTP_SIGNALS_HOOK );
+			delete_option( MLAB_SMTP_SIGNALS_OPTION ); // Old codes and flag must not count after a reinstall.
 			return;
 		}
-		$signals = mlab_smtp_signals();
-		$codes   = array_keys( $signals );
+		$volume_unknown = false;
+		$signals        = mlab_smtp_signals( $volume_unknown );
+		$codes          = array_keys( $signals );
 		sort( $codes );
 		$stored = get_option( MLAB_SMTP_SIGNALS_OPTION, array() );
-		$known  = is_array( $stored ) ? (array) ( $stored['codes'] ?? array() ) : array();
+		$stored = is_array( $stored ) ? $stored : array();
+		$known  = (array) ( $stored['codes'] ?? array() );
 		update_option(
 			MLAB_SMTP_SIGNALS_OPTION,
 			array(
 				'codes'  => $codes,
 				// Keeps the warning active until the numbers are clearly down again.
-				'volume' => isset( $signals['smtp_volume_high'] ),
+				'volume' => $volume_unknown ? ! empty( $stored['volume'] ) : isset( $signals['smtp_volume_high'] ),
 			),
 			false
 		);
