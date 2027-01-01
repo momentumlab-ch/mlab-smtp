@@ -75,7 +75,7 @@ function mlab_smtp_render_log(): void {
 			)
 		)
 	);
-	mlab_smtp_render_log_footer();
+	mlab_smtp_render_log_footer( $status, $search );
 	echo '</div>';
 }
 
@@ -330,13 +330,17 @@ function mlab_smtp_render_log_explanation( array $entry ): void {
 }
 
 /**
- * Retention note and the clear button with its in-page confirmation.
+ * Retention note, the CSV download (Pro) and the clear button with its in-page confirmation.
+ *
+ * @param string $status Active filter.
+ * @param string $search Search text.
  */
-function mlab_smtp_render_log_footer(): void {
-	echo '<div class="mlab-foot"><p class="mlab-muted">';
+function mlab_smtp_render_log_footer( string $status, string $search ): void {
+	echo '<div class="mlab-foot mlab-foot-log"><p class="mlab-muted">';
 	/* translators: %d: number of days */
 	echo esc_html( sprintf( __( 'Einträge werden nach %d Tagen automatisch gelöscht. Inhalte werden nie gespeichert.', 'mlab-smtp' ), (int) mlab_smtp_get( 'log_retention' ) ) );
 	echo '</p>';
+	mlab_smtp_render_log_csv( $status, $search );
 	if ( 'clear' === mlab_smtp_query( 'confirm' ) ) {
 		mlab_smtp_ui_form_open( 'mlab_smtp_clear_log_confirmed', 'mlab-confirm' );
 		echo '<span role="alert">' . esc_html__( 'Alle Einträge löschen?', 'mlab-smtp' ) . '</span> <button type="submit" class="button mlab-danger">' . esc_html__( 'Ja, löschen', 'mlab-smtp' ) . '</button> ';

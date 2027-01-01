@@ -914,7 +914,7 @@ function mlab_smtp_store_bad_statuses(): array {
 /**
  * WHERE clause of a list query.
  *
- * @param array $args status (string or list), group (ok|bad), search, since.
+ * @param array $args status (string or list), group (ok|bad), search, since, after (created_at and id of the last entry already read).
  */
 function mlab_smtp_store_where( array $args ): string {
 	global $wpdb;
@@ -931,6 +931,10 @@ function mlab_smtp_store_where( array $args ): string {
 	}
 	if ( ! empty( $args['since'] ) ) {
 		$where[] = $wpdb->prepare( 'created_at >= %d', (int) $args['since'] );
+	}
+	if ( ! empty( $args['after'] ) ) {
+		list( $time, $id ) = $args['after'];
+		$where[]           = $wpdb->prepare( '(created_at < %d OR (created_at = %d AND id < %d))', $time, $time, $id );
 	}
 	if ( '' !== (string) ( $args['search'] ?? '' ) ) {
 		$like    = '%' . $wpdb->esc_like( (string) $args['search'] ) . '%';
@@ -985,6 +989,28 @@ function mlab_smtp_store_list( array $args = array() ): array {
 }
 
 /**
+ * Messages newest first without counting them, for reading the whole list in parts.
+ *
+ * @param array $args  status, search and after, see mlab_smtp_store_where().
+ * @param int   $limit Number of messages.
+ * @return array[]|null Null when the query failed (an empty list means: nothing more).
+ */
+function mlab_smtp_store_part( array $args, int $limit ): ?array {
+	return mlab_smtp_store_run(
+		static function () use ( $args, $limit ) {
+			global $wpdb;
+			$where = mlab_smtp_store_where( $args );
+			$rows  = $wpdb->get_results( // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- $where: allow-listed columns, every value prepared.
+				$wpdb->prepare( 'SELECT ' . MLAB_SMTP_STORE_COLUMNS . " FROM %i WHERE {$where} ORDER BY created_at DESC, id DESC LIMIT %d", mlab_smtp_table( 'messages' ), $limit ),
+				ARRAY_A
+			);
+			return '' === (string) $wpdb->last_error ? (array) $rows : null;
+		},
+		null
+	);
+}
+
+/**
  * Number of messages per status (all statuses present, zero when none).
  *
  * @return array<string,int>
@@ -1009,20 +1035,21 @@ function mlab_smtp_store_counts(): array {
  *
  * @param int[] $starts Start of each day as timestamp, oldest first.
  * @param int   $since  Start of the additional period.
- * @return array<int, array{day_no:string, total:string, bad:string, week_total:string, week_bad:string, week_fallback:string}> day_no is the index in $starts, -1 for older messages.
+ * @return array<int, array{day_no:string, total:string, bad:string, sent:string, sent_fallback:string, week_total:string, week_bad:string, week_fallback:string}> day_no is the index in $starts, -1 for older messages.
  */
 function mlab_smtp_store_daily( array $starts, int $since ): array {
 	$case = '';
 	foreach ( array_reverse( $starts, true ) as $index => $start ) {
 		$case .= sprintf( ' WHEN created_at >= %d THEN %d', $start, $index );
 	}
-	$bad = "status IN ('" . implode( "','", mlab_smtp_store_bad_statuses() ) . "')";
+	$sent = "status IN ('accepted', 'delivered')";
+	$bad  = "status IN ('" . implode( "','", mlab_smtp_store_bad_statuses() ) . "')";
 	return (array) mlab_smtp_store_run(
-		static function () use ( $case, $bad, $starts, $since ) {
+		static function () use ( $case, $sent, $bad, $starts, $since ) {
 			global $wpdb;
 			return $wpdb->get_results(
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Built from integers and the fixed list of statuses.
-				$wpdb->prepare( "SELECT CASE{$case} ELSE -1 END AS day_no, COUNT(*) AS total, SUM(CASE WHEN {$bad} THEN 1 ELSE 0 END) AS bad, SUM(CASE WHEN created_at >= %d THEN 1 ELSE 0 END) AS week_total, SUM(CASE WHEN created_at >= %d AND {$bad} THEN 1 ELSE 0 END) AS week_bad, SUM(CASE WHEN created_at >= %d AND fallback = 1 THEN 1 ELSE 0 END) AS week_fallback FROM %i WHERE created_at >= %d GROUP BY day_no", $since, $since, $since, mlab_smtp_table( 'messages' ), min( $since, min( $starts ) ) ),
+				$wpdb->prepare( "SELECT CASE{$case} ELSE -1 END AS day_no, COUNT(*) AS total, SUM(CASE WHEN {$bad} THEN 1 ELSE 0 END) AS bad, SUM(CASE WHEN {$sent} THEN 1 ELSE 0 END) AS sent, SUM(CASE WHEN {$sent} AND fallback = 1 THEN 1 ELSE 0 END) AS sent_fallback, SUM(CASE WHEN created_at >= %d THEN 1 ELSE 0 END) AS week_total, SUM(CASE WHEN created_at >= %d AND {$bad} THEN 1 ELSE 0 END) AS week_bad, SUM(CASE WHEN created_at >= %d AND fallback = 1 THEN 1 ELSE 0 END) AS week_fallback FROM %i WHERE created_at >= %d GROUP BY day_no", $since, $since, $since, mlab_smtp_table( 'messages' ), min( $since, min( $starts ) ) ),
 				ARRAY_A
 			);
 		},

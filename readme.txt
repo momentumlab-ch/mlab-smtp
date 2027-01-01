@@ -4,7 +4,7 @@ Tags: smtp, email, microsoft 365, gmail, resend
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.6.3
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -60,7 +60,7 @@ The interface is available in English, German, French and Italian. The screensho
 Without a license key the plugin sends nothing to the license server. Once a key is entered,
 here or in another MomentumLab plugin, the license key and the website URL are sent to
 https://momentumlab.ch over HTTPS, when the license is checked and twice a day in the background.
-The server answers which plugins the license includes. SMTP Pro unlocks technical DNS records.
+The server answers which plugins the license includes. SMTP Pro unlocks a daily check of the sender domain, a monthly report by mail, the log as a CSV file and technical DNS records.
 Sending emails and using the backup route do not depend on licensing.
 
 == Installation ==
@@ -168,6 +168,12 @@ In the current GitHub distribution, WordPress contacts GitHub to check the plugi
 [GitHub terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) | [GitHub privacy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
 
 == Changelog ==
+
+= 1.7.0 =
+- Added (Pro): Daily check of the sender domain for the main and the active backup route. If an SPF, DKIM or DMARC record that was fine is missing or wrong on two checks in a row, the notification address gets a mail that says what to do, and an all-clear once it is fixed.
+- Added (Pro): Monthly report by mail with sent, failed and backup-route numbers and the state of the sender domain. It is off by default, can go to a second address and can be tested with one click.
+- Added (Pro): Download of the log as a CSV file with the current filter and search.
+- Changed: For the report, daily sums without recipients or subjects are kept for about two months. Delivery stays independent of the license.
 
 = 1.6.3 =
 - Added: Without SMTP Pro, the «SMTP Pro» section links to momentumlab.ch to request it.

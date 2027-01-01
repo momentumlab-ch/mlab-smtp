@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.0
+
+- Added (Pro): Daily check of the sender domain for the main and the active backup route. If an SPF, DKIM or DMARC record that was fine is missing or wrong on two checks in a row, the notification address gets a mail that says what to do, and an all-clear once it is fixed.
+- Added (Pro): Monthly report by mail with sent, failed and backup-route numbers and the state of the sender domain. It is off by default, can go to a second address and can be tested with one click.
+- Added (Pro): Download of the log as a CSV file with the current filter and search.
+- Changed: For the report, daily sums without recipients or subjects are kept for about two months. Delivery stays independent of the license.
+
 ## 1.6.3
 
 - Added: Without SMTP Pro, the «SMTP Pro» section links to momentumlab.ch to request it.

@@ -218,7 +218,30 @@ function mlab_smtp_render_set_notify(): void {
 		)
 	);
 	echo '</div>';
+	mlab_smtp_render_set_report();
 	mlab_smtp_ui_row_close();
+}
+
+/**
+ * Monthly report, part of SMTP Pro.
+ */
+function mlab_smtp_render_set_report(): void {
+	if ( ! mlab_smtp_has_pro() ) {
+		return;
+	}
+	mlab_smtp_ui_switch( 'report_enabled', __( 'Monatsbericht senden', 'mlab-smtp' ), 'mlab-report' );
+	echo '<div class="mlab-fields" id="mlab-report"><p class="mlab-muted">' . esc_html__( 'Anfang Monat mit den Zahlen des Vormonats, an die Adresse für Benachrichtigungen.', 'mlab-smtp' ) . '</p>';
+	mlab_smtp_ui_field(
+		'report_email',
+		__( 'Zusätzlich an (optional)', 'mlab-smtp' ),
+		array(
+			'type'        => 'email',
+			'placeholder' => __( 'z. B. info@ihre-domain.ch', 'mlab-smtp' ),
+		)
+	);
+	echo '<p>';
+	mlab_smtp_set_action_button( 'report-test', __( 'Bericht jetzt testen', 'mlab-smtp' ) );
+	echo ' <span class="mlab-muted">' . esc_html__( 'Geht nur an die Adresse für Benachrichtigungen.', 'mlab-smtp' ) . '</span></p></div>';
 }
 
 /**

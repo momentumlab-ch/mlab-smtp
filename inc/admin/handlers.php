@@ -29,11 +29,13 @@ function mlab_smtp_key_groups(): array {
 	foreach ( mlab_smtp_provider_defs() as $id => $def ) {
 		$groups[ $id ] = $def['group'];
 	}
+	// Without Pro these fields are not in the form. Saving must not reset them.
+	$pro = mlab_smtp_has_pro() ? array( 'report_enabled', 'report_email' ) : array();
 	return array_merge(
 		$groups,
 		array(
 			'sender'   => $sender,
-			'settings' => array_merge( $sender, array( 'resend_webhook_secret', 'fb_resend_webhook_secret', 'force_from', 'notify_enabled', 'notify_email', 'notify_mode', 'log_enabled', 'log_retention', 'delivery_mode', 'retry_in_background', 'unclear_failover', 'queue_unclear_failover', 'max_attempts', 'payload_days' ) ),
+			'settings' => array_merge( $sender, $pro, array( 'resend_webhook_secret', 'fb_resend_webhook_secret', 'force_from', 'notify_enabled', 'notify_email', 'notify_mode', 'log_enabled', 'log_retention', 'delivery_mode', 'retry_in_background', 'unclear_failover', 'queue_unclear_failover', 'max_attempts', 'payload_days' ) ),
 		)
 	);
 }
@@ -295,7 +297,7 @@ function mlab_smtp_handle_test(): void {
  */
 function mlab_smtp_handle_clear_log(): void {
 	mlab_smtp_guard( 'mlab_smtp_clear_log_confirmed' );
-	if ( mlab_smtp_log_clear() ) {
+	if ( mlab_smtp_days_clear_log() ) {
 		mlab_smtp_flash( 'success', __( 'Das Protokoll wurde geleert.', 'mlab-smtp' ) );
 	} else {
 		mlab_smtp_flash( 'error', __( 'Das Protokoll konnte nicht vollständig geleert werden. Bitte versuchen Sie es noch einmal.', 'mlab-smtp' ) );

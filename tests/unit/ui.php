@@ -22,6 +22,7 @@ class WP_Error {
 function is_wp_error( $x ) { return $x instanceof WP_Error; }
 function __( $s ) { return $s; }
 function _n( $a, $b, $n ) { return 1 === $n ? $a : $b; }
+function mlab_smtp_has_pro() { return false; }
 function add_action() {}
 function add_filter() {}
 function apply_filters( $t, $v ) { return $v; }

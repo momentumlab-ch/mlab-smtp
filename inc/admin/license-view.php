@@ -20,7 +20,7 @@ function mlab_smtp_render_license(): void {
 	$status  = mlab_smtp_license_status();
 	$checked = false !== get_transient( 'mlab_license_notice_' . get_current_user_id() );
 	mlab_smtp_render_set_more( 'mlab-s-license', 'SMTP Pro', $labels[ $status ], $checked );
-	echo '<section class="mlab-card mlab-stack"><p>' . esc_html__( 'Pro zeigt bei der DNS-Prüfung zusätzlich die technischen Einträge. Versand, Ersatzweg und DNS-Warnungen funktionieren auch ohne Lizenz.', 'mlab-smtp' ) . '</p>';
+	echo '<section class="mlab-card mlab-stack"><p>' . esc_html__( 'Pro prüft Ihre Absender-Domain täglich und meldet, wenn ein Eintrag fehlt. Dazu kommen ein Monatsbericht per E-Mail, das Protokoll als CSV-Datei und die technischen DNS-Einträge. Versand, Ersatzweg und DNS-Warnungen funktionieren auch ohne Lizenz.', 'mlab-smtp' ) . '</p>';
 	if ( 'missing' === $status ) {
 		mlab_smtp_ui_hint( 'warn', __( 'Ihre Lizenz schaltet SMTP Pro nicht frei', 'mlab-smtp' ), __( 'Sie enthält SMTP Pro nicht oder ist abgelaufen. Bitte MomentumLab kontaktieren. Nach der Freischaltung wird Pro automatisch aktiv, ein neuer Schlüssel ist nicht nötig.', 'mlab-smtp' ) );
 	}
