@@ -11,8 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 8.0 is the declared minimum (Requires PHP in the plugin header), 8.3 the version used for development.
-        php: ['8.0', '8.3']
+        # 8.0 is the declared minimum (Requires PHP in the plugin header), 8.5 the version on our servers.
+        php: ['8.0', '8.5']
     steps:
       - uses: actions/checkout@v4
 
@@ -29,11 +29,11 @@ jobs:
         run: bash bin/lint.sh
 
       - name: PHPCS
-        if: matrix.php == '8.3'
+        if: matrix.php == '8.5'
         run: bash bin/phpcs.sh
 
       - name: JavaScript-Verhalten
-        if: matrix.php == '8.3'
+        if: matrix.php == '8.5'
         run: node tests/js/smtp-ports.cjs
 
       - name: Testumgebung (WordPress + SQLite)

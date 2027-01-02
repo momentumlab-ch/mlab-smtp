@@ -9,14 +9,18 @@ function eng_smtp_info( array $rcpts, array $refused, int $code ): array {
 	$snap = array( 'v' => 1, 'from' => 'info@example.test', 'from_name' => '', 'sender' => '', 'to' => array_map( static fn( $a ) => array( $a, '' ), $rcpts ), 'subject' => 'S', 'body' => 'B', 'html' => false, 'message_id' => '<m@example.test>' );
 	$m    = mlab_smtp_engine_mailer_from_snapshot( $snap );
 	$prop = new ReflectionProperty( \PHPMailer\PHPMailer\SMTP::class, 'error' );
-	$prop->setAccessible( true );
+	if ( PHP_VERSION_ID < 80100 ) {
+		$prop->setAccessible( true );
+	}
 	$prop->setValue( $m->getSMTPInstance(), array( 'error' => 'RCPT TO command failed', 'detail' => 'x', 'smtp_code' => (string) $code, 'smtp_code_ex' => '' ) );
 	$text = '';
 	foreach ( $refused as $r ) {
 		$text .= $r . ': ' . $code . ' refused';
 	}
 	$method = new ReflectionMethod( $m, 'smtp_info' );
-	$method->setAccessible( true );
+	if ( PHP_VERSION_ID < 80100 ) {
+		$method->setAccessible( true );
+	}
 	return $method->invoke( $m, new \PHPMailer\PHPMailer\Exception( 'SMTP Error: The following recipients failed: ' . $text ) );
 }
 function eng_classify( array $info ): string {
