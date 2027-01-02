@@ -46,10 +46,14 @@ assert_same( 'partial', $out['status'], 'unclear plus partial: shown as partial'
 function ri_info( string $error, int $code ): array {
 	$m    = mlab_smtp_engine_mailer_from_snapshot( array( 'from' => 'info@example.test', 'to' => array( array( 'a@example.test', '' ) ), 'subject' => 'S', 'body' => 'B', 'message_id' => '<m@example.test>' ) );
 	$prop = new ReflectionProperty( \PHPMailer\PHPMailer\SMTP::class, 'error' );
-	$prop->setAccessible( true );
+	if ( PHP_VERSION_ID < 80100 ) {
+		$prop->setAccessible( true );
+	}
 	$prop->setValue( $m->getSMTPInstance(), array( 'error' => $error, 'detail' => 'x', 'smtp_code' => (string) $code, 'smtp_code_ex' => '' ) );
 	$method = new ReflectionMethod( $m, 'smtp_info' );
-	$method->setAccessible( true );
+	if ( PHP_VERSION_ID < 80100 ) {
+		$method->setAccessible( true );
+	}
 	return $method->invoke( $m, new \PHPMailer\PHPMailer\Exception( 'SMTP Error: data not accepted.' ) );
 }
 foreach ( array( array( 'DATA END command failed', 554, false ), array( 'DATA END command failed', 452, false ), array( 'DATA command failed', 451, false ), array( 'DATA END command failed', 0, true ) ) as $case ) {
